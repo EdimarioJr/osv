@@ -5,7 +5,8 @@
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-arm64-openssl-3.0.x", "debian-openssl-3.0.x"]
 }
 
 datasource db {
@@ -28,6 +29,11 @@ enum ProjectStatus {
   CONCLUIDO
 }
 
+enum TutorInteractionMode {
+  ASK
+  REVIEW
+}
+
 model User {
   id               String    @id @default(uuid()) @map("UniqueID")
   name             String
@@ -35,6 +41,7 @@ model User {
   password_hash    String
   role             Role
   projects         UserOnProjects[]
+  tutorInteractions TutorInteraction[]
   passwordRecoveryToken String? @unique
   passwordRecoveryTokenExpires DateTime?
 }
@@ -48,6 +55,26 @@ model Project {
   users       UserOnProjects[]
   structure   Json
   status      ProjectStatus @default(EM_ANDAMENTO)
+  tutorInteractions TutorInteraction[]
+}
+
+// Registro de interação com o Tutor Inteligente (STI), usado como instrumento de
+// coleta na avaliação exploratória do TCC (Seção 4.6.3): perguntas feitas, tipo de
+// ajuda recebida e o snapshot da modelagem no momento da interação, para permitir
+// analisar posteriormente se o erro original foi corrigido em interações seguintes.
+model TutorInteraction {
+  id                String   @id @default(uuid()) @map("UniqueID")
+  project           Project  @relation(fields: [project_id], references: [id])
+  project_id        String
+  user              User     @relation(fields: [user_id], references: [id])
+  user_id           String
+  mode              TutorInteractionMode
+  question          String?
+  response          Json
+  structureSnapshot Json
+  createdAt         DateTime @default(now())
+
+  @@map("TutorInteractions")
 }
 
 model UserOnProjects {

@@ -3,6 +3,7 @@ import fastifyJwt from '@fastify/jwt';
 import { authRoutes } from './modules/auth/routes';
 import corsPlugin from './plugins/cors';
 import { projectRoutes } from './modules/project/routes';
+import { tutorRoutes } from './modules/tutor/routes';
 import { userRoutes } from './modules/user/routes';
 import { passwordRecoveryRoutes } from './modules/auth/password-recovery.routes';
 import { completeSignupRoutes } from './modules/auth/complete-signup.routes';
@@ -39,6 +40,7 @@ server.get('/', async (request, reply) => {
 
 authRoutes(server);
 projectRoutes(server);
+tutorRoutes(server);
 userRoutes(server);
 passwordRecoveryRoutes(server);
 completeSignupRoutes(server);
