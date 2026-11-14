@@ -34,9 +34,11 @@ jobs:
 
       - name: Install Render CLI
         run: |
-          curl -L https://github.com/render-oss/cli/releases/download/v1.1.0/cli_1.1.0_linux_amd64.zip -o render.zip
-          unzip render.zip
-          sudo mv cli_v1.1.0 /usr/local/bin/render
+          # Extrai fora do repositório: o zip traz um README.md que colidiria com o do projeto.
+          curl -fsSL https://github.com/render-oss/cli/releases/download/v1.1.0/cli_1.1.0_linux_amd64.zip -o "$RUNNER_TEMP/render.zip"
+          unzip -o -q "$RUNNER_TEMP/render.zip" -d "$RUNNER_TEMP/render-cli"
+          sudo install -m 0755 "$RUNNER_TEMP/render-cli/cli_v1.1.0" /usr/local/bin/render
+          render --version
 
       - name: Trigger deploy with Render CLI
         env:
