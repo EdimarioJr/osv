@@ -2,51 +2,11 @@ import { ProjectRepository } from '../project/project.repository';
 import { getLLMProvider } from './llm-provider';
 import { TUTOR_SYSTEM_KNOWLEDGE } from './knowledge-base';
 import { TutorRepository } from './tutor.repository';
+import {
+  buildAskPrompt, buildReviewPrompt, safeParseJson, topicFromQuestionCategory, structureFingerprint, isStructureLike,
+  normalizeRequestedHelpType,
+} from './tutor.prompts';
 import type { AskResponseDTO, ReviewResponseDTO } from './tutor.types';
-
-const ASK_RESPONSE_FORMAT = `
-Responda EXCLUSIVAMENTE com um objeto JSON válido (sem markdown, sem texto fora do JSON), no
-formato:
-{
-  "feedbackType": "corretivo" | "explicacao_conceitual" | "sugestao_arquitetural" | "alerta_conjuntista",
-  "answer": "resposta em português, em texto corrido, dirigida diretamente ao estudante"
-}
-`.trim();
-
-const REVIEW_RESPONSE_FORMAT = `
-Responda EXCLUSIVAMENTE com um objeto JSON válido (sem markdown, sem texto fora do JSON), no
-formato:
-{
-  "summary": "um parágrafo curto resumindo o estado geral da modelagem",
-  "findings": [
-    {
-      "category": "instanciacao" | "heranca" | "polimorfismo" | "encapsulamento" | "outro",
-      "feedbackType": "corretivo" | "explicacao_conceitual" | "sugestao_arquitetural" | "alerta_conjuntista",
-      "location": "identificação do elemento afetado, ex.: 'Módulo Livraria > Pacote Estante > Classe Usuario > atributo senha'",
-      "description": "explicação do problema encontrado e orientação para o estudante"
-    }
-  ]
-}
-Se a modelagem não apresentar nenhum problema identificável dentro do escopo desta base de
-conhecimento, devolva "findings": [] e um "summary" reconhecendo os pontos positivos.
-Liste no máximo 10 achados, priorizando os mais relevantes pedagogicamente.
-`.trim();
-
-function safeParseJson<T>(raw: string): T {
-  const trimmed = raw.trim();
-  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
-  const candidate = fenced ? fenced[1] : trimmed;
-  try {
-    return JSON.parse(candidate) as T;
-  } catch {
-    const firstBrace = candidate.indexOf('{');
-    const lastBrace = candidate.lastIndexOf('}');
-    if (firstBrace >= 0 && lastBrace > firstBrace) {
-      return JSON.parse(candidate.slice(firstBrace, lastBrace + 1)) as T;
-    }
-    throw new Error('Resposta do modelo de linguagem não pôde ser interpretada como JSON.');
-  }
-}
 
 export class TutorService {
   private readonly tutorRepository: TutorRepository;
@@ -63,18 +23,16 @@ export class TutorService {
     return project.structure;
   }
 
-  async ask(projectId: string, userId: string, question: string): Promise<AskResponseDTO> {
-    const structure = await this.getProjectStructure(projectId);
+  async ask(projectId: string, userId: string, question: string, clientStructure?: unknown): Promise<AskResponseDTO> {
+    const saved = await this.getProjectStructure(projectId);
+    // Estado em que o estudante pediu ajuda: a estrutura da tela (com edições não salvas), se enviada;
+    // senão, o último salvamento.
+    const fromClient = isStructureLike(clientStructure);
+    const structure = fromClient ? clientStructure : saved;
+    const unsavedChanges = fromClient ? structureFingerprint(clientStructure) !== structureFingerprint(saved) : false;
     const provider = getLLMProvider();
 
-    const userPrompt = [
-      'Estrutura JSON atual do projeto do estudante:',
-      JSON.stringify(structure, null, 2),
-      '',
-      `Pergunta do estudante: "${question}"`,
-      '',
-      ASK_RESPONSE_FORMAT,
-    ].join('\n');
+    const userPrompt = buildAskPrompt(structure, question);
 
     const raw = await provider.generate(TUTOR_SYSTEM_KNOWLEDGE, userPrompt);
     const result = safeParseJson<AskResponseDTO>(raw);
@@ -84,8 +42,16 @@ export class TutorService {
       userId,
       mode: 'ASK',
       question,
+      requestedHelpType: normalizeRequestedHelpType(result.requestedHelpType),
+      questionCategory: result.questionCategory,
       response: result,
+      affectedClassIds: result.affectedClassIds,
       structureSnapshot: structure,
+      feedbackType: result.feedbackType,
+      topic: topicFromQuestionCategory(result.questionCategory),
+      structureSource: fromClient ? 'client' : 'saved',
+      unsavedChanges,
+      projectVersionId: await this.repository.latestVersionId(projectId).catch(() => null),
     });
 
     return result;
@@ -95,20 +61,15 @@ export class TutorService {
     const structure = await this.getProjectStructure(projectId);
     const provider = getLLMProvider();
 
-    const userPrompt = [
-      'Realize uma revisão geral (avaliação diagnóstica completa) da estrutura JSON abaixo,',
-      'aplicando os critérios de corretude das Seções 1 a 3 da base de conhecimento fornecida',
-      '(pilares de POO, formalismo de conjuntos e catálogo de erros recorrentes) a todos os',
-      'módulos, pacotes, classes e relações do projeto.',
-      '',
-      'Estrutura JSON do projeto:',
-      JSON.stringify(structure, null, 2),
-      '',
-      REVIEW_RESPONSE_FORMAT,
-    ].join('\n');
+    const userPrompt = buildReviewPrompt(structure);
 
     const raw = await provider.generate(TUTOR_SYSTEM_KNOWLEDGE, userPrompt);
     const result = safeParseJson<ReviewResponseDTO>(raw);
+
+    // Agregar todos os IDs de classes afetadas dos findings
+    const allAffectedIds = Array.from(new Set(
+      (result.findings || []).flatMap(f => f.affectedClassIds || [])
+    ));
 
     await this.logSafely({
       projectId,
@@ -116,6 +77,7 @@ export class TutorService {
       mode: 'REVIEW',
       question: null,
       response: result,
+      affectedClassIds: allAffectedIds,
       structureSnapshot: structure,
     });
 
@@ -135,8 +97,16 @@ export class TutorService {
     userId: string;
     mode: 'ASK' | 'REVIEW';
     question: string | null;
+    questionCategory?: string;
     response: unknown;
+    affectedClassIds?: string[];
     structureSnapshot: unknown;
+    requestedHelpType?: string | null;
+    feedbackType?: string;
+    topic?: string;
+    structureSource?: string;
+    unsavedChanges?: boolean;
+    projectVersionId?: string | null;
   }) {
     try {
       await this.tutorRepository.logInteraction(entry);

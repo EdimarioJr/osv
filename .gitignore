@@ -4,3 +4,12 @@ node_modules
 
 /backend/src/generated/prisma
 /backend/dist
+
+# macOS
+.DS_Store
+
+# Terraform / LocalStack (o estado pode conter dados sensíveis)
+.terraform/
+*.tfstate
+*.tfstate.*
+data/

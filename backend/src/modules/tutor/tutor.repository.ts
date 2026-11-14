@@ -8,8 +8,16 @@ export class TutorRepository {
     userId: string;
     mode: 'ASK' | 'REVIEW';
     question?: string | null;
+    questionCategory?: string | null;
     response: unknown;
+    affectedClassIds?: string[] | null;
     structureSnapshot: unknown;
+    requestedHelpType?: string | null;
+    feedbackType?: string | null;
+    topic?: string | null;
+    structureSource?: string | null;
+    unsavedChanges?: boolean | null;
+    projectVersionId?: string | null;
   }) {
     return prisma.tutorInteraction.create({
       data: {
@@ -17,8 +25,16 @@ export class TutorRepository {
         user_id: data.userId,
         mode: data.mode,
         question: data.question ?? null,
+        questionCategory: (data.questionCategory as any) ?? null,
         response: data.response as any,
+        affectedClassIds: data.affectedClassIds ? data.affectedClassIds : null,
         structureSnapshot: data.structureSnapshot as any,
+        requestedHelpType: data.requestedHelpType ?? null,
+        feedbackType: data.feedbackType ?? null,
+        topic: data.topic ?? null,
+        structureSource: data.structureSource ?? null,
+        unsavedChanges: data.unsavedChanges ?? null,
+        projectVersionId: data.projectVersionId ?? null,
       },
     });
   }

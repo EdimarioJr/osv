@@ -1,0 +1,22 @@
+{
+  "tarefa": "Locadora de veículos (Apêndice B)",
+  "versao_config": "1.0",
+  "objetos_aceitaveis": [9, 10],
+  "classes_referencia": {
+    "Veiculo": ["veículo", "vehicle", "automovel"],
+    "Carro": ["car", "automovelleve"],
+    "Moto": ["motocicleta", "motorcycle"],
+    "Caminhao": ["caminhão", "truck"],
+    "Pessoa": ["person"],
+    "Cliente": ["locatario", "customer"],
+    "Funcionario": ["funcionário", "empregado", "employee", "atendente"],
+    "Aluguel": ["locacao", "locação", "reserva", "rental"]
+  },
+  "hierarquias_esperadas": {
+    "Veiculo": ["Carro", "Moto", "Caminhao"],
+    "Pessoa": ["Cliente", "Funcionario"]
+  },
+  "metodo_polimorfico": {"raiz": "Veiculo", "padrao_nome": "diaria"},
+  "atributos_sensiveis": ["cpf", "cnh", "senha", "password"],
+  "relacoes_esperadas": [["Aluguel", "Cliente"], ["Aluguel", "Veiculo"]]
+}

@@ -1,6 +1,16 @@
 export interface LLMProvider {
   generate(systemPrompt: string, userPrompt: string): Promise<string>;
+  /** Identificação do provedor e dos parâmetros, para registrar nos resultados da Etapa 3. */
+  describe(): { provider: string; model: string; maxOutputTokens: number };
+  /** Detalhes da última chamada (motivo de término e uso de tokens), quando o provedor informa. */
+  ultimoDetalhe?(): Record<string, unknown> | null;
 }
+
+// Anthropic: 2048. Gemini: 8192, porque o modelo gasta parte do limite com raciocínio interno e, com 2048,
+// as respostas saíam cortadas no meio (JSON inválido). GEMINI_MAX_OUTPUT_TOKENS troca o valor; o valor
+// efetivo é gravado no meta da Etapa 3 e deve constar na Tabela 11 do TCC.
+const MAX_OUTPUT_TOKENS = 2048;
+const GEMINI_MAX_OUTPUT_TOKENS = Number(process.env.GEMINI_MAX_OUTPUT_TOKENS) || 8192;
 
 class AnthropicProvider implements LLMProvider {
   private client: import('@anthropic-ai/sdk').default;
@@ -15,18 +25,23 @@ class AnthropicProvider implements LLMProvider {
   async generate(systemPrompt: string, userPrompt: string): Promise<string> {
     const response = await this.client.messages.create({
       model: this.model,
-      max_tokens: 2048,
+      max_tokens: MAX_OUTPUT_TOKENS,
       system: systemPrompt,
       messages: [{ role: 'user', content: userPrompt }],
     });
     const textBlock = response.content.find((block: any) => block.type === 'text');
     return textBlock && 'text' in textBlock ? textBlock.text : '';
   }
+
+  describe() {
+    return { provider: 'anthropic', model: this.model, maxOutputTokens: MAX_OUTPUT_TOKENS };
+  }
 }
 
 class GeminiProvider implements LLMProvider {
   private client: any;
   private modelName: string;
+  private detalhe: Record<string, unknown> | null = null;
 
   constructor(apiKey: string, modelName = process.env.GEMINI_MODEL || 'gemini-3.6-flash') {
     const { GoogleGenerativeAI } = require('@google/generative-ai');
@@ -38,9 +53,22 @@ class GeminiProvider implements LLMProvider {
     const model = this.client.getGenerativeModel({
       model: this.modelName,
       systemInstruction: systemPrompt,
+      generationConfig: { maxOutputTokens: GEMINI_MAX_OUTPUT_TOKENS },
     });
     const result = await model.generateContent(userPrompt);
+    this.detalhe = {
+      finishReason: result.response.candidates?.[0]?.finishReason ?? null,
+      usage: result.response.usageMetadata ?? null,
+    };
     return result.response.text();
+  }
+
+  ultimoDetalhe() {
+    return this.detalhe;
+  }
+
+  describe() {
+    return { provider: 'gemini', model: this.modelName, maxOutputTokens: GEMINI_MAX_OUTPUT_TOKENS };
   }
 }
 

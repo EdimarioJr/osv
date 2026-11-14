@@ -27,9 +27,11 @@ const CATEGORY_LABEL: Record<string, string> = {
 interface TutorPanelProps {
     projectId: string | null;
     onClose: () => void;
+    /** Estrutura atual da tela (com edições não salvas), enviada junto com a pergunta. */
+    getStructure?: () => unknown;
 }
 
-export default function TutorPanel({ projectId, onClose }: TutorPanelProps) {
+export default function TutorPanel({ projectId, onClose, getStructure }: TutorPanelProps) {
     const [tab, setTab] = useState<'chat' | 'review' | 'history'>('review');
     const [question, setQuestion] = useState('');
     const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -71,7 +73,7 @@ export default function TutorPanel({ projectId, onClose }: TutorPanelProps) {
         setAsking(true);
         setAskError('');
         try {
-            const result = await askTutor(projectId, q);
+            const result = await askTutor(projectId, q, getStructure?.());
             setMessages(prev => [...prev, { role: 'tutor', text: result.answer, feedbackType: result.feedbackType }]);
         } catch (err: any) {
             setAskError(err?.response?.data?.error || 'Não foi possível consultar o tutor. Verifique se a API do LLM está configurada no backend.');
@@ -167,7 +169,11 @@ export default function TutorPanel({ projectId, onClose }: TutorPanelProps) {
                                                         {FEEDBACK_TYPE_LABEL[finding.feedbackType] || finding.feedbackType}
                                                     </span>
                                                 </div>
-                                                <p className="text-xs font-mono text-neutral-500 dark:text-neutral-400">{finding.location}</p>
+                                                <p className="text-xs font-mono text-neutral-500 dark:text-neutral-400">
+                                                    {finding.affectedClassIds && finding.affectedClassIds.length > 0
+                                                        ? `Classes afetadas: ${finding.affectedClassIds.join(', ')}`
+                                                        : 'Estrutura geral do projeto'}
+                                                </p>
                                                 <p className="text-sm text-neutral-800 dark:text-neutral-200">{finding.description}</p>
                                             </div>
                                         ))

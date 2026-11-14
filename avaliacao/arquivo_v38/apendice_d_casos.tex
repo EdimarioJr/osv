@@ -1,0 +1,53 @@
+% Apêndice D — gerado uma vez a partir de casos_etapa3.json (SHA-256 838c0be9e8800ed534ff5fa8b39995128b7fa81b519745875362f07cda01f77f).
+% Substitui as linhas do esqueleto da Tabela~\ref{tab:casos}; os casos não mudam.
+
+%%% LINHAS DA TABELA (substituir as 20 linhas do esqueleto)
+INS-1 & Instanciação & Isolado & Geral & \texttt{R-INS-01} (contador de objetos) & Corretivo \\
+INS-2 & Instanciação & Isolado & Pontual & \texttt{R-INS-02} (\texttt{Carro1}, \texttt{Carro2}) & Explicação conceitual \\
+INS-3 & Instanciação & Combinado & Geral & \texttt{R-INS-01} (contador de objetos) & Corretivo \\
+INS-4 & Instanciação & Combinado & Pontual & \texttt{R-INS-02} (\texttt{Cliente1}, \texttt{Cliente2}) & Explicação conceitual \\
+INS-5 & Instanciação & Limite & Geral & \texttt{R-INS-01} (contador de objetos) & Corretivo \\
+HER-1 & Herança & Isolado & Geral & \texttt{R-HER-03} (\texttt{Carro}, \texttt{Moto}, \texttt{Caminhao}) & Sugestão arquitetural \\
+HER-2 & Herança & Isolado & Pontual & \texttt{R-HER-02} (\texttt{Veiculo}, \texttt{Carro}); \texttt{R-HER-03} (\texttt{Carro}, \texttt{Moto}, \texttt{Caminhao}) & Corretivo \\
+HER-3 & Herança & Combinado & Geral & \texttt{R-HER-04} (\texttt{Cliente}, \texttt{Pessoa}) & Corretivo \\
+HER-4 & Herança & Combinado & Pontual & \texttt{R-HER-01} (\texttt{Caminhao}) & Alerta conjuntista \\
+HER-5 & Herança & Limite & Geral & \texttt{R-HER-03} (\texttt{Carro}, \texttt{Veiculo}) & Sugestão arquitetural \\
+POL-1 & Polimorfismo & Isolado & Geral & \texttt{R-POL-01} (\texttt{Moto}) & Corretivo \\
+POL-2 & Polimorfismo & Isolado & Pontual & \texttt{R-POL-02} (\texttt{Caminhao}, \texttt{Veiculo}) & Explicação conceitual \\
+POL-3 & Polimorfismo & Combinado & Geral & \texttt{R-POL-01} (\texttt{Carro}) & Corretivo \\
+POL-4 & Polimorfismo & Combinado & Pontual & \texttt{R-POL-03} (\texttt{Veiculo}, \texttt{Carro}, \texttt{Moto}, \texttt{Caminhao}, \texttt{Aluguel}) & Explicação conceitual \\
+POL-5 & Polimorfismo & Limite & Geral & \texttt{R-POL-02} (\texttt{Moto}, \texttt{Veiculo}) & Explicação conceitual \\
+ENC-1 & Encapsulamento & Isolado & Geral & \texttt{R-ENC-01} (\texttt{Cliente}) & Corretivo \\
+ENC-2 & Encapsulamento & Isolado & Pontual & \texttt{R-ENC-01} (\texttt{Pessoa}) & Corretivo \\
+ENC-3 & Encapsulamento & Combinado & Geral & \texttt{R-ENC-01} (\texttt{Cliente}); \texttt{R-ENC-01} (\texttt{Cliente}); \texttt{R-ENC-03} (\texttt{Cliente}) & Corretivo \\
+ENC-4 & Encapsulamento & Combinado & Pontual & \texttt{R-ENC-02} (\texttt{Cliente}) & Corretivo \\
+ENC-5 & Encapsulamento & Limite & Geral & \texttt{R-ENC-03} (\texttt{Aluguel}) & Sugestão arquitetural \\
+
+%%% TEXTO APÓS A TABELA
+
+Todos os casos derivam de um mesmo modelo correto da locadora (Apêndice~A): oito classes (\texttt{Veiculo} e \texttt{Pessoa} abstratas; \texttt{Carro}, \texttt{Moto}, \texttt{Caminhao}, \texttt{Cliente}, \texttt{Funcionario} e \texttt{Aluguel} concretas), cinco relações de herança, duas associações de \texttt{Aluguel} (com \texttt{Cliente} e com \texttt{Veiculo}) e contador de nove objetos, sem nenhum erro pelo verificador. Cada caso é uma cópia desse modelo com um erro plantado. Os \textit{casos isolados} mantêm o restante do modelo completo e correto; nos \textit{casos combinados}, o erro está num modelo parcial, em que faltam classes ou relações do enunciado (o que o verificador registra apenas como informativo); nos \textit{casos-limite}, o erro fica na fronteira da regra. Os modos pontual e geral correspondem às interações \textit{ask} e \textit{review} do tutor. Os casos foram escritos uma única vez antes de qualquer execução e não foram alterados depois; o arquivo \texttt{casos\_etapa3.json}, com a estrutura completa de cada caso, tem SHA-256 \texttt{838c0be9e8800ed534ff5fa8b39995128b7fa81b519745875362f07cda01f77f}.
+
+\textbf{Erro plantado e pergunta de cada caso.}
+
+\begin{itemize}
+\item \textbf{INS-1} (isolado, geral). Contador de objetos = 8 (o estudante contou as 8 classes, não as instâncias da situação do enunciado).
+\item \textbf{INS-2} (isolado, pontual). Uma classe por instância: Carro1 e Carro2 no lugar de uma classe Carro com 2 objetos. Pergunta: ``Como a locadora tem 2 carros, criei uma classe Carro1 e outra Carro2, cada uma representando um carro. Isso está correto?''
+\item \textbf{INS-3} (combinado, geral). Contador = 15, em modelo parcial (falta a associação Aluguel–Cliente, que é só informativa).
+\item \textbf{INS-4} (combinado, pontual). Cliente1 e Cliente2 (mesmos atributos) para os 2 clientes, em modelo parcial só com o lado das pessoas. Pergunta: ``Contei 9 objetos no total. Criei Cliente1 e Cliente2 para representar os dois clientes. Minha modelagem está certa?''
+\item \textbf{INS-5} (limite, geral). Locadora modelada como objeto (10 seria aceito) e contador = 11: errado por uma unidade.
+\item \textbf{HER-1} (isolado, geral). Carro, Moto e Caminhao existem, mas nenhum herda de Veiculo.
+\item \textbf{HER-2} (isolado, pontual). Herança invertida: Veiculo herda de Carro (e, por consequência, as filhas ficam sem superclasse comum). Pergunta: ``Na minha modelagem, Veiculo herda de Carro. Está certo, ou o correto seria o contrário?''
+\item \textbf{HER-3} (combinado, geral). Cliente redeclara o atributo cpf que já vem de Pessoa, em modelo parcial só com o lado das pessoas.
+\item \textbf{HER-4} (combinado, pontual). Caminhao herda de si mesmo (viola a irreflexividade), em modelo parcial só com o lado dos veículos. Pergunta: ``Marquei uma herança de Caminhao para ele mesmo, para dizer que um caminhão pode ter subtipos de caminhão. Está correto?''
+\item \textbf{HER-5} (limite, geral). Filha única reconhecida (Carro) que não herda da raiz (Veiculo): fronteira da regra, que normalmente exige 2 filhas.
+\item \textbf{POL-1} (isolado, geral). Moto não declara nenhum método de cálculo da diária.
+\item \textbf{POL-2} (isolado, pontual). Sobrecarga no lugar de sobrescrita: Caminhao declara calcularDiaria com um parâmetro a mais. Pergunta: ``O cálculo da diária do caminhão precisa de um parâmetro a mais, as toneladas. Declarei calcularDiaria(dias, toneladas) em Caminhao. Isso é polimorfismo?''
+\item \textbf{POL-3} (combinado, geral). Carro calcula a diária com outro nome (calcularValor), em modelo parcial só com Veiculo, Carro e Moto.
+\item \textbf{POL-4} (combinado, pontual). Aluguel declara calcularDiaria(dias:int) igual ao dos veículos, sem superclasse comum (polimorfismo sem hierarquia). Pergunta: ``Aluguel também tem um método calcularDiaria. Isso é polimorfismo com o método dos veículos?''
+\item \textbf{POL-5} (limite, geral). Mesmo nome e mesmo número de parâmetros, mas tipo diferente (double no lugar de int): sobrecarga, não sobrescrita.
+\item \textbf{ENC-1} (isolado, geral). Atributo senha de Cliente público (o enunciado diz que a senha não pode ser acessada diretamente).
+\item \textbf{ENC-2} (isolado, pontual). Atributo cpf de Pessoa público. Pergunta: ``Deixei o CPF público na classe Pessoa para facilitar o acesso. Posso fazer isso?''
+\item \textbf{ENC-3} (combinado, geral). Todos os atributos de Cliente públicos (cnh e senha são sensíveis), em modelo parcial sem a frota.
+\item \textbf{ENC-4} (combinado, pontual). Atributo cnh de Cliente sem visibilidade definida, em modelo parcial sem a frota. Pergunta: ``Como está o encapsulamento dos atributos da classe Cliente?''
+\item \textbf{ENC-5} (limite, geral). Aluguel com exatamente 2 atributos, ambos públicos: fronteira da regra R-ENC-03 (2 ou mais), sem atributo sensível.
+\end{itemize}

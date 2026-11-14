@@ -333,7 +333,16 @@ const OOSetModelingTool = () => {
             )}
 
             {showTutorPanel && (
-                <TutorPanel projectId={projectId} onClose={() => setShowTutorPanel(false)} />
+                <TutorPanel
+                    projectId={projectId}
+                    onClose={() => setShowTutorPanel(false)}
+                    getStructure={() => ({
+                        name: project.structure.name,
+                        modules: project.structure.modules,
+                        relations: project.structure.relations,
+                        objects: project.structure.objects ?? 0,
+                    })}
+                />
             )}
         </div>
     );

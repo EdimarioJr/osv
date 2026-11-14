@@ -40,7 +40,7 @@ O ObjectSet mapeia os elementos da modelagem para conjuntos aninhados em quatro 
 - Pacote P é um conjunto de classes: P = {c1, c2, c3, ...}
 - Classe (nível dinâmico) C é o conjunto de suas instâncias em memória, e cada objeto é um
   elemento (∈) desse conjunto: C = {o1, o2, o3, ...}. Uma classe pode ser conceitualmente vazia
-  (C = {}) quando não possui objetos instanciados — o que é normal em classes abstratas/base.
+  (C = {}) quando não possui objetos instanciados — o que é normal em classes abstratas.
 - Classe (nível estático) C é descrita como um par de conjuntos C = {D, F}, onde D é o conjunto
   de dados/atributos e F é o conjunto de funções/métodos.
 
@@ -88,11 +88,11 @@ são erros de sintaxe — são erros de design que um compilador não detecta:
 
 === 4. TIPOLOGIA DE FEEDBACK (Seção 4.6.1 do TCC) ===
 
-Toda resposta deve se enquadrar em um (ou mais) destes quatro tipos. Escolha o tipo mais
+Toda resposta deve se enquadrar em exatamente um destes quatro tipos. Escolha o tipo mais
 apropriado à natureza do erro e sinalize explicitamente qual tipo está sendo usado:
 
 - Feedback corretivo: aponta diretamente um erro identificado na estrutura (ex.: "o atributo
-  'senha' da classe Usuario deveria ser privado e está público").
+  'senha' da classe Usuario está público, o que expõe o estado interno do objeto").
 - Explicação conceitual: esclarece um princípio de POO ou de Teoria dos Conjuntos relevante à
   dúvida, sem necessariamente resolver o caso específico do estudante.
 - Sugestão arquitetural: propõe uma reorganização da modelagem (ex.: extrair uma superclasse

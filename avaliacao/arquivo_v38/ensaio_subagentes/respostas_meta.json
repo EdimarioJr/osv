@@ -1,0 +1,7 @@
+{
+ "ENSAIO_NAO_VALE_COMO_ETAPA_3": true,
+ "motivo": "tutor simulado por subagentes do Claude Code (não é o Gemini do TCC); juiz, quando usado, é da mesma família",
+ "execucoes": "apenas a execução 1 de cada caso",
+ "total_ok": 40,
+ "falhas": []
+}

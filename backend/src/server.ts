@@ -8,15 +8,24 @@ import { userRoutes } from './modules/user/routes';
 import { passwordRecoveryRoutes } from './modules/auth/password-recovery.routes';
 import { completeSignupRoutes } from './modules/auth/complete-signup.routes';
 
+// Sem JWT_SECRET (ou com o valor de exemplo, em produção) qualquer um poderia forjar tokens: não sobe.
+const jwtSecret = process.env.JWT_SECRET;
+const placeholderSecrets = ['change_me_in_production', 'troque_em_producao', 'dev_secret'];
+if (!jwtSecret || (process.env.NODE_ENV === 'production' && placeholderSecrets.includes(jwtSecret))) {
+  console.error('JWT_SECRET ausente ou com valor de exemplo. Defina um segredo longo e aleatório.');
+  process.exit(1);
+}
+
 const server = Fastify();
 server.register(corsPlugin);
 
 server.register(fastifyJwt, {
-  secret: process.env.JWT_SECRET || '',
+  secret: jwtSecret,
 });
 
 server.addHook('onRequest', async (request, reply) => {
   const publicRoutes = [
+    '/health',
     '/login',
     '/register',
     '/password-recovery',
@@ -37,6 +46,9 @@ server.get('/', async (request, reply) => {
   return { status: 'API Fastify rodando!' };
 });
 
+// Verificação de saúde para o serviço de hospedagem (pública, não toca no banco).
+server.get('/health', async () => ({ status: 'ok' }));
+
 
 authRoutes(server);
 projectRoutes(server);
@@ -47,8 +59,10 @@ completeSignupRoutes(server);
 
 const start = async () => {
   try {
-    await server.listen({ port: 3000, host: '0.0.0.0' });
-    console.log('Servidor rodando em http://localhost:3000');
+    // Hospedagens (Render, Railway...) informam a porta em PORT; local/Docker usa 3000.
+    const port = Number(process.env.PORT) || 3000;
+    await server.listen({ port, host: '0.0.0.0' });
+    console.log(`Servidor rodando na porta ${port}`);
   } catch (err) {
     server.log.error(err);
     process.exit(1);

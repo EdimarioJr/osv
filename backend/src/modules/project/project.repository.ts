@@ -31,20 +31,50 @@ export class ProjectRepository {
     return prisma.project.findMany({ include: { users: true } });
   }
 
-  async update(id: string, data: any) {
-    return prisma.project.update({
-      where: { id },
-      data,
-      select: {
-        id: true,
-        title: true,
-        description: true,
-        status: true,
-        structure: true,
-        createdAt: true,
-        updatedAt: true,
-        users: true
-      }
+  async update(id: string, data: any, userId?: string) {
+    const select = {
+      id: true,
+      title: true,
+      description: true,
+      status: true,
+      structure: true,
+      createdAt: true,
+      updatedAt: true,
+      users: true
+    };
+    // RF-T09: todo salvamento que envia a estrutura gera uma versão, na mesma transação
+    if (data?.structure === undefined || !userId) {
+      return prisma.project.update({ where: { id }, data, select });
+    }
+    const [updated] = await prisma.$transaction([
+      prisma.project.update({ where: { id }, data, select }),
+      prisma.projectVersion.create({
+        data: { project_id: id, user_id: userId, structure: data.structure }
+      })
+    ]);
+    return updated;
+  }
+
+  // RF-T09: registra uma versão (data, hora e estrutura) do projeto
+  async createVersion(projectId: string, userId: string, structure: any) {
+    return prisma.projectVersion.create({
+      data: { project_id: projectId, user_id: userId, structure }
+    });
+  }
+
+  async latestVersionId(projectId: string): Promise<string | null> {
+    const v = await prisma.projectVersion.findFirst({
+      where: { project_id: projectId },
+      orderBy: { createdAt: 'desc' },
+      select: { id: true },
+    });
+    return v?.id ?? null;
+  }
+
+  async listVersions(projectId: string) {
+    return prisma.projectVersion.findMany({
+      where: { project_id: projectId },
+      orderBy: { createdAt: 'asc' }
     });
   }
 

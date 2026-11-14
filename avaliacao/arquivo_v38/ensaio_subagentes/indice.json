@@ -1,0 +1,242 @@
+{
+ "001": {
+  "caso": "ENC-2",
+  "condicao": "C1",
+  "execucao": 1,
+  "modo": "ask"
+ },
+ "002": {
+  "caso": "POL-4",
+  "condicao": "C2",
+  "execucao": 1,
+  "modo": "ask"
+ },
+ "003": {
+  "caso": "POL-1",
+  "condicao": "C2",
+  "execucao": 1,
+  "modo": "review"
+ },
+ "004": {
+  "caso": "INS-3",
+  "condicao": "C2",
+  "execucao": 1,
+  "modo": "review"
+ },
+ "005": {
+  "caso": "POL-4",
+  "condicao": "C1",
+  "execucao": 1,
+  "modo": "ask"
+ },
+ "006": {
+  "caso": "ENC-3",
+  "condicao": "C2",
+  "execucao": 1,
+  "modo": "review"
+ },
+ "007": {
+  "caso": "HER-1",
+  "condicao": "C2",
+  "execucao": 1,
+  "modo": "review"
+ },
+ "008": {
+  "caso": "INS-1",
+  "condicao": "C2",
+  "execucao": 1,
+  "modo": "review"
+ },
+ "009": {
+  "caso": "ENC-4",
+  "condicao": "C1",
+  "execucao": 1,
+  "modo": "ask"
+ },
+ "010": {
+  "caso": "POL-3",
+  "condicao": "C2",
+  "execucao": 1,
+  "modo": "review"
+ },
+ "011": {
+  "caso": "ENC-5",
+  "condicao": "C1",
+  "execucao": 1,
+  "modo": "review"
+ },
+ "012": {
+  "caso": "INS-2",
+  "condicao": "C1",
+  "execucao": 1,
+  "modo": "ask"
+ },
+ "013": {
+  "caso": "INS-4",
+  "condicao": "C1",
+  "execucao": 1,
+  "modo": "ask"
+ },
+ "014": {
+  "caso": "POL-3",
+  "condicao": "C1",
+  "execucao": 1,
+  "modo": "review"
+ },
+ "015": {
+  "caso": "ENC-1",
+  "condicao": "C2",
+  "execucao": 1,
+  "modo": "review"
+ },
+ "016": {
+  "caso": "INS-5",
+  "condicao": "C1",
+  "execucao": 1,
+  "modo": "review"
+ },
+ "017": {
+  "caso": "POL-5",
+  "condicao": "C1",
+  "execucao": 1,
+  "modo": "review"
+ },
+ "018": {
+  "caso": "POL-2",
+  "condicao": "C1",
+  "execucao": 1,
+  "modo": "ask"
+ },
+ "019": {
+  "caso": "INS-3",
+  "condicao": "C1",
+  "execucao": 1,
+  "modo": "review"
+ },
+ "020": {
+  "caso": "ENC-1",
+  "condicao": "C1",
+  "execucao": 1,
+  "modo": "review"
+ },
+ "021": {
+  "caso": "INS-2",
+  "condicao": "C2",
+  "execucao": 1,
+  "modo": "ask"
+ },
+ "022": {
+  "caso": "ENC-4",
+  "condicao": "C2",
+  "execucao": 1,
+  "modo": "ask"
+ },
+ "023": {
+  "caso": "POL-2",
+  "condicao": "C2",
+  "execucao": 1,
+  "modo": "ask"
+ },
+ "024": {
+  "caso": "POL-5",
+  "condicao": "C2",
+  "execucao": 1,
+  "modo": "review"
+ },
+ "025": {
+  "caso": "HER-2",
+  "condicao": "C2",
+  "execucao": 1,
+  "modo": "ask"
+ },
+ "026": {
+  "caso": "HER-4",
+  "condicao": "C2",
+  "execucao": 1,
+  "modo": "ask"
+ },
+ "027": {
+  "caso": "INS-4",
+  "condicao": "C2",
+  "execucao": 1,
+  "modo": "ask"
+ },
+ "028": {
+  "caso": "HER-3",
+  "condicao": "C2",
+  "execucao": 1,
+  "modo": "review"
+ },
+ "029": {
+  "caso": "HER-3",
+  "condicao": "C1",
+  "execucao": 1,
+  "modo": "review"
+ },
+ "030": {
+  "caso": "ENC-2",
+  "condicao": "C2",
+  "execucao": 1,
+  "modo": "ask"
+ },
+ "031": {
+  "caso": "INS-1",
+  "condicao": "C1",
+  "execucao": 1,
+  "modo": "review"
+ },
+ "032": {
+  "caso": "INS-5",
+  "condicao": "C2",
+  "execucao": 1,
+  "modo": "review"
+ },
+ "033": {
+  "caso": "HER-1",
+  "condicao": "C1",
+  "execucao": 1,
+  "modo": "review"
+ },
+ "034": {
+  "caso": "HER-2",
+  "condicao": "C1",
+  "execucao": 1,
+  "modo": "ask"
+ },
+ "035": {
+  "caso": "ENC-3",
+  "condicao": "C1",
+  "execucao": 1,
+  "modo": "review"
+ },
+ "036": {
+  "caso": "ENC-5",
+  "condicao": "C2",
+  "execucao": 1,
+  "modo": "review"
+ },
+ "037": {
+  "caso": "HER-4",
+  "condicao": "C1",
+  "execucao": 1,
+  "modo": "ask"
+ },
+ "038": {
+  "caso": "HER-5",
+  "condicao": "C1",
+  "execucao": 1,
+  "modo": "review"
+ },
+ "039": {
+  "caso": "POL-1",
+  "condicao": "C1",
+  "execucao": 1,
+  "modo": "review"
+ },
+ "040": {
+  "caso": "HER-5",
+  "condicao": "C2",
+  "execucao": 1,
+  "modo": "review"
+ }
+}

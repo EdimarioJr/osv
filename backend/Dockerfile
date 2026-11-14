@@ -48,6 +48,11 @@ ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
 
 COPY package*.json ./
 RUN npm ci --omit=dev
+# O entrypoint roda "prisma migrate deploy", mas o CLI do Prisma é devDependency e some com --omit=dev:
+# sem isto o npx baixaria a versão mais recente (outra major, incompatível com o schema). Fixa a mesma
+# versão do package-lock.
+RUN npm install --no-save --no-audit --no-fund \
+    prisma@"$(node -p "require('./package-lock.json').packages['node_modules/prisma'].version")"
 
 # Copy compiled output and generated Prisma client from builder
 COPY --from=builder /app/dist ./dist

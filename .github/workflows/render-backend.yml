@@ -9,33 +9,28 @@ jobs:
     environment: production
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: "18.x"
+          node-version: "22.x"
 
+      # Confere que o backend compila e que o schema do Prisma é válido antes de publicar.
+      # As migrações NÃO rodam aqui: o container as aplica ao iniciar (docker-entrypoint.sh).
       - name: Install dependencies
         working-directory: ./backend
         run: npm ci
 
-      - name: Setup Prisma
+      - name: Generate Prisma client
         working-directory: ./backend
         run: npx prisma generate
-
-      - name: Debug DATABASE_URL
-        working-directory: ./backend
-        run: |
-          if [ -z "$DATABASE_URL" ]; then echo "DATABASE_URL is empty"; else echo "DATABASE_URL is set"; fi
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
 
-      - name: Run Prisma Migrate
+      - name: Build
         working-directory: ./backend
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: npx prisma migrate deploy
+        run: npm run build
 
       - name: Install Render CLI
         run: |

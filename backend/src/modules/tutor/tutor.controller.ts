@@ -11,7 +11,7 @@ const tutorService = new TutorService(projectRepository);
 export class TutorController {
   async ask(request: FastifyRequest, reply: FastifyReply) {
     const { id } = request.params as any;
-    const { question } = request.body as AskRequestDTO;
+    const { question, structure } = request.body as AskRequestDTO;
     // @ts-ignore
     const userId = request.user.sub;
 
@@ -25,7 +25,7 @@ export class TutorController {
     }
 
     try {
-      const result = await tutorService.ask(id, userId, question);
+      const result = await tutorService.ask(id, userId, question, structure);
       return reply.send(result);
     } catch (error: any) {
       request.log.error(error);

@@ -34,6 +34,21 @@ enum TutorInteractionMode {
   REVIEW
 }
 
+enum QuestionCategory {
+  // Dúvidas sobre conceitos específicos
+  duvida_instanciacao
+  duvida_heranca
+  duvida_polimorfismo
+  duvida_encapsulamento
+  duvida_abstracao
+  duvida_associacao
+  duvida_agregacao
+  // Validação de estrutura geral
+  validacao_estrutura
+  // Outros
+  outro
+}
+
 model User {
   id               String    @id @default(uuid()) @map("UniqueID")
   name             String
@@ -42,6 +57,7 @@ model User {
   role             Role
   projects         UserOnProjects[]
   tutorInteractions TutorInteraction[]
+  projectVersions  ProjectVersion[]
   passwordRecoveryToken String? @unique
   passwordRecoveryTokenExpires DateTime?
 }
@@ -56,6 +72,23 @@ model Project {
   structure   Json
   status      ProjectStatus @default(EM_ANDAMENTO)
   tutorInteractions TutorInteraction[]
+  versions    ProjectVersion[]
+}
+
+// RF-T09: versão do projeto registrada a cada salvamento (data, hora e estrutura),
+// para reconstruir a evolução da modelagem na Etapa 4 (erro apontado pelo tutor
+// corrigido ou não no salvamento seguinte). Tabela própria: não altera colunas do OSV.
+model ProjectVersion {
+  id         String   @id @default(uuid()) @map("UniqueID")
+  project    Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  project_id String
+  user       User     @relation(fields: [user_id], references: [id])
+  user_id    String
+  structure  Json
+  createdAt  DateTime @default(now())
+
+  @@index([project_id, createdAt])
+  @@map("ProjectVersions")
 }
 
 // Registro de interação com o Tutor Inteligente (STI), usado como instrumento de
@@ -63,16 +96,32 @@ model Project {
 // ajuda recebida e o snapshot da modelagem no momento da interação, para permitir
 // analisar posteriormente se o erro original foi corrigido em interações seguintes.
 model TutorInteraction {
-  id                String   @id @default(uuid()) @map("UniqueID")
-  project           Project  @relation(fields: [project_id], references: [id])
-  project_id        String
-  user              User     @relation(fields: [user_id], references: [id])
-  user_id           String
-  mode              TutorInteractionMode
-  question          String?
-  response          Json
-  structureSnapshot Json
-  createdAt         DateTime @default(now())
+  id                   String   @id @default(uuid()) @map("UniqueID")
+  project              Project  @relation(fields: [project_id], references: [id])
+  project_id           String
+  user                 User     @relation(fields: [user_id], references: [id])
+  user_id              String
+  mode                 TutorInteractionMode
+  question             String?
+  questionCategory     QuestionCategory?
+  response             Json
+  affectedClassIds     Json?  // Array de IDs das classes mencionadas na pergunta/resposta
+  structureSnapshot    Json
+  // Contexto do pedido de ajuda (Etapa 4): tipo de ajuda dada, assunto da dúvida entre os 4 da
+  // avaliação (instanciacao, heranca, polimorfismo, encapsulamento; abstracao e outro à parte) e em que
+  // estado estava a modelagem. structureSource: "client" = estrutura da tela no momento da pergunta;
+  // "saved" = último salvamento. unsavedChanges: a tela tinha edições ainda não salvas.
+  // projectVersionId: último salvamento (ProjectVersion) existente no momento da pergunta.
+  // Pedido do estudante (classificado pelo tutor na mesma chamada): topic = assunto da PERGUNTA
+  // (derivado de questionCategory) e requestedHelpType = tipo de ajuda pedida. feedbackType é o tipo de
+  // ajuda dado na RESPOSTA, que pode diferir do pedido.
+  requestedHelpType    String?
+  feedbackType         String?
+  topic                String?
+  structureSource      String?
+  unsavedChanges       Boolean?
+  projectVersionId     String?
+  createdAt            DateTime @default(now())
 
   @@map("TutorInteractions")
 }

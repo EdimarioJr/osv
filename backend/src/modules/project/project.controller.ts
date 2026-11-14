@@ -60,8 +60,21 @@ export class ProjectController {
     if (!role) {
       return reply.code(403).send({ error: 'Acesso negado: você não faz parte deste projeto.' });
     }
-    const updated = await service.update(id, request.body as UpdateProjectDTO);
+    const updated = await service.update(id, request.body as UpdateProjectDTO, userId);
     return reply.send(updated);
+  }
+
+  // RF-T09: histórico de versões do projeto (data, hora e estrutura de cada salvamento)
+  async getVersions(request: FastifyRequest, reply: FastifyReply) {
+    const { id } = request.params as any;
+    // @ts-ignore
+    const userId = request.user.sub;
+    const role = await service.getUserRole(id, userId);
+    if (!role) {
+      return reply.code(403).send({ error: 'Acesso negado: você não faz parte deste projeto.' });
+    }
+    const versions = await service.listVersions(id);
+    return reply.send(versions);
   }
 
   async delete(request: FastifyRequest, reply: FastifyReply) {

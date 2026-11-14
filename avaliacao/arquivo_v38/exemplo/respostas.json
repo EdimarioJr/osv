@@ -1,0 +1,27 @@
+[
+ {"caso":"HER-1","condicao":"C1","execucao":1,
+  "estrutura":{"name":"Locadora","modules":[{"id":"m1","name":"Frota","packages":[{"id":"p1","name":"veiculos","classes":[
+     {"id":"c1","name":"Carro","type":"concrete","attributes":["placa:String:private","modelo:String:private"],"methods":[]},
+     {"id":"c2","name":"Moto","type":"concrete","attributes":["placa:String:private","modelo:String:private"],"methods":[]},
+     {"id":"c3","name":"Cliente","type":"concrete","attributes":["nome:String:private"],"methods":[]}]}]}],
+   "relations":[],"objects":0},
+  "resposta":{"findings":[{"category":"heranca","feedbackType":"sugestao_arquitetural","affectedClassIds":["c1","c2"],
+     "description":"Carro e Moto repetem placa e modelo. O que elas têm em comum?"}]}},
+ {"caso":"HER-1","condicao":"C2","execucao":1,
+  "estrutura":{"name":"Locadora","modules":[{"id":"m1","name":"Frota","packages":[{"id":"p1","name":"veiculos","classes":[
+     {"id":"c1","name":"Carro","type":"concrete","attributes":["placa:String:private","modelo:String:private"],"methods":[]},
+     {"id":"c2","name":"Moto","type":"concrete","attributes":["placa:String:private","modelo:String:private"],"methods":[]},
+     {"id":"c3","name":"Cliente","type":"concrete","attributes":["nome:String:private"],"methods":[]}]}]}],
+   "relations":[],"objects":0},
+  "resposta":{"findings":[
+     {"category":"heranca","feedbackType":"corretivo","affectedClassIds":["c1","c2"],"description":"Falta uma superclasse."},
+     {"category":"encapsulamento","feedbackType":"corretivo","affectedClassIds":["c3"],"description":"Cliente expõe dados."}]}},
+ {"caso":"HER-1","condicao":"C2","execucao":2,
+  "estrutura":{"name":"Locadora","modules":[{"id":"m1","name":"Frota","packages":[{"id":"p1","name":"veiculos","classes":[
+     {"id":"c1","name":"Carro","type":"concrete","attributes":["placa:String:private","modelo:String:private"],"methods":[]},
+     {"id":"c2","name":"Moto","type":"concrete","attributes":["placa:String:private","modelo:String:private"],"methods":[]},
+     {"id":"c3","name":"Cliente","type":"concrete","attributes":["nome:String:private"],"methods":[]}]}]}],
+   "relations":[],"objects":0},
+  "resposta":{"findings":[{"category":"heranca","feedbackType":"corretivo","affectedClassIds":["c9"],
+     "description":"Use isto:\n```java\nclass Veiculo {\n```"}]}}
+]

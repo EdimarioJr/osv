@@ -1,0 +1,2 @@
+# Só o juiz.py precisa de pacote externo; planilha e resultados usam só a biblioteca padrão.
+anthropic>=2.0.0

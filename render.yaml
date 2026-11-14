@@ -1,0 +1,69 @@
+# Blueprint do Render: cria o banco, a API (Docker) e o frontend (site estático) de uma vez.
+# Uso: Render > New > Blueprint > escolher este repositório. Depois do primeiro deploy, preencha as
+# variáveis marcadas como "sync: false" (o Render pede os valores na tela) e veja DEPLOY.md.
+# Nomes de planos e regiões mudam com o tempo: se o Render recusar algum valor, ajuste-o na tela.
+
+databases:
+  - name: osv-db
+    databaseName: osv
+    user: osv
+    plan: basic-256mb        # o plano free do Render expira e apaga o banco; não use na turma
+    region: ohio
+
+services:
+  # ---- API (Fastify + Prisma + Chromium para o PDF) ----
+  - type: web
+    name: osv-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    region: ohio
+    plan: starter            # o Chromium do PDF é pesado: se a exportação falhar por memória, suba o plano
+    healthCheckPath: /health
+    autoDeploy: false        # o deploy é disparado pelo GitHub Actions (.github/workflows/render-backend.yml)
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: osv-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      # Tutor: o TCC usa o Gemini
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      # Endereço público do frontend (ex.: https://osv-frontend.onrender.com), sem barra no final.
+      # APP_URL entra nos e-mails de convite e no CORS; FRONTEND_URL é o que o Chromium abre para o PDF.
+      - key: APP_URL
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+
+  # ---- Frontend (React + Vite, estático) ----
+  - type: web
+    name: osv-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite        # rotas do React Router (/login, /projects/...) caem no index.html
+        source: /*
+        destination: /index.html
+    envVars:
+      # Endereço público da API (ex.: https://osv-backend.onrender.com). Vai embutido no build.
+      - key: VITE_API_URL
+        sync: false

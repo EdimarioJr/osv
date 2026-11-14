@@ -1,0 +1,15 @@
+Locadora de veículos
+
+Uma locadora aluga carros, motos e caminhões a seus clientes. Considere as regras abaixo.
+
+- Todo veículo tem placa, modelo, ano e valor-base da diária. O valor da diária cobrado depende do tipo de veículo: o carro cobra o valor-base; a moto cobra 70% do valor-base; o caminhão cobra o valor-base mais um adicional por tonelada de carga.
+- Toda pessoa tem nome e CPF. Os clientes têm também o número da CNH e uma senha de acesso ao sistema; a senha não pode ser acessada diretamente por outras partes do sistema. Os funcionários têm também uma matrícula.
+- Um aluguel registra o cliente, o veículo, a data de retirada e o número de dias, e calcula o valor total a partir da diária do veículo alugado.
+- A locadora mantém o cadastro de veículos e de clientes e permite realizar aluguéis.
+
+Instruções do enunciado
+
+1. Crie no OSV os módulos, pacotes e classes necessários, com seus atributos, métodos e relações.
+2. Use herança onde fizer sentido, e somente onde fizer sentido.
+3. Defina a visibilidade dos atributos e dos métodos.
+4. Na visão dinâmica do OSV, registre o número total de objetos que existiriam na seguinte situação: a locadora tem 2 carros, 1 moto e 1 caminhão; 2 clientes e 1 funcionário; e 2 aluguéis em andamento.

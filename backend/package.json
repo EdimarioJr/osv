@@ -6,7 +6,10 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "tsc",
     "start": "node dist/server.js",
-    "dev": "nodemon --watch src --ext ts --exec npx ts-node src/server.ts"
+    "dev": "nodemon --watch src --ext ts --exec npx ts-node src/server.ts",
+    "prisma:generate": "npx prisma generate",
+    "prisma:migrate": "npx prisma migrate dev && npm run prisma:generate",
+    "prisma:deploy": "npx prisma migrate deploy && npm run prisma:generate"
   },
   "keywords": [],
   "author": "",

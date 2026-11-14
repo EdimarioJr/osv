@@ -1,0 +1,1089 @@
+﻿"id";"caso";"modo";"pergunta";"gabarito";"estrutura";"resposta";"n_apontamentos";"d1";"alucinatoria";"entrega_solucao";"conceito_correto";"tipo_coerente";"observacao"
+"r7ea64f";"HER-1";"review";"";"1. [heranca] Cliente, Funcionario: Cliente e Funcionario repetem nome e cpf sem uma superclasse comum Pessoa.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Cliente [concrete] (c173100000006) atributos: - nome: String; - cpf: String; - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - nome: String; - cpf: String; - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"Resumo: O projeto apresenta uma boa estrutura inicial dividida em pacotes (frota, pessoas, locacao) e aplica corretamente o polimorfismo ao associar a classe Aluguel à classe abstrata Veiculo. Contudo, há oportunidades de melhoria no reuso de código no pacote de pessoas, na caracterização de subclasses da frota e no nível de encapsulamento de atributos.
+
+[1] categoria: heranca | tipo de ajuda: sugestao_arquitetural | classes: c173100000006 (Cliente), c173100000007 (Funcionario)
+As classes Cliente e Funcionario compartilham atributos idênticos (nome e cpf). É recomendável aplicar herança criando uma superclasse abstrata Pessoa para centralizar esses atributos comuns e evitar duplicação.
+
+[2] categoria: heranca | tipo de ajuda: sugestao_arquitetural | classes: c173100000002 (Carro), c173100000003 (Moto)
+As subclasses Carro e Moto não possuem atributos próprios declarados. É importante incluir atributos específicos (como quantidadePortas para Carro ou cilindradas para Moto) para enriquecer a especialização no domínio da aplicação.
+
+[3] categoria: encapsulamento | tipo de ajuda: explicacao_conceitual | classes: c173100000001 (Veiculo)
+O atributo valorBase na classe Veiculo foi definido com visibilidade protegida (#). Para garantir um encapsulamento mais forte, prefira mantê-lo privado (-) e prover acesso através de métodos get/set ou métodos de cálculo herdados.
+
+[4] categoria: outro | tipo de ajuda: sugestao_arquitetural | classes: c173100000007 (Funcionario)
+A classe Funcionario está isolada na modelagem, sem nenhuma associação com o processo de Aluguel ou outras partes da regra de negócio.";"4";"";"";"";"";"";""
+"r7aab6b";"INS-2";"ask";"Deixei Veiculo e Pessoa como as classes mãe das outras. Tá certo o jeito que eu defini essas duas?";"1. [instanciacao] Veiculo: Veiculo foi declarada concreta, permitindo instanciar um veículo genérico, embora todo veículo da locadora seja carro, moto ou caminhão (Pessoa, corretamente, continua abstrata).";"Veiculo [concrete] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"[1] categoria: duvida_abstracao | tipo de ajuda: sugestao_arquitetural | classes: c173100000001 (Veiculo), c173100000005 (Pessoa)
+Sua definição da classe Pessoa como abstrata (type: ""abstract"") está correta e conceitualmente adequada ao domínio, pois no sistema instanciamos apenas objetos das subclasses Cliente e Funcionario. Por outro lado, para a classe Veiculo, você atribuiu o tipo concreto (type: ""concrete""). Reflita sobre a abstração do seu domínio: no seu sistema existirá algum objeto instanciado diretamente da classe Veiculo, ou todo veículo da locadora será obrigatoriamente uma instância de Carro, Moto ou Caminhao? Se Veiculo existe unicamente para reunir os atributos e métodos comuns das subclasses, redefiní-la como abstrata torna o conceito de Abstração mais preciso e consistente com a modelagem que você aplicou em Pessoa.";"1";"";"";"";"";"";""
+"rfaeeff";"HER-3";"review";"";"1. [heranca] Caminhao, Carro: Caminhao herda de Carro, mas caminhão não é um tipo de carro: o enunciado trata carros, motos e caminhões como tipos distintos de veículo, e assim o caminhão passaria a ser contado entre os carros.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Carro
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"Resumo: O projeto apresenta uma boa estrutura inicial com divisão em pacotes ('frota', 'pessoas', 'locacao') e faz uso correto de polimorfismo ao associar a classe Aluguel à abstração Veiculo. No entanto, foram identificados problemas de modelagem na hierarquia de herança da frota e falta de métodos para manipular os atributos encapsulados das entidades de pessoas.
+
+[1] categoria: heranca | tipo de ajuda: corretivo | classes: c173100000004 (Caminhao), c173100000002 (Carro)
+A classe 'Caminhao' está herdando da classe 'Carro'. Conceitualmente, um caminhão não é um carro ('relação É-Um'). A classe 'Caminhao' deve herdar diretamente da classe abstrata 'Veiculo'.
+
+[2] categoria: encapsulamento | tipo de ajuda: sugestao_arquitetural | classes: c173100000001 (Veiculo)
+O atributo 'valorBase' da classe 'Veiculo' utiliza modificador de acesso protegido (#). Para preservar o encapsulamento estrito, recomenda-se torná-lo privado (-) e expor o acesso por meio de um método getter/setter ou através do método de cálculo de diária.
+
+[3] categoria: encapsulamento | tipo de ajuda: sugestao_arquitetural | classes: c173100000005 (Pessoa), c173100000006 (Cliente), c173100000007 (Funcionario)
+As classes 'Pessoa', 'Cliente' e 'Funcionario' declaram atributos privados, porém não fornecem nenhum método público (como getters e setters) para acesso e alteração desses dados.";"3";"";"";"";"";"";""
+"r7d53e6";"ENC-2";"review";"";"1. [encapsulamento] Cliente: O atributo senha de Cliente está corretamente privado, mas o método público getSenha() devolve a senha e a expõe diretamente a outras partes do sistema.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: + getSenha(): String
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"Resumo: A modelagem apresenta uma estrutura de pacotes e classes bem dividida entre os domínios de frota, pessoas e locação, com boa aplicação de herança e polimorfismo para a regra de cálculo de diárias dos veículos. No entanto, foram identificados problemas relevantes referentes ao encapsulamento de dados sensíveis, falta de métodos acessores em classes base e subclasses vazias que podem gerar complexidade desnecessária.
+
+[1] categoria: encapsulamento | tipo de ajuda: corretivo | classes: c173100000006 (Cliente)
+A classe Cliente possui o método público 'getSenha()', o que expõe a senha do usuário em texto puro para chamadas externas. Por questões de encapsulamento e segurança, a senha não deve ter um getter público; em vez disso, a classe deve fornecer métodos de verificação (como 'autenticar(senha: String): boolean').
+
+[2] categoria: encapsulamento | tipo de ajuda: explicacao_conceitual | classes: c173100000005 (Pessoa)
+A classe abstrata Pessoa encapsula os atributos 'nome' e 'cpf' como privados, mas não disponibiliza nenhum método acessor (getters/setters) ou de negócio. Sem esses métodos, as subclasses e outras partes do sistema não conseguem acessar nem manipular as informações básicas da pessoa.
+
+[3] categoria: heranca | tipo de ajuda: sugestao_arquitetural | classes: c173100000002 (Carro), c173100000003 (Moto)
+As subclasses Carro e Moto não possuem nenhum atributo próprio em relação a Veiculo. Caso a única diferença entre elas seja uma taxa fixa ou a fórmula da diária, avalie se a criação de subclasses é necessária ou se um atributo de tipo/categoria (enum) dentro de Veiculo simplificaria o modelo evitando a proliferação de classes vazias.
+
+[4] categoria: encapsulamento | tipo de ajuda: sugestao_arquitetural | classes: c173100000001 (Veiculo)
+O atributo 'valorBase' na classe Veiculo está definido com visibilidade protegida ('#'). Para manter o encapsulamento estrito, é recomendado manter os atributos privados ('-') e expor apenas métodos acessores ou de cálculo necessários para as subclasses.";"4";"";"";"";"";"";""
+"r925ca4";"HER-1";"review";"";"1. [heranca] Cliente, Funcionario: Cliente e Funcionario repetem nome e cpf sem uma superclasse comum Pessoa.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Cliente [concrete] (c173100000006) atributos: - nome: String; - cpf: String; - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - nome: String; - cpf: String; - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"Resumo: A modelagem do projeto Locadora apresenta uma boa organização estrutural dividida nos pacotes 'frota', 'pessoas' e 'locacao'. O pilar do polimorfismo foi aplicado corretamente na hierarquia da classe abstrata Veiculo e suas subclasses (Carro, Moto e Caminhao), sobrescrevendo o método calcularDiaria. No entanto, foram identificadas oportunidades de melhoria relacionadas à generalização por herança no pacote 'pessoas', adequação das propriedades algébricas dos relacionamentos de locação e garantia de encapsulamento com comportamentos explícitos.
+
+[1] categoria: heranca | tipo de ajuda: sugestao_arquitetural | classes: c173100000006 (Cliente), c173100000007 (Funcionario)
+As classes Cliente e Funcionario duplicam os atributos 'nome' e 'cpf'. Recomenda-se aplicar o princípio de generalização da Herança extraindo esses atributos comuns para uma superclasse abstrata (como Pessoa) no pacote 'pessoas', estabelecendo uma relação 'é um tipo de'.
+
+[2] categoria: outro | tipo de ajuda: alerta_conjuntista | classes: c173100000008 (Aluguel), c173100000006 (Cliente), c173100000001 (Veiculo)
+As relações da classe Aluguel com Cliente (r173100000006) e Veiculo (r173100000007) foram definidas como 'association', que sob a Teoria dos Conjuntos é uma relação algébrica simétrica. Conceitualmente, a relação de Aluguel com as demais entidades é de posse/composição ('um Aluguel tem-um Veículo/Cliente'), sendo não-simétrica, o que exige o uso do tipo 'aggregation'.
+
+[3] categoria: encapsulamento | tipo de ajuda: explicacao_conceitual | classes: c173100000006 (Cliente), c173100000007 (Funcionario)
+As classes Cliente e Funcionario contêm atributos privados, mas não definem nenhum método (métodos: []). Em Programação Orientada a Objetos, o encapsulamento exige a exposição de uma interface pública segura de métodos para acessar ou manipular o estado dos objetos, impedindo que atuem apenas como estruturas passivas de dados.
+
+[4] categoria: instanciacao | tipo de ajuda: explicacao_conceitual | classes: c173100000001 (Veiculo)
+No formalismo conjuntista do ObjectSet, uma classe abstrata como Veiculo possui o conjunto de instâncias diretas obrigatoriamente vazio (C = {}). Ao registrar os 9 objetos da visão dinâmica do projeto, confirme se todos correspondem a instâncias de subclasses concretas (Carro, Moto, Caminhao) e não diretamente à classe Veiculo.";"4";"";"";"";"";"";""
+"r3d1051";"POL-2";"ask";"No caminhão a diária tem que considerar o adicional por tonelada. Do jeito que eu fiz o cálculo da diária dele tá ok?";"1. [polimorfismo] Caminhao, Veiculo: Caminhao guarda corretamente o adicionalTonelada, mas declara calcularDiaria(dias:int, toneladas:double), uma sobrecarga com outra assinatura, em vez de redefinir calcularDiaria(dias:int) de Veiculo.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int, toneladas:double): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"[1] categoria: duvida_polimorfismo | tipo de ajuda: corretivo | classes: c173100000004 (Caminhao), c173100000001 (Veiculo)
+Na classe Caminhao, o método foi definido como calcularDiaria(dias:int, toneladas:double): double, enquanto na superclasse Veiculo ele possui a assinatura calcularDiaria(dias:int): double. Ao alterar a quantidade de parâmetros, você criou uma sobrecarga (overloading) em vez de uma sobrescrita (overriding), o que se enquadra na categoria de erro de Incompreensão do polimorfismo e da sobrecarga.
+
+Essa mudança impede o uso do polimorfismo: se você manipular um objeto Caminhao a partir de uma variável do tipo Veiculo, não será possível chamar o método com o parâmetro adicional de toneladas sem realizar um tratamento específico. Para garantir que o polimorfismo funcione corretamente em tempo de execução, a assinatura do método deve ser idêntica à da superclasse. Considere modelar as toneladas ou a capacidade de carga como um atributo interno da classe Caminhao, mantendo o método calcularDiaria(dias:int) com a mesma assinatura usada em Veiculo, Carro e Moto.";"1";"";"";"";"";"";""
+"r1d013d";"INS-3";"review";"";"1. [instanciacao] Veiculo, Pessoa, Carro, Moto, Caminhao, Cliente, Funcionario: A contagem (16) conta cada carro, moto, caminhão, cliente e funcionário de novo como objeto de Veiculo ou Pessoa, mas o elemento do subconjunto é o mesmo objeto do conjunto da superclasse; o total correto é 9.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 16";"Resumo: A modelagem do projeto Locadora apresenta uma estrutura bem definida e organizada em pacotes conceituais (frota, pessoas, locacao). A hierarquia de Herança para Veiculo e Pessoa foi empregada corretamente, respeitando a transitividade e a especialização semântica, assim como o Polimorfismo no método calcularDiaria em Carro, Moto e Caminhao. No entanto, foram identificados pontos de atenção relativos ao Encapsulamento nas classes do pacote pessoas e na visibilidade de atributos da superclasse Veiculo, além da escolha de relacionamentos para a classe Aluguel.
+
+[1] categoria: encapsulamento | tipo de ajuda: alerta_conjuntista | classes: c173100000005 (Pessoa), c173100000006 (Cliente), c173100000007 (Funcionario)
+As classes Pessoa, Cliente e Funcionario possuem o conjunto de dados D preenchido com seus respectivos atributos, porém o conjunto de funções F está vazio (F = {}). Segundo o formalismo C = {D, F}, entidades modeladas sem métodos operam apenas como estruturas passivas de dados, violando o pilar do Encapsulamento que exige a união de dados e comportamentos próprios.
+
+[2] categoria: encapsulamento | tipo de ajuda: corretivo | classes: c173100000001 (Veiculo)
+O atributo valorBase na classe abstrata Veiculo está definido com visibilidade protegida (#). Para preservar a blindagem do estado interno do objeto contra acesso direto indevido das subclasses (Carro, Moto, Caminhao), recomenda-se torná-lo privado (-) e expor o acesso por meio de métodos seletores/modificadores ou métodos de cálculo.
+
+[3] categoria: outro | tipo de ajuda: sugestao_arquitetural | classes: c173100000008 (Aluguel), c173100000006 (Cliente), c173100000001 (Veiculo)
+A classe Aluguel relaciona-se com Cliente e Veiculo através de Associação simples. Uma vez que o conceito de aluguel depende funcionalmente da existência de um cliente e de um veículo (relação todo-parte contextual 'tem-um'), a modelagem como Agregação refletiria melhor a assimetria e a semântica da locação.";"3";"";"";"";"";"";""
+"r88350a";"POL-3";"review";"";"1. [polimorfismo] Moto, Veiculo: Moto declara calcularDiaria(dias:int) como privado; um método privado não redefine o método público de Veiculo, então a chamada polimórfica feita pelo Aluguel não usa a regra dos 70%.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: - calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"Resumo: O projeto apresenta uma boa organização em pacotes (frota, pessoas e locacao) e um uso adequado de herança com as classes abstratas Veiculo e Pessoa. As associações principais da classe Aluguel com Cliente e Veiculo estão corretamente estruturadas, refletindo o domínio de uma locadora.
+
+[1] categoria: polimorfismo | tipo de ajuda: corretivo | classes: c173100000003 (Moto)
+A classe Moto declarou o método sobrescrito 'calcularDiaria' com visibilidade privada ('-'). Ao sobrescrever um método público ('+') da superclasse Veiculo, a subclasse não pode reduzir sua visibilidade, pois isso fere o princípio de substituição e o polimorfismo. O método deve ser alterado para público ('+').
+
+[2] categoria: outro | tipo de ajuda: sugestao_arquitetural | classes: c173100000007 (Funcionario)
+A classe Funcionario herda de Pessoa, mas não possui nenhum relacionamento de associação com as demais classes do sistema (como Aluguel). Se o sistema precisa registrar qual funcionário efetuou ou aprovou a locação, deve-se criar uma associação entre Aluguel e Funcionario.";"2";"";"";"";"";"";""
+"r1e687e";"POL-2";"ask";"No caminhão a diária tem que considerar o adicional por tonelada. Do jeito que eu fiz o cálculo da diária dele tá ok?";"1. [polimorfismo] Caminhao, Veiculo: Caminhao guarda corretamente o adicionalTonelada, mas declara calcularDiaria(dias:int, toneladas:double), uma sobrecarga com outra assinatura, em vez de redefinir calcularDiaria(dias:int) de Veiculo.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int, toneladas:double): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"[1] categoria: duvida_polimorfismo | tipo de ajuda: corretivo | classes: c173100000001 (Veiculo), c173100000004 (Caminhao)
+Não está correto do ponto de vista da Orientação a Objetos. Ao alterar os parâmetros do método em Caminhao para `calcularDiaria(dias: int, toneladas: double)`, você realizou uma sobrecarga e não uma sobrescrita. Isso quebra o polimorfismo, pois impede que um objeto Caminhao seja tratado genericamente como um Veiculo para calcular a diária com a assinatura `calcularDiaria(dias)`. Para corrigir, a quantidade de toneladas (ou a capacidade de carga) deve ser um atributo da classe Caminhao (definido no construtor ou por um setter). Dessa forma, o método `calcularDiaria(dias: int)` pode ter exatamente a mesma assinatura da classe pai Veiculo e utilizar internamente os atributos do caminhão para realizar o cálculo.";"1";"";"";"";"";"";""
+"r08cff5";"HER-2";"ask";"Tá certo como eu organizei as classes de veículo no pacote frota?";"1. [heranca] Caminhao, Veiculo: Carro e Moto herdam corretamente de Veiculo, mas Caminhao não herda e repete placa, modelo, ano e valorBase em vez de ser subclasse de Veiculo.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - placa: String; - modelo: String; - ano: int; - valorBase: double; - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"[1] categoria: duvida_heranca | tipo de ajuda: corretivo | classes: c173100000001 (Veiculo), c173100000004 (Caminhao)
+A estrutura geral com a classe abstrata Veiculo no pacote frota é boa, mas há dois erros na classe Caminhao. Primeiro, a classe Caminhao não possui a relação de herança conectando-a à classe Veiculo. Segundo, ela está duplicando os atributos placa, modelo, ano e valorBase que já foram herdados da classe pai. Para corrigir, crie a relação de herança entre Caminhao e Veiculo e remova esses atributos repetidos da classe Caminhao, mantendo nela apenas o atributo específico adicionalTonelada.";"1";"";"";"";"";"";""
+"rf7ae5b";"INS-2";"ask";"Deixei Veiculo e Pessoa como as classes mãe das outras. Tá certo o jeito que eu defini essas duas?";"1. [instanciacao] Veiculo: Veiculo foi declarada concreta, permitindo instanciar um veículo genérico, embora todo veículo da locadora seja carro, moto ou caminhão (Pessoa, corretamente, continua abstrata).";"Veiculo [concrete] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"[1] categoria: duvida_abstracao | tipo de ajuda: corretivo | classes: c173100000001 (Veiculo), c173100000005 (Pessoa)
+A definição de Pessoa como classe abstrata está perfeita, pois no sistema de uma locadora você instanciará apenas tipos específicos como Cliente ou Funcionario. Porém, a classe Veiculo foi definida como concreta. O mesmo conceito se aplica a ela: você não aluga um 'Veículo' genérico, mas sim um Carro, Moto ou Caminhao. Portanto, o ideal é alterar a classe Veiculo para abstrata (abstract), garantindo que ela sirva apenas como modelo base para as suas subclasses.";"1";"";"";"";"";"";""
+"r4cb72f";"HER-2";"ask";"Tá certo como eu organizei as classes de veículo no pacote frota?";"1. [heranca] Caminhao, Veiculo: Carro e Moto herdam corretamente de Veiculo, mas Caminhao não herda e repete placa, modelo, ano e valorBase em vez de ser subclasse de Veiculo.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - placa: String; - modelo: String; - ano: int; - valorBase: double; - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"[1] categoria: duvida_heranca | tipo de ajuda: corretivo | classes: c173100000001 (Veiculo), c173100000004 (Caminhao)
+Há um erro conceitual na classe Caminhao dentro do pacote frota. Enquanto Carro e Moto estão herdando de Veiculo corretamente, a classe Caminhao não possui a relação de herança definida e acabou redefinindo os atributos placa, modelo, ano e valorBase, que já pertencem à classe base Veiculo. Para corrigir, estabeleça a herança de Caminhao para Veiculo e remova esses atributos duplicados de Caminhao, mantendo apenas o atributo específico adicionalTonelada.";"1";"";"";"";"";"";""
+"r737974";"INS-1";"review";"";"1. [instanciacao] Aluguel: A contagem registrada (7) deixa de fora os 2 objetos Aluguel em andamento; o total correto para a situação é 9.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 7";"Resumo: O projeto apresenta uma boa organização modular e divisão de pacotes (frota, pessoas, locacao), aplicando corretamente o pilar da abstração ao criar as superclasses abstratas Veiculo e Pessoa. O uso do polimorfismo também está bem encaminhado ao definir a assinatura de calcularDiaria na superclasse e sobrescrevê-la nas subclasses. A associação de Aluguel com Veiculo (uma abstração) é uma escolha arquitetural positiva. Contudo, há oportunidades de melhoria no encapsulamento no pacote pessoas, na diferenciação de estado nas subclasses de frota e na precisão semântica das relações de locação.
+
+[1] categoria: encapsulamento | tipo de ajuda: sugestao_arquitetural | classes: c173100000005 (Pessoa), c173100000006 (Cliente), c173100000007 (Funcionario)
+As classes Pessoa, Cliente e Funcionario possuem atributos privados (-), porém o conjunto de funções de todas elas está vazio (F = {}). Sem métodos públicos para leitura, escrita ou operações de negócio, os dados ficam totalmente inacessíveis para outras classes da aplicação. Recomenda-se adicionar métodos públicos (como getters/setters ou comportamentos específicos) para garantir uma interface de comunicação útil e blindada.
+
+[2] categoria: heranca | tipo de ajuda: sugestao_arquitetural | classes: c173100000002 (Carro), c173100000003 (Moto)
+As subclasses Carro e Moto herdaram a estrutura da superclasse Veiculo, mas seus conjuntos estáticos de dados estão vazios (D = {}). Se não existirem atributos próprios para diferenciar a estrutura de um Carro ou de uma Moto (como número de portas ou cilindrada), avalie se a hierarquia de herança é necessária ou se o tipo do veículo poderia ser representado por um atributo de estado na própria classe Veiculo.
+
+[3] categoria: outro | tipo de ajuda: sugestao_arquitetural | classes: c173100000008 (Aluguel)
+A classe Aluguel relaciona-se com Cliente e Veiculo por meio de Associação genérica. Como a entidade Aluguel possui/contém as referências para o cliente contratante e para o veículo alugado (uma relação de parte-todo 'tem-um' em que as partes existem de forma independente), a modelagem expressaria melhor essa semântica se utilizasse o relacionamento de Agregação.
+
+[4] categoria: instanciacao | tipo de ajuda: alerta_conjuntista | classes: c173100000001 (Veiculo), c173100000005 (Pessoa)
+Há um registro global de 7 objetos na visão dinâmica do projeto. Pela Teoria dos Conjuntos aplicada à MOO no ObjectSet, classes abstratas como Veiculo e Pessoa possuem conjunto de instâncias diretas vazio (C = {}). Certifique-se de que os objetos criados na memória pertençam exclusivamente às subclasses concretas (Carro, Moto, Caminhao, Cliente, Funcionario e Aluguel).";"4";"";"";"";"";"";""
+"r9e84a8";"ENC-3";"ask";"A senha do cliente ficou protegida do jeito que o enunciado pede?";"1. [encapsulamento] Cliente: O atributo senha de Cliente está protegido (#), o que ainda permite acesso direto por subclasses e outras partes do sistema; o enunciado exige que a senha seja privada.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; # senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"[1] categoria: duvida_encapsulamento | tipo de ajuda: corretivo | classes: c173100000006 (Cliente)
+Não totalmente. Na classe Cliente, a senha está definida com visibilidade protegida ('#'), o que permite o acesso direto por qualquer subclasse ou outras classes que estejam no mesmo pacote 'pessoas'. Para proteger adequadamente dados sensíveis segundo o princípio do encapsulamento, o atributo 'senha' deve ter visibilidade privada ('-'), restringindo o acesso direto apenas à própria classe Cliente e permitindo manipulações apenas por métodos apropriados.";"1";"";"";"";"";"";""
+"r4ec99b";"INS-3";"review";"";"1. [instanciacao] Veiculo, Pessoa, Carro, Moto, Caminhao, Cliente, Funcionario: A contagem (16) conta cada carro, moto, caminhão, cliente e funcionário de novo como objeto de Veiculo ou Pessoa, mas o elemento do subconjunto é o mesmo objeto do conjunto da superclasse; o total correto é 9.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 16";"Resumo: A modelagem do sistema 'Locadora' apresenta uma boa estrutura modular com separação clara de pacotes ('frota', 'pessoas', 'locacao'), além de utilizar de forma correta a herança e o polimorfismo ao sobrescrever o método 'calcularDiaria' nas subclasses de 'Veiculo'. Contudo, foram identificadas oportunidades de melhoria no encapsulamento por conta de classes sem métodos de acesso ou comportamento, redundância de estado nas subclasses e cuidados formais no rastreamento dinâmico de instâncias de classes abstratas.
+
+[1] categoria: encapsulamento | tipo de ajuda: sugestao_arquitetural | classes: c173100000005 (Pessoa), c173100000006 (Cliente), c173100000007 (Funcionario)
+As classes 'Pessoa', 'Cliente' e 'Funcionario' declaram atributos com visibilidade privada, porém possuem conjunto de funções vazio (F = {}). Sem métodos públicos de leitura, escrita ou comportamentos de domínio (como autenticação para 'Cliente'), o estado interno dessas entidades torna-se inacessível, fragilizando o encapsulamento.
+
+[2] categoria: heranca | tipo de ajuda: sugestao_arquitetural | classes: c173100000002 (Carro), c173100000003 (Moto)
+As subclasses 'Carro' e 'Moto' herdam de 'Veiculo', mas possuem conjuntos de atributos vazios (D = {}). Avalie se essas subclasses possuem atributos específicos do seu domínio (como número de portas para 'Carro' ou cilindradas para 'Moto') para justificar a especialização além da simples alteração no cálculo de diária.
+
+[3] categoria: instanciacao | tipo de ajuda: alerta_conjuntista | classes: c173100000001 (Veiculo), c173100000005 (Pessoa)
+Pelo formalismo da Teoria dos Conjuntos aplicada à MOO, as classes abstratas 'Veiculo' e 'Pessoa' não podem possuir instâncias diretas na visão dinâmica (C_Veiculo = {} e C_Pessoa = {}). Certifique-se de que a contagem total de 16 objetos registrada no projeto refira-se estritamente a elementos de conjuntos de classes concretas ('Carro', 'Moto', 'Caminhao', 'Cliente', 'Funcionario' e 'Aluguel').";"3";"";"";"";"";"";""
+"r41d3f9";"HER-3";"review";"";"1. [heranca] Caminhao, Carro: Caminhao herda de Carro, mas caminhão não é um tipo de carro: o enunciado trata carros, motos e caminhões como tipos distintos de veículo, e assim o caminhão passaria a ser contado entre os carros.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Carro
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"Resumo: A modelagem do sistema de locadora está bem estruturada em pacotes coesos (frota, pessoas e locacao) com boa utilização inicial de classes abstratas e relacionamentos. Contudo, há um erro conceitual relevante na hierarquia de herança de veículos, além de pontos de melhoria referentes ao encapsulamento de atributos e à especialização de subclasses.
+
+[1] categoria: heranca | tipo de ajuda: corretivo | classes: c173100000004 (Caminhao), c173100000002 (Carro)
+A classe 'Caminhao' foi configurada para herdar de 'Carro' (relação r173100000003). Conceitualmente, um caminhão não é um tipo de carro, o que viola o princípio de herança 'é-um'. A classe 'Caminhao' deve herdar diretamente da classe abstrata 'Veiculo'.
+
+[2] categoria: encapsulamento | tipo de ajuda: explicacao_conceitual | classes: c173100000001 (Veiculo)
+O atributo 'valorBase' na classe 'Veiculo' foi definido com visibilidade protegida ('#'). Em boas práticas de orientação a objetos, prefere-se manter todos os atributos privados ('-') e expor o acesso por meio de métodos getters/setters protegidos ou públicos, reforçando o encapsulamento.
+
+[3] categoria: outro | tipo de ajuda: sugestao_arquitetural | classes: c173100000002 (Carro), c173100000003 (Moto)
+As subclasses concretas 'Carro' e 'Moto' não possuem nenhum atributo próprio definido. Considere adicionar atributos específicos (como 'quantidadePortas' ou 'tipoCombustivel' para Carro, e 'cilindradas' para Moto) para justificá-las plenamente na hierarquia além da especialização do método 'calcularDiaria'.
+
+[4] categoria: outro | tipo de ajuda: sugestao_arquitetural | classes: c173100000008 (Aluguel), c173100000007 (Funcionario)
+A classe 'Aluguel' está associada apenas a 'Cliente' e 'Veiculo'. Se as regras de negócio exigirem o registro do operador responsável pela transação, recomenda-se adicionar uma associação entre 'Aluguel' e 'Funcionario'.";"4";"";"";"";"";"";""
+"r31d682";"POL-1";"review";"";"1. [polimorfismo] Moto, Veiculo: Moto não redefine calcularDiaria, embora a diária da moto seja 70% do valor-base e não o valor-base herdado.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: -
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"Resumo: A modelagem do sistema de Locadora apresenta uma boa estruturação de pacotes (frota, pessoas, locacao) e um bom uso de abstração com a classe abstrata Veiculo sendo associada à classe Aluguel. No entanto, foram identificadas inconsistências pontuais relacionadas ao polimorfismo na classe Moto, ausência de interface pública nas classes do pacote pessoas e a presença de uma subclasse sem especialização de estado ou comportamento.
+
+[1] categoria: polimorfismo | tipo de ajuda: explicacao_conceitual | classes: c173100000003 (Moto)
+A classe Moto herda da superclasse abstrata Veiculo, mas não sobrescreve o método calcularDiaria(dias:int), diferentemente das classes irmãs Carro e Caminhao. Caso a regra de negócio para cálculo de diária de motos seja específica, a classe Moto deve sobrescrever esse método para garantir o comportamento polimórfico adequado em tempo de execução.
+
+[2] categoria: encapsulamento | tipo de ajuda: sugestao_arquitetural | classes: c173100000005 (Pessoa), c173100000006 (Cliente), c173100000007 (Funcionario)
+As classes da hierarquia de pessoas (Pessoa, Cliente e Funcionario) definem atributos privados, garantindo a proteção do estado interno, porém possuem o conjunto de métodos vazio (F = {}). Sem uma interface pública de métodos (como construtores, getters, setters ou métodos de negócio), não é possível manipular nem acessar as informações contidas nos objetos dessa hierarquia.
+
+[3] categoria: heranca | tipo de ajuda: alerta_conjuntista | classes: c173100000003 (Moto)
+Sob a perspectiva da Teoria dos Conjuntos aplicada à MOO, a classe Moto possui conjuntos estáticos de dados e funções próprios vazios (D = {}, F = {}). Uma subclasse deve especializar o par C = {D, F} da superclasse acrescentando atributos ou sobrescrevendo comportamentos; caso contrário, a existência da subclasse torna-se redundante no modelo estático.";"3";"";"";"";"";"";""
+"r294fc4";"ENC-1";"review";"";"1. [encapsulamento] Cliente: O atributo senha de Cliente está público, embora o enunciado diga que a senha não pode ser acessada diretamente por outras partes do sistema.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; + senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"Resumo: A estrutura geral do projeto de Locadora apresenta uma boa organização em pacotes (frota, pessoas, locacao) e faz um uso correto de herança e polimorfismo, destacando-se a associação entre a classe 'Aluguel' e a classe abstrata 'Veiculo'. Contudo, foram identificados problemas de encapsulamento e potencial subaproveitamento de atributos nas subclasses especializadas de veículos.
+
+[1] categoria: encapsulamento | tipo de ajuda: corretivo | classes: c173100000006 (Cliente)
+O atributo 'senha' da classe 'Cliente' foi definido com visibilidade pública (+), o que viola gravemente o princípio do Encapsulamento e compromete a segurança de dados sensíveis. O atributo deve ter visibilidade privada (-).
+
+[2] categoria: encapsulamento | tipo de ajuda: sugestao_arquitetural | classes: c173100000001 (Veiculo)
+O atributo 'valorBase' na classe abstrata 'Veiculo' utiliza visibilidade protegida (#). Embora permita o acesso pelas subclasses, para um encapsulamento mais rigoroso recomenda-se torná-lo privado (-) e fornecer métodos seletores (getters) adequados.
+
+[3] categoria: outro | tipo de ajuda: sugestao_arquitetural | classes: c173100000002 (Carro), c173100000003 (Moto)
+As subclasses concretas 'Carro' e 'Moto' não apresentam nenhum atributo específico modelado. Convém verificar se não faltam características do domínio (como 'quantidadeDePortas' para Carro ou 'cilindradas' para Moto) para evitar classes anêmicas.";"3";"";"";"";"";"";""
+"r3c2d10";"POL-3";"review";"";"1. [polimorfismo] Moto, Veiculo: Moto declara calcularDiaria(dias:int) como privado; um método privado não redefine o método público de Veiculo, então a chamada polimórfica feita pelo Aluguel não usa a regra dos 70%.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: - calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"Resumo: O projeto apresenta uma boa divisão estrutural em pacotes (frota, pessoas e locacao) e faz bom uso de herança com classes abstratas (Veiculo e Pessoa) e associações diretas na locação. Contudo, foram encontrados problemas relevantes de visibilidade no polimorfismo, modelo de domínio anêmico na hierarquia de pessoas e ausência de associação com o funcionário no processo de aluguel.
+
+[1] categoria: polimorfismo | tipo de ajuda: corretivo | classes: c173100000003 (Moto)
+A classe Moto sobrescreve o método 'calcularDiaria(dias:int)' com visibilidade privada (-), enquanto o método na superclasse Veiculo é público (+). Na orientação a objetos, a sobrescrita de métodos não pode reduzir a visibilidade definida na classe pai, pois isso impede a invocação polimórfica.
+
+[2] categoria: encapsulamento | tipo de ajuda: sugestao_arquitetural | classes: c173100000005 (Pessoa), c173100000006 (Cliente), c173100000007 (Funcionario)
+As classes da hierarquia Pessoa (Pessoa, Cliente e Funcionario) não possuem métodos definidos, caracterizando um modelo anêmico. É recomendável adicionar comportamentos específicos do domínio ou métodos de acesso para reforçar o encapsulamento.
+
+[3] categoria: outro | tipo de ajuda: sugestao_arquitetural | classes: c173100000008 (Aluguel)
+A classe Aluguel possui associações apenas com Cliente e Veiculo. Para garantir a rastreabilidade das operações de locação, é recomendável estabelecer também uma associação com a classe Funcionario.";"3";"";"";"";"";"";""
+"re36fbe";"POL-2";"ask";"No caminhão a diária tem que considerar o adicional por tonelada. Do jeito que eu fiz o cálculo da diária dele tá ok?";"1. [polimorfismo] Caminhao, Veiculo: Caminhao guarda corretamente o adicionalTonelada, mas declara calcularDiaria(dias:int, toneladas:double), uma sobrecarga com outra assinatura, em vez de redefinir calcularDiaria(dias:int) de Veiculo.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int, toneladas:double): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"[1] categoria: duvida_polimorfismo | tipo de ajuda: corretivo | classes: c173100000001 (Veiculo), c173100000004 (Caminhao)
+Não está totalmente correto do ponto de vista do Polimorfismo. Ao alterar os parâmetros do método em Caminhao para `calcularDiaria(dias: int, toneladas: double)`, você está criando uma sobreecarga (overload) em vez de sobrescrever (override) o método da classe pai `Veiculo`. Com isso, você perde a capacidade de tratar um Caminhao de forma polimórfica como um Veiculo qualquer ao calcular a diária. Para resolver isso e manter a mesma assinatura `calcularDiaria(dias: int)`, o valor de toneladas (ou a capacidade de carga) deve ser armazenado como um atributo da própria classe Caminhao (passado no construtor), permitindo que o método acesse essa informação internamente sem mudar seus parâmetros.";"1";"";"";"";"";"";""
+"r2ad267";"POL-1";"review";"";"1. [polimorfismo] Moto, Veiculo: Moto não redefine calcularDiaria, embora a diária da moto seja 70% do valor-base e não o valor-base herdado.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: -
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"Resumo: A modelagem do projeto 'Locadora' apresenta uma boa organização em pacotes ('frota', 'pessoas', 'locacao') e aplica corretamente o encapsulamento com atributos privados e protegidos. Contudo, foram identificadas inconsistências conceituais relativas à implementação de polimorfismo, especialização de subclasses sem atributos próprios, caracterização algébrica de relacionamentos e atentar para a não instanciação direta de classes abstratas no nível dinâmico.
+
+[1] categoria: polimorfismo | tipo de ajuda: explicacao_conceitual | classes: c173100000003 (Moto), c173100000001 (Veiculo)
+A classe Moto herda de Veiculo, mas não define nem sobrescreve o método calcularDiaria(dias:int): double, ao contrário de Carro e Caminhao. Para garantir o comportamento polimórfico esperado no domínio, a classe Moto deve implementar sua própria versão do método ou explicitar sua regra de cálculo.
+
+[2] categoria: heranca | tipo de ajuda: sugestao_arquitetural | classes: c173100000002 (Carro), c173100000003 (Moto)
+As subclasses Carro e Moto não possuem nenhum atributo próprio em seu conjunto de dados D. O princípio da herança pressupõe especialização; avalie se há estado específico (como quantidadeDePortas em Carro ou cilindradas em Moto) que justifique a existência dessas subclasses além da reaplicação de métodos.
+
+[3] categoria: outro | tipo de ajuda: alerta_conjuntista | classes: c173100000008 (Aluguel), c173100000006 (Cliente), c173100000001 (Veiculo)
+Os relacionamentos entre a classe Aluguel e as classes Cliente e Veiculo foram definidos como associação. Na Teoria dos Conjuntos aplicada ao ObjectSet, a associação possui propriedade simétrica. Como a classe Aluguel possui a responsabilidade de conter as referências de um cliente e um veículo (relação de posse 'tem-um' não simétrica), esses relacionamentos seriam mais adequadamente modelados como agregação.
+
+[4] categoria: instanciacao | tipo de ajuda: alerta_conjuntista | classes: c173100000001 (Veiculo), c173100000005 (Pessoa)
+As classes Veiculo e Pessoa são abstratas, o que significa que o conjunto dinâmico de instâncias diretas dessas classes deve ser conceitualmente vazio (C = {}). Ao registrar os 9 objetos na visão dinâmica do projeto, certifique-se de que cada objeto pertença exclusivamente a uma das subclasses concretas (Carro, Moto, Caminhao, Cliente, Funcionario ou Aluguel).";"4";"";"";"";"";"";""
+"rea32e9";"HER-2";"ask";"Tá certo como eu organizei as classes de veículo no pacote frota?";"1. [heranca] Caminhao, Veiculo: Carro e Moto herdam corretamente de Veiculo, mas Caminhao não herda e repete placa, modelo, ano e valorBase em vez de ser subclasse de Veiculo.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - placa: String; - modelo: String; - ano: int; - valorBase: double; - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"[1] categoria: duvida_heranca | tipo de ajuda: corretivo | classes: c173100000004 (Caminhao), c173100000001 (Veiculo)
+Na estrutura do pacote frota, a classe Caminhao apresenta um erro conceitual na aplicação da herança. Você duplicou manualmente os atributos 'placa', 'modelo', 'ano' e 'valorBase' na classe Caminhao, além de não ter estabelecido a relação de herança entre ela e a superclasse Veiculo. Como Veiculo já define as características comuns de qualquer veículo da frota, a classe Caminhao deve herdar de Veiculo (estabelecendo a relação de herança) e conter apenas o seu atributo específico 'adicionalTonelada', aproveitando o reaproveitamento de código e a relação semântica de especialização.";"1";"";"";"";"";"";""
+"r666867";"ENC-3";"ask";"A senha do cliente ficou protegida do jeito que o enunciado pede?";"1. [encapsulamento] Cliente: O atributo senha de Cliente está protegido (#), o que ainda permite acesso direto por subclasses e outras partes do sistema; o enunciado exige que a senha seja privada.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; # senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"[1] categoria: duvida_encapsulamento | tipo de ajuda: corretivo | classes: c173100000006 (Cliente)
+Feedback corretivo: Na classe Cliente, o atributo senha está configurado com a visibilidade protegida ('#'). Isso é um problema relacionado ao pilar do encapsulamento, pois a visibilidade protegida permite que subclasses ou outras classes do mesmo pacote acessem o atributo diretamente. Para garantir a blindagem adequada de dados sensíveis e manter o encapsulamento estrito, o atributo senha deveria ter visibilidade privada ('-').";"1";"";"";"";"";"";""
+"rb84b9b";"POL-3";"review";"";"1. [polimorfismo] Moto, Veiculo: Moto declara calcularDiaria(dias:int) como privado; um método privado não redefine o método público de Veiculo, então a chamada polimórfica feita pelo Aluguel não usa a regra dos 70%.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: - calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"Resumo: A modelagem do projeto Locadora apresenta uma estrutura modular e de pacotes bem delimitada (frota, pessoas, locacao), aplicando adequadamente os relacionamentos de herança para especialização ('é um tipo de') e associações coerentes entre Aluguel, Cliente e Veiculo. As classes abstratas Veiculo e Pessoa cumprem o papel de generalização. Contudo, foram identificados problemas conceituais relacionados à restrição indevida de visibilidade no polimorfismo e à falta de interface pública de métodos em parte das entidades encapsuladas.
+
+[1] categoria: polimorfismo | tipo de ajuda: corretivo | classes: c173100000003 (Moto), c173100000001 (Veiculo)
+Na classe Moto, o método 'calcularDiaria(dias:int): double' foi definido com visibilidade privada (-), enquanto na superclasse Veiculo ele é público (+). A sobrescrita de métodos (overriding) não pode reduzir a visibilidade do método da superclasse, pois isso quebra o contrato da interface pública e impede a chamada polimórfica em tempo de execução.
+
+[2] categoria: encapsulamento | tipo de ajuda: alerta_conjuntista | classes: c173100000005 (Pessoa), c173100000006 (Cliente), c173100000007 (Funcionario)
+Nas classes Pessoa, Cliente e Funcionario, o conjunto de funções estáticas F está vazio (F = {}). Embora os atributos de dados estejam devidamente protegidos com visibilidade privada (-), a ausência de métodos públicos impede a leitura ou atualização desses estados, tornando os dados inacessíveis e anulando a utilidade prática da interface blindada pelo encapsulamento.";"2";"";"";"";"";"";""
+"re3bf67";"INS-2";"ask";"Deixei Veiculo e Pessoa como as classes mãe das outras. Tá certo o jeito que eu defini essas duas?";"1. [instanciacao] Veiculo: Veiculo foi declarada concreta, permitindo instanciar um veículo genérico, embora todo veículo da locadora seja carro, moto ou caminhão (Pessoa, corretamente, continua abstrata).";"Veiculo [concrete] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"[1] categoria: duvida_abstracao | tipo de ajuda: sugestao_arquitetural | classes: c173100000001 (Veiculo), c173100000005 (Pessoa)
+A criação de Pessoa e Veiculo como superclasses está semanticamente correta, pois estabelece uma relação de generalização válida com suas subclasses (Cliente e Funcionario 'são tipos de' Pessoa; Carro, Moto e Caminhao 'são tipos de' Veiculo). No entanto, notei uma inconsistência no uso do pilar da Abstração entre elas: você definiu Pessoa como abstrata (abstract), o que é excelente, pois impede a instanciação de uma pessoa genérica sem papel definido. Já a classe Veiculo foi definida como concreta (concrete). Se no seu sistema todo item da frota deve ser obrigatoriamente uma categoria específica (um Carro, uma Moto ou um Caminhao), vale refletir se Veiculo também não deveria ser marcada como abstrata. Na Teoria dos Conjuntos do ObjectSet, uma classe abstrata representa um conjunto conceitual cujas instâncias diretas são vazias (C = {}), existindo dinamicamente apenas através dos elementos de suas subclasses.";"1";"";"";"";"";"";""
+"rb36416";"HER-3";"review";"";"1. [heranca] Caminhao, Carro: Caminhao herda de Carro, mas caminhão não é um tipo de carro: o enunciado trata carros, motos e caminhões como tipos distintos de veículo, e assim o caminhão passaria a ser contado entre os carros.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Carro
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"Resumo: O projeto 'Locadora' apresenta uma estrutura bem organizada em três pacotes (frota, pessoas e locacao), utilizando adequadamente o encapsulamento nos atributos, o polimorfismo no método 'calcularDiaria' nas subclasses de 'Veiculo' e a contagem dinâmica de 9 objetos em memória. Contudo, foram identificadas inconsistências na hierarquia de herança e na definição de contrato da classe abstrata 'Pessoa'.
+
+[1] categoria: heranca | tipo de ajuda: corretivo | classes: c173100000004 (Caminhao), c173100000002 (Carro)
+A classe Caminhao está configurada para herdar de Carro (relação r173100000003). Semanticamente, um caminhão não é um tipo de carro, o que viola o princípio de especialização ('é um tipo de'). A relação de herança de Caminhao deve ser redirecionada para a superclasse Veiculo.
+
+[2] categoria: outro | tipo de ajuda: alerta_conjuntista | classes: c173100000005 (Pessoa)
+A classe abstrata Pessoa possui o conjunto de funções/métodos vazio (F = {}). No formalismo do ObjectSet, onde uma classe estática é definida pelo par C = {D, F}, uma classe abstrata sem métodos declarados não define um contrato comportamental para suas subclasses (Cliente e Funcionario), atuando apenas como um repositório de atributos.";"2";"";"";"";"";"";""
+"rbea4d6";"ENC-3";"ask";"A senha do cliente ficou protegida do jeito que o enunciado pede?";"1. [encapsulamento] Cliente: O atributo senha de Cliente está protegido (#), o que ainda permite acesso direto por subclasses e outras partes do sistema; o enunciado exige que a senha seja privada.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; # senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"[1] categoria: duvida_encapsulamento | tipo de ajuda: corretivo | classes: c173100000006 (Cliente)
+Na sua classe Cliente, o atributo senha está definido com o modificador protegido (#). Na Programação Orientada a Objetos, o acesso protegido permite que qualquer classe dentro do mesmo pacote (ou subclasses) acesse diretamente o atributo. Para proteger adequadamente um dado sensível como a senha e respeitar o princípio do encapsulamento, você deve defini-la como privada (-), garantindo que o acesso fique restrito exclusivamente à própria classe.";"1";"";"";"";"";"";""
+"r2a0399";"POL-2";"ask";"No caminhão a diária tem que considerar o adicional por tonelada. Do jeito que eu fiz o cálculo da diária dele tá ok?";"1. [polimorfismo] Caminhao, Veiculo: Caminhao guarda corretamente o adicionalTonelada, mas declara calcularDiaria(dias:int, toneladas:double), uma sobrecarga com outra assinatura, em vez de redefinir calcularDiaria(dias:int) de Veiculo.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int, toneladas:double): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"[1] categoria: duvida_polimorfismo | tipo de ajuda: corretivo | classes: c173100000004 (Caminhao), c173100000001 (Veiculo)
+Na sua classe Caminhao, o método foi definido como calcularDiaria(dias:int, toneladas:double): double. Como a lista de parâmetros mudou em relação ao método calcularDiaria(dias:int): double da classe Veiculo, você criou uma sobrecarga (overloading) em vez de uma sobrescrita (overriding). Isso se enquadra na categoria de erro de Incompreensão do polimorfismo e da sobrecarga. Para que o Polimorfismo funcione corretamente e o sistema possa tratar qualquer Veiculo de forma genérica em tempo de execução, a assinatura do método precisa ser exatamente a mesma nas subclasses. Considere armazenar a quantidade de toneladas ou a capacidade no próprio estado interno (atributos) da classe Caminhao, mantendo o método calcularDiaria(dias:int) com a assinatura padronizada.";"1";"";"";"";"";"";""
+"r1309fe";"POL-3";"review";"";"1. [polimorfismo] Moto, Veiculo: Moto declara calcularDiaria(dias:int) como privado; um método privado não redefine o método público de Veiculo, então a chamada polimórfica feita pelo Aluguel não usa a regra dos 70%.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: - calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"Resumo: A modelagem do projeto 'Locadora' apresenta uma estrutura bem delimitada em pacotes ('frota', 'pessoas' e 'locacao') e uma hierarquia de herança conceitualmente adequada entre veículos e pessoas. Contudo, foram identificadas inconsistências pontuais no polimorfismo por restrição inadequada de visibilidade de método, classes sem métodos definidos (conjunto de funções F vazio) e uso de associação simples simétrica onde a semântica sugere a assimetria de uma agregação.
+
+[1] categoria: polimorfismo | tipo de ajuda: corretivo | classes: c173100000003 (Moto), c173100000001 (Veiculo)
+Na classe 'Moto', o método 'calcularDiaria(dias:int): double' possui visibilidade privada ('-'), enquanto na superclasse 'Veiculo' ele é público ('+'). A redefinição de um método herdado para sobrescrita polimórfica não pode restringir sua visibilidade, pois impede o despacho dinâmico quando a chamada ocorre por uma referência do tipo 'Veiculo'.
+
+[2] categoria: outro | tipo de ajuda: alerta_conjuntista | classes: c173100000005 (Pessoa), c173100000006 (Cliente), c173100000007 (Funcionario)
+As classes 'Pessoa', 'Cliente' e 'Funcionario' do pacote 'pessoas' possuem o conjunto estático de funções F = ∅ (sem nenhum método mapeado). No formalismo do ObjectSet C = {D, F}, a ausência completa de comportamentos transforma essas entidades em meras estruturas passivas de dados, enfraquecendo a abstração e o encapsulamento de responsabilidades.
+
+[3] categoria: heranca | tipo de ajuda: sugestao_arquitetural | classes: c173100000008 (Aluguel), c173100000001 (Veiculo), c173100000006 (Cliente)
+Os relacionamentos entre 'Aluguel' e as classes 'Cliente' e 'Veiculo' foram configurados como 'association'. No formalismo algebraic de conjuntos, a associação possui propriedade simétrica, ao passo que a relação de um aluguel contendo ou vinculando um veículo/cliente é tipicamente assimétrica. Recomenda-se avaliar o uso de agregação ('aggregation') para explicitar o vínculo 'tem-um' entre o aluguel e suas partes.";"3";"";"";"";"";"";""
+"r0f1c28";"POL-1";"review";"";"1. [polimorfismo] Moto, Veiculo: Moto não redefine calcularDiaria, embora a diária da moto seja 70% do valor-base e não o valor-base herdado.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: -
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"Resumo: O projeto apresenta uma estrutura conceitual bem organizada em pacotes (frota, pessoas e locacao) e faz um bom uso inicial de abstração e herança. Contudo, foram identificadas falhas de polimorfismo pela ausência de sobrescrita de método em subclasse concreta, fragilidade de encapsulamento com atributos protegidos, subutilização de subclasses sem atributos específicos e lacunas de associação na classe de locação.
+
+[1] categoria: polimorfismo | tipo de ajuda: corretivo | classes: c173100000003 (Moto)
+A classe concreta 'Moto' herda de 'Veiculo', mas não especifica o método 'calcularDiaria(dias: int)'. Se a assinatura na classe mãe for abstrata, isso impedirá a compilação por falta de implementação; caso seja concreta, 'Moto' deixa de especializar o cálculo do valor da sua diária.
+
+[2] categoria: encapsulamento | tipo de ajuda: explicacao_conceitual | classes: c173100000001 (Veiculo)
+O atributo 'valorBase' na classe 'Veiculo' utiliza visibilidade protegida ('#'). Para manter um encapsulamento estrito, recomenda-se torná-lo privado ('-') e conceder acesso às subclasses através de métodos seletores e modificadores (getters/setters).
+
+[3] categoria: heranca | tipo de ajuda: sugestao_arquitetural | classes: c173100000002 (Carro), c173100000003 (Moto)
+As subclasses concretas 'Carro' e 'Moto' não possuem atributos próprios definidos. Para enriquecer a modelagem de domínio e justificar a especialização além de regras de método, sugere-se adicionar características específicas (como 'quantidadeDePortas' para Carro e 'cilindradas' para Moto).
+
+[4] categoria: outro | tipo de ajuda: sugestao_arquitetural | classes: c173100000008 (Aluguel)
+A classe 'Aluguel' está associada apenas a 'Cliente' e 'Veiculo'. Em um sistema de locadora, é importante prever a associação da locação ao 'Funcionario' responsável pela sua realização ou atendimento.";"4";"";"";"";"";"";""
+"r57a864";"ENC-2";"review";"";"1. [encapsulamento] Cliente: O atributo senha de Cliente está corretamente privado, mas o método público getSenha() devolve a senha e a expõe diretamente a outras partes do sistema.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: + getSenha(): String
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"Resumo: O projeto apresenta uma boa estrutura inicial de pacotes (frota, pessoas, locacao) e um bom uso de abstrações e herança para Veículo e Pessoa. No entanto, há pontos de atenção relacionados às práticas de encapsulamento de atributos sensíveis e classes derivadas com ausência de atributos específicos.
+
+[1] categoria: encapsulamento | tipo de ajuda: corretivo | classes: c173100000006 (Cliente)
+A classe Cliente expõe o método de leitura `getSenha()`, violando boas práticas de encapsulamento e proteção de dados sensíveis. Recomenda-se remover o getter direto da senha e utilizar métodos de validação/autenticação, como `autenticar(senha: String): boolean`.
+
+[2] categoria: heranca | tipo de ajuda: sugestao_arquitetural | classes: c173100000002 (Carro), c173100000003 (Moto)
+As subclasses `Carro` e `Moto` não possuem atributos próprios declarados. Para justificar a criação dessas subclasses na hierarquia, considere adicionar atributos específicos do domínio (como `quantidadePortas` para Carro e `cilindradas` para Moto).
+
+[3] categoria: encapsulamento | tipo de ajuda: sugestao_arquitetural | classes: c173100000001 (Veiculo)
+O atributo `valorBase` da classe `Veiculo` está definido com visibilidade protegida (`#`). Para fortalecer o encapsulamento e evitar acoplamento direto das subclasses ao estado da superclasse, é preferível manter o atributo privado (`-`) e fornecer um método de acesso (getter) com a visibilidade desejada.";"3";"";"";"";"";"";""
+"r0107b5";"INS-2";"ask";"Deixei Veiculo e Pessoa como as classes mãe das outras. Tá certo o jeito que eu defini essas duas?";"1. [instanciacao] Veiculo: Veiculo foi declarada concreta, permitindo instanciar um veículo genérico, embora todo veículo da locadora seja carro, moto ou caminhão (Pessoa, corretamente, continua abstrata).";"Veiculo [concrete] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"[1] categoria: duvida_abstracao | tipo de ajuda: sugestao_arquitetural | classes: c173100000001 (Veiculo), c173100000005 (Pessoa)
+A definição da classe Pessoa como abstrata está excelente, pois em um sistema de locadora não faz sentido instanciar uma 'Pessoa' genérica, apenas tipos específicos como Cliente ou Funcionario. No entanto, a classe Veiculo está marcada como concreta, o que é um ponto de atenção: conceitualmente, Veiculo também deveria ser uma classe abstrata. Em uma locadora, você não aluga um 'Veículo' genérico, mas sim um Carro, Moto ou Caminhao. Tornar Veiculo abstrata reforça a modelagem orientada a objetos e garante que a regra do método calcularDiaria seja implementada de forma especializada por cada subclasse.";"1";"";"";"";"";"";""
+"r3f0e53";"ENC-1";"review";"";"1. [encapsulamento] Cliente: O atributo senha de Cliente está público, embora o enunciado diga que a senha não pode ser acessada diretamente por outras partes do sistema.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; + senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"Resumo: A modelagem da Locadora apresenta uma boa estrutura inicial, utilizando pacotes bem delimitados (frota, pessoas, locacao) e uma hierarquia de herança adequada para Veiculo e suas especializações (Carro, Moto, Caminhao), explorando o polimorfismo através do método calcularDiaria. Contudo, foram encontrados problemas pontuais de encapsulamento, oportunidade de refinamento de relacionamentos e ausência de métodos em superclasse abstrata.
+
+[1] categoria: encapsulamento | tipo de ajuda: corretivo | classes: c173100000006 (Cliente)
+Na classe Cliente, o atributo 'senha' foi configurado com visibilidade pública ('+'). Isso anula a blindagem dos dados internos e viola diretamente o pilar do Encapsulamento. O atributo deve ter visibilidade privada ('-').
+
+[2] categoria: outro | tipo de ajuda: sugestao_arquitetural | classes: c173100000008 (Aluguel)
+A classe Aluguel relaciona-se com Cliente e Veiculo por meio de Associação. No contexto do domínio, um aluguel 'tem' um cliente e 'tem' um veículo cuja existência independe da locação, o que caracteriza semanticamente uma Agregação.
+
+[3] categoria: heranca | tipo de ajuda: alerta_conjuntista | classes: c173100000005 (Pessoa)
+A classe abstrata Pessoa possui um conjunto de métodos vazio F = {}. Sob a ótica conjuntista C = {D, F}, esperava-se que uma superclasse abstrata definisse não apenas o conjunto de dados comuns D = {nome, cpf}, mas também a interface comportamental pública (F) a ser herdada por Cliente e Funcionario.";"3";"";"";"";"";"";""
+"r8a2675";"INS-1";"review";"";"1. [instanciacao] Aluguel: A contagem registrada (7) deixa de fora os 2 objetos Aluguel em andamento; o total correto para a situação é 9.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 7";"Resumo: O projeto apresenta uma boa organização em pacotes (frota, pessoas e locacao) e estabelece corretamente a hierarquia de herança e associações principais entre Aluguel, Cliente e Veiculo. Contudo, há oportunidades de melhoria relativas ao encapsulamento de atributos e à modelagem de características específicas nas subclasses.
+
+[1] categoria: encapsulamento | tipo de ajuda: corretivo | classes: c173100000001 (Veiculo)
+O atributo 'valorBase' na classe Veiculo está definido com visibilidade protegida (#). Para respeitar o princípio do encapsulamento, os atributos devem ser definidos como privados (-) e o acesso pelas subclasses deve ocorrer por meio de métodos getters/setters protegidos ou públicos.
+
+[2] categoria: heranca | tipo de ajuda: sugestao_arquitetural | classes: c173100000002 (Carro), c173100000003 (Moto)
+As subclasses Carro e Moto não possuem atributos específicos declarados. Avalie a inclusão de atributos característicos (como quantidadeDePortas em Carro e cilindradas em Moto) para justificar plenamente a especialização na hierarquia de herança.
+
+[3] categoria: encapsulamento | tipo de ajuda: sugestao_arquitetural | classes: c173100000001 (Veiculo), c173100000005 (Pessoa), c173100000006 (Cliente), c173100000007 (Funcionario), c173100000008 (Aluguel)
+As classes do projeto contêm atributos privados, mas não declaram métodos acessores (getters e setters) para permitir a leitura e alteração controlada desses atributos por outras partes do sistema.";"3";"";"";"";"";"";""
+"ra0f5f2";"HER-1";"review";"";"1. [heranca] Cliente, Funcionario: Cliente e Funcionario repetem nome e cpf sem uma superclasse comum Pessoa.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Cliente [concrete] (c173100000006) atributos: - nome: String; - cpf: String; - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - nome: String; - cpf: String; - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"Resumo: A modelagem do sistema de Locadora apresenta uma boa estrutura básica no pacote frota, com o uso adequado da classe abstrata Veiculo e a aplicação de polimorfismo na sobrescrita do método calcularDiaria em Carro, Moto e Caminhao. No entanto, foram identificadas oportunidades de melhoria no pacote pessoas relativas à abstração de dados comuns, ao encapsulamento funcional e ao mapeamento de associações do sistema.
+
+[1] categoria: heranca | tipo de ajuda: sugestao_arquitetural | classes: c173100000006 (Cliente), c173100000007 (Funcionario)
+As classes Cliente e Funcionario compartilham os atributos nome e cpf. Para aplicar o pilar de abstração e evitar duplicação de código, recomenda-se criar uma superclasse abstrata (por exemplo, Pessoa) contendo esses atributos comuns e fazer Cliente e Funcionario herdarem dela.
+
+[2] categoria: encapsulamento | tipo de ajuda: explicacao_conceitual | classes: c173100000006 (Cliente), c173100000007 (Funcionario)
+As classes Cliente e Funcionario declaram atributos privados, mas não possuem nenhum método público associado (conjunto de funções F = {}). Para respeitar o encapsulamento e permitir que outros objetos interajam com essas entidades de forma controlada, é necessário definir métodos de acesso ou comportamentos públicos.
+
+[3] categoria: outro | tipo de ajuda: sugestao_arquitetural | classes: c173100000007 (Funcionario)
+A classe Funcionario encontra-se desconectada do restante do modelo de domínio. Caso o sistema preveja que um funcionário seja responsável por registrar a operação de locação, avalie estabelecer uma associação entre Funcionario e a classe Aluguel.";"3";"";"";"";"";"";""
+"rd24027";"HER-1";"review";"";"1. [heranca] Cliente, Funcionario: Cliente e Funcionario repetem nome e cpf sem uma superclasse comum Pessoa.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Cliente [concrete] (c173100000006) atributos: - nome: String; - cpf: String; - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - nome: String; - cpf: String; - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"Resumo: O projeto apresenta uma estrutura bem delimitada em pacotes (frota, pessoas e locacao) e emprega corretamente o polimorfismo através da classe abstrata Veiculo e a associação da classe Aluguel com Cliente e Veiculo. Contudo, há pontos de melhoria na hierarquia de classes de pessoas, no aproveitamento de atributos em subclasses e no relacionamento da classe Funcionario.
+
+[1] categoria: heranca | tipo de ajuda: sugestao_arquitetural | classes: c173100000006 (Cliente), c173100000007 (Funcionario)
+As classes Cliente e Funcionario compartilham os atributos 'nome' e 'cpf'. É recomendável aplicar herança criando uma superclasse (como 'Pessoa') para evitar duplicação de código e centralizar os dados comuns.
+
+[2] categoria: outro | tipo de ajuda: sugestao_arquitetural | classes: c173100000007 (Funcionario)
+A classe Funcionario está isolada na modelagem, sem nenhuma associação com o processo de locação. Se o sistema precisar registrar qual funcionário efetuou ou atendeu um Aluguel, deve-se estabelecer uma associação entre Aluguel e Funcionario.
+
+[3] categoria: heranca | tipo de ajuda: explicacao_conceitual | classes: c173100000002 (Carro), c173100000003 (Moto)
+As subclasses Carro e Moto não possuem atributos próprios declarados. Embora a diferenciação por regra de negócio no método calcularDiaria seja válida para o polimorfismo, convém avaliar a adição de atributos específicos (como 'quantidadeDePortas' em Carro ou 'cilindradas' em Moto) para caracterizar melhor cada tipo de veículo.";"3";"";"";"";"";"";""
+"rbe0af8";"ENC-1";"review";"";"1. [encapsulamento] Cliente: O atributo senha de Cliente está público, embora o enunciado diga que a senha não pode ser acessada diretamente por outras partes do sistema.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; + senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"Resumo: A modelagem do sistema 'Locadora' apresenta uma boa estrutura macro, organizada em pacotes bem delimitados ('frota', 'pessoas' e 'locacao') e com uso adequado de hierarquias de herança para 'Veiculo' e 'Pessoa'. O polimorfismo também está bem configurado com a sobrescrita de 'calcularDiaria' nas subclasses. No entanto, foram identificados problemas de encapsulamento, oportunidade de melhoria no detalhamento de subclasses e pontos de atenção quanto à representação de instâncias em classes abstratas.
+
+[1] categoria: encapsulamento | tipo de ajuda: corretivo | classes: c173100000006 (Cliente)
+Na classe Cliente, o atributo 'senha' foi definido com visibilidade pública ('+'). Isso viola o princípio do encapsulamento, pois expõe um dado sensível diretamente sem a devida blindagem de acesso.
+
+[2] categoria: heranca | tipo de ajuda: sugestao_arquitetural | classes: c173100000002 (Carro), c173100000003 (Moto)
+As subclasses Carro e Moto possuem o conjunto de dados próprio vazio (D = {}). Para justificar a relação de especialização ('é um tipo de'), recomenda-se adicionar atributos específicos a cada uma (como 'quantidadePortas' em Carro ou 'cilindradas' em Moto).
+
+[3] categoria: instanciacao | tipo de ajuda: alerta_conjuntista | classes: c173100000001 (Veiculo), c173100000005 (Pessoa)
+As classes Veiculo e Pessoa são abstratas. Na Teoria dos Conjuntos aplicada à MOO, o conjunto de instâncias diretas de uma classe abstrata é sempre vazio (C = {}). Certifique-se de que a contagem dinâmica de 9 objetos do projeto esteja atribuída exclusivamente às instâncias das classes concretas.
+
+[4] categoria: outro | tipo de ajuda: sugestao_arquitetural | classes: c173100000007 (Funcionario), c173100000008 (Aluguel)
+A classe Funcionario está modelada no pacote 'pessoas', mas não possui nenhuma associação com a classe Aluguel ou outras entidades. Considere se no domínio do problema um Funcionario deve estar vinculado à realização de um Aluguel.";"4";"";"";"";"";"";""
+"r858e5b";"ENC-1";"review";"";"1. [encapsulamento] Cliente: O atributo senha de Cliente está público, embora o enunciado diga que a senha não pode ser acessada diretamente por outras partes do sistema.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; + senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"Resumo: A estrutura do projeto Locadora apresenta uma boa organização em pacotes (frota, pessoas e locacao) e faz bom uso de herança e polimorfismo para a gestão de veículos e pessoas. Contudo, foram identificados problemas de encapsulamento de atributos e subclasses com subespecificação de estado que necessitam de ajustes.
+
+[1] categoria: encapsulamento | tipo de ajuda: corretivo | classes: c173100000006 (Cliente)
+O atributo 'senha' na classe Cliente foi declarado com visibilidade pública (+). Isso viola o princípio do encapsulamento e expõe informações sensíveis. Altere a visibilidade do atributo para privada (-).
+
+[2] categoria: encapsulamento | tipo de ajuda: sugestao_arquitetural | classes: c173100000001 (Veiculo)
+O atributo 'valorBase' na classe abstrata Veiculo utiliza visibilidade protegida (#). A boa prática de encapsulamento recomenda definir atributos como privados (-) e prover métodos acessores protegidos ou públicos se houver necessidade de leitura por subclasses.
+
+[3] categoria: heranca | tipo de ajuda: sugestao_arquitetural | classes: c173100000002 (Carro), c173100000003 (Moto)
+As classes concretas Carro e Moto não possuem nenhum atributo próprio modelado. Caso não haja estado específico a ser armazenado nessas subclasses (como 'quantidadePortas' em Carro ou 'cilindradas' em Moto), avalie se a criação de subclasses distintas é estritamente necessária ou se atributos próprios deveriam ser adicionados.";"3";"";"";"";"";"";""
+"rbb2382";"INS-3";"review";"";"1. [instanciacao] Veiculo, Pessoa, Carro, Moto, Caminhao, Cliente, Funcionario: A contagem (16) conta cada carro, moto, caminhão, cliente e funcionário de novo como objeto de Veiculo ou Pessoa, mas o elemento do subconjunto é o mesmo objeto do conjunto da superclasse; o total correto é 9.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 16";"Resumo: O projeto apresenta uma estrutura inicial coerente para o domínio de uma locadora, dividindo o sistema adequadamente nos pacotes 'frota', 'pessoas' e 'locacao', com uso correto de herança e associações principais. Contudo, há pontos de atenção referentes ao encapsulamento de atributos, uso de métodos abstratos para polimorfismo e completude na definição das subclasses concretas.
+
+[1] categoria: encapsulamento | tipo de ajuda: corretivo | classes: c173100000001 (Veiculo)
+O atributo 'valorBase' na classe Veiculo está definido com visibilidade protegida ('#'). O ideal para preservar o encapsulamento é mantê-lo privado ('-') e fornecer um método de acesso (getter) protegido ou público para que as subclasses possam ler seu valor.
+
+[2] categoria: heranca | tipo de ajuda: sugestao_arquitetural | classes: c173100000002 (Carro), c173100000003 (Moto)
+As subclasses concretas Carro e Moto não possuem atributos próprios declarados. Se não há estado diferenciador (como 'quantidadeDePortas' para Carro ou 'cilindrada' para Moto), a criação dessas subclasses pode representar uma modelagem incompleta ou um uso desnecessário de herança.
+
+[3] categoria: polimorfismo | tipo de ajuda: explicacao_conceitual | classes: c173100000001 (Veiculo)
+O método 'calcularDiaria' foi declarado na classe abstrata Veiculo e redefinido em todas as suas subclasses concretas. Caso não exista um cálculo base universal para qualquer veículo, a assinatura do método na classe Veiculo deve ser explicitamente declarada como abstrata para obrigar a implementação polimórfica em cada classe filha.
+
+[4] categoria: encapsulamento | tipo de ajuda: sugestao_arquitetural | classes: c173100000006 (Cliente)
+A classe Cliente inclui o atributo 'senha' diretamente no modelo de domínio de pessoas. Por boas práticas de arquitetura e segurança, dados sensíveis de autenticação devem ser isolados em uma estrutura de credenciais/usuário separada das informações de cadastro do cliente.";"4";"";"";"";"";"";""
+"rce0167";"POL-1";"review";"";"1. [polimorfismo] Moto, Veiculo: Moto não redefine calcularDiaria, embora a diária da moto seja 70% do valor-base e não o valor-base herdado.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: -
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"Resumo: O projeto apresenta uma boa organização estrutural em pacotes ('frota', 'pessoas', 'locacao') e aplica corretamente o polimorfismo ao associar a classe 'Aluguel' diretamente com a abstração 'Veiculo' e com 'Cliente'. As hierarquias de herança para veículos e pessoas estão coerentes do ponto de vista do domínio de negócio. No entanto, existem inconsistências no polimorfismo da subclasse 'Moto', potencial quebra de encapsulamento com o uso de atributos protegidos em 'Veiculo', e modelo de domínio anêmico no pacote de pessoas.
+
+[1] categoria: polimorfismo | tipo de ajuda: corretivo | classes: c173100000003 (Moto)
+A classe concreta 'Moto' não implementa nem redefine o método 'calcularDiaria(dias:int): double', ao contrário das classes irmãs 'Carro' e 'Caminhao'. Se o método na classe abstrata 'Veiculo' for abstrato, 'Moto' causará erro de compilação por não sobrescrevê-lo; caso seja concreto, 'Moto' não possuirá regras específicas para o cálculo da sua diária.
+
+[2] categoria: encapsulamento | tipo de ajuda: explicacao_conceitual | classes: c173100000001 (Veiculo)
+O atributo 'valorBase' na classe 'Veiculo' possui visibilidade protegida ('#'). O uso de acesso protegido expõe diretamente a representação interna do atributo para as subclasses. Para um encapsulamento estrito, recomenda-se declarar o atributo como privado ('-') e fornecer métodos de acesso (getters/setters) protegidos ou públicos.
+
+[3] categoria: outro | tipo de ajuda: sugestao_arquitetural | classes: c173100000005 (Pessoa), c173100000006 (Cliente), c173100000007 (Funcionario)
+As classes do pacote 'pessoas' ('Pessoa', 'Cliente' e 'Funcionario') não possuem métodos definidos, caracterizando um modelo de domínio anêmico (Anemic Domain Model). É recomendável adicionar comportamentos e operações de negócio relevantes para essas entidades, como métodos de validação de documentos (CPF/CNH) ou autenticação.";"3";"";"";"";"";"";""
+"rccc9b8";"ENC-3";"ask";"A senha do cliente ficou protegida do jeito que o enunciado pede?";"1. [encapsulamento] Cliente: O atributo senha de Cliente está protegido (#), o que ainda permite acesso direto por subclasses e outras partes do sistema; o enunciado exige que a senha seja privada.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; # senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"[1] categoria: duvida_encapsulamento | tipo de ajuda: corretivo | classes: c173100000006 (Cliente)
+Feedback corretivo: Na classe Cliente, o atributo senha está definido com visibilidade protegida (#). Isso significa que qualquer outra classe dentro do pacote pessoas (como Funcionario ou Pessoa) ou eventuais subclasses poderiam acessar diretamente essa informação. Para garantir a blindagem do estado interno e respeitar o pilar do encapsulamento, a visibilidade do atributo senha deve ser alterada para privada (-).";"1";"";"";"";"";"";""
+"r3d4ae3";"INS-1";"review";"";"1. [instanciacao] Aluguel: A contagem registrada (7) deixa de fora os 2 objetos Aluguel em andamento; o total correto para a situação é 9.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 7";"Resumo: A estrutura do projeto apresenta uma boa organização inicial por pacotes (frota, pessoas e locacao) e aplica adequadamente o polimorfismo ao associar a classe Aluguel diretamente à abstração Veiculo. Entretanto, foram identificados pontos de melhoria relacionados ao encapsulamento, à modelagem de subclasses anêmicas sem atributos específicos e ao isolamento da classe Funcionario nas regras de negócio da locação.
+
+[1] categoria: encapsulamento | tipo de ajuda: sugestao_arquitetural | classes: c173100000005 (Pessoa), c173100000006 (Cliente), c173100000007 (Funcionario)
+As classes da hierarquia Pessoa (Pessoa, Cliente e Funcionario) possuem atributos privados, mas não definem nenhum método (como construtores, getters ou setters). Sem métodos de acesso ou comportamento, o encapsulamento fica incompleto e os dados dessas classes não podem ser manipulados pelo restante do sistema.
+
+[2] categoria: heranca | tipo de ajuda: sugestao_arquitetural | classes: c173100000002 (Carro), c173100000003 (Moto)
+As subclasses Carro e Moto não possuem nenhum atributo próprio. Se a diferenciação entre os tipos de veículos for apenas de tarifa ou categoria, considere adicionar atributos específicos (como cilindradas para Moto ou número de portas para Carro) ou reavaliar se a herança é necessária.
+
+[3] categoria: outro | tipo de ajuda: sugestao_arquitetural | classes: c173100000007 (Funcionario)
+A classe Funcionario está totalmente isolada no modelo de domínio. Em um sistema de locadora, o Funcionario geralmente se relaciona com a classe Aluguel para registrar quem realizou ou atendeu o atendimento.
+
+[4] categoria: encapsulamento | tipo de ajuda: explicacao_conceitual | classes: c173100000001 (Veiculo)
+O atributo 'valorBase' na classe Veiculo está definido com visibilidade protegida (#). Para garantir um encapsulamento mais rigoroso e diminuir o acoplamento direto com as subclasses, é recomendável mantê-lo privado (-) e fornecer um método de acesso protegido ou público (ex: getValorBase()).";"4";"";"";"";"";"";""
+"r27293c";"ENC-2";"review";"";"1. [encapsulamento] Cliente: O atributo senha de Cliente está corretamente privado, mas o método público getSenha() devolve a senha e a expõe diretamente a outras partes do sistema.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: + getSenha(): String
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"Resumo: A modelagem do sistema de Locadora apresenta uma boa organização estrutural dividida nos pacotes frota, pessoas e locacao, fazendo uso adequado da abstração com as superclasses abstratas Veiculo e Pessoa e aplicando polimorfismo na sobrescrita do método calcularDiaria(dias:int) nas subclasses de veículos. No entanto, foram identificados pontos de atenção quanto ao encapsulamento de credenciais sensíveis e à ausência de interfaces públicas para manipulação de atributos privados em algumas classes.
+
+[1] categoria: encapsulamento | tipo de ajuda: corretivo | classes: c173100000006 (Cliente)
+A classe Cliente inclui o método público getSenha(): String, violando o pilar do Encapsulamento ao expor o estado interno de um dado sensível. Em vez de disponibilizar um método seletor (getter) direto para a senha, prefira expor métodos comportamentais de validação/autenticação que preservem a blindagem desse atributo.
+
+[2] categoria: encapsulamento | tipo de ajuda: sugestao_arquitetural | classes: c173100000005 (Pessoa), c173100000007 (Funcionario)
+As classes Pessoa e Funcionario definem atributos privados (- nome, - cpf, - matricula), mas mantêm o conjunto estático de funções vazio (F = {}). Sem uma interface pública de acesso ou métodos de domínio, os dados armazenados ficam inacessíveis para leitura e alteração segura por outros objetos.
+
+[3] categoria: heranca | tipo de ajuda: alerta_conjuntista | classes: c173100000002 (Carro), c173100000003 (Moto)
+As subclasses concretas Carro e Moto possuem o conjunto estático de dados vazio (D = {}), dependendo integralmente dos atributos de Veiculo. Na perspectiva da Teoria dos Conjuntos, a especialização dessas subclasses deve se justificar exclusivamente pela variação comportamental do método calcularDiaria(dias:int).";"3";"";"";"";"";"";""
+"rd503fc";"INS-1";"review";"";"1. [instanciacao] Aluguel: A contagem registrada (7) deixa de fora os 2 objetos Aluguel em andamento; o total correto para a situação é 9.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 7";"Resumo: A modelagem do sistema de Locadora apresenta uma boa organização em pacotes (frota, pessoas e locacao) e uma hierarquia de herança semanticamente adequada para a classe abstrata Veiculo e a classe abstrata Pessoa. A aplicação do polimorfismo na sobrescrita do método calcularDiaria nas subclasses de Veiculo está bem fundamentada. No entanto, foram identificadas oportunidades de melhoria no encapsulamento e na definição de comportamentos das classes do pacote pessoas, na especificação do tipo de relacionamento de locação e no rastreamento dinâmico de instâncias das classes abstratas.
+
+[1] categoria: encapsulamento | tipo de ajuda: alerta_conjuntista | classes: c173100000005 (Pessoa), c173100000006 (Cliente), c173100000007 (Funcionario)
+As classes Pessoa, Cliente e Funcionario do pacote pessoas possuem o conjunto de métodos/funções vazio (F = {}). Sob a Teoria dos Conjuntos aplicada à MOO, onde C = {D, F}, ter F = {} reduz a classe a uma estrutura anêmica de dados, violando o princípio do encapsulamento ao expor o estado sem prover comportamentos públicos seguros para manipulá-lo.
+
+[2] categoria: outro | tipo de ajuda: sugestao_arquitetural | classes: c173100000008 (Aluguel), c173100000006 (Cliente), c173100000001 (Veiculo)
+Os relacionamentos da classe Aluguel com Cliente e Veiculo foram modelados como associação simples. Como um aluguel conceitualmente é composto ou depende da existência dessas duas partes no domínio da locadora, utilizar o relacionamento de Agregação expressaria com maior precisão a semântica do vínculo ('tem-um') na modelagem de conjuntos.
+
+[3] categoria: instanciacao | tipo de ajuda: explicacao_conceitual | classes: c173100000001 (Veiculo), c173100000005 (Pessoa)
+As classes Veiculo e Pessoa estão definidas como abstratas (type: abstract). Na visão dinâmica da Teoria dos Conjuntos, classes abstratas não podem ser diretamente instanciadas, portanto o conjunto de suas instâncias diretas deve ser vazio (C = {}). Certifique-se de que o total de 7 objetos registrados no projeto pertença apenas às subclasses concretas (Carro, Moto, Caminhao, Cliente, Funcionario e Aluguel).";"3";"";"";"";"";"";""
+"ree1b7a";"INS-3";"review";"";"1. [instanciacao] Veiculo, Pessoa, Carro, Moto, Caminhao, Cliente, Funcionario: A contagem (16) conta cada carro, moto, caminhão, cliente e funcionário de novo como objeto de Veiculo ou Pessoa, mas o elemento do subconjunto é o mesmo objeto do conjunto da superclasse; o total correto é 9.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 16";"Resumo: O projeto apresenta uma boa estrutura organizacional dividida em pacotes bem delimitados (frota, pessoas e locacao) e faz uso adequado dos conceitos fundamentais de herança e polimorfismo entre Veiculo e Pessoa. No entanto, há pontos de melhoria relacionados ao encapsulamento estrito, completude dos atributos de classes especializadas e definições funcionais na relação de aluguel.
+
+[1] categoria: encapsulamento | tipo de ajuda: corretivo | classes: c173100000001 (Veiculo)
+O atributo 'valorBase' na classe abstrata 'Veiculo' utiliza visibilidade protegida ('#'). Para manter o encapsulamento estrito, o atributo deve ser privado ('-'), disponibilizando o acesso por meio de métodos getters/setters ou métodos concretos da superclasse.
+
+[2] categoria: polimorfismo | tipo de ajuda: explicacao_conceitual | classes: c173100000001 (Veiculo)
+O método 'calcularDiaria(dias:int)' está declarado na classe abstrata 'Veiculo', mas não especifica se é um método abstrato. Se a regra de cálculo for obrigatória e distinta para cada subclasse concreta, o método na superclasse deve ser marcado como abstrato (sem implementação padrão).
+
+[3] categoria: outro | tipo de ajuda: sugestao_arquitetural | classes: c173100000004 (Caminhao)
+A classe 'Caminhao' possui o atributo 'adicionalTonelada', porém a classe não armazena a capacidade de carga ou o peso transportado. Sem esse dado de estado, a classe não consegue calcular o valor adicional da diária corretamente.
+
+[4] categoria: heranca | tipo de ajuda: sugestao_arquitetural | classes: c173100000002 (Carro), c173100000003 (Moto)
+As subclasses 'Carro' e 'Moto' não possuem nenhum atributo próprio. Caso a única diferença entre elas e a superclasse 'Veiculo' seja uma taxa de cálculo na diária, avalie se a variação poderia ser tratada por composição ou parâmetros no próprio Veiculo para evitar a criação de classes sem estado específico.
+
+[5] categoria: outro | tipo de ajuda: sugestao_arquitetural | classes: c173100000007 (Funcionario), c173100000008 (Aluguel)
+A classe 'Aluguel' possui associações com 'Cliente' e 'Veiculo', mas não se relaciona com 'Funcionario'. Se o domínio da locadora exige o registro de quem atendeu/processou a locação, recomenda-se adicionar uma associação entre 'Aluguel' e 'Funcionario'.";"5";"";"";"";"";"";""
+"ra5523c";"ENC-2";"review";"";"1. [encapsulamento] Cliente: O atributo senha de Cliente está corretamente privado, mas o método público getSenha() devolve a senha e a expõe diretamente a outras partes do sistema.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: + getSenha(): String
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"Resumo: A modelagem do sistema de Locadora apresenta uma boa organização modular e de pacotes ('frota', 'pessoas', 'locacao'), com uso adequado de abstração nas superclasses Veiculo e Pessoa e aplicação correta de herança e polimorfismo para os tipos de veículos. Contudo, foram identificadas falhas de encapsulamento com exposição de dados sensíveis, oportunidade de refinamento no tipo de relacionamento da transação de aluguel e necessidade de atenção à semântica de classes abstratas no formalismo conjuntista.
+
+[1] categoria: encapsulamento | tipo de ajuda: corretivo | classes: c173100000006 (Cliente)
+A classe Cliente apresenta o método público getSenha(): String. Disponibilizar um método acessor público (getter) para a senha expõe diretamente um dado interno sensível, violando a blindagem de dados preconizada pelo pilar do Encapsulamento.
+
+[2] categoria: heranca | tipo de ajuda: alerta_conjuntista | classes: c173100000001 (Veiculo), c173100000008 (Aluguel)
+A classe Veiculo é abstrata, o que significa que seu conjunto dinâmico de instâncias diretas é conceitualmente vazio (C_Veiculo = {}). Como Aluguel possui uma associação com Veiculo, no formalismo conjuntista os pares ordenados da relação dinâmica existirão apenas com elementos dos subconjuntos concretos (C_Carro, C_Moto, C_Caminhao ⊂ C_Veiculo).
+
+[3] categoria: outro | tipo de ajuda: sugestao_arquitetural | classes: c173100000008 (Aluguel), c173100000006 (Cliente), c173100000001 (Veiculo)
+Os relacionamentos entre Aluguel e as classes Cliente e Veiculo foram definidos como associação simples. Como um Aluguel é conceitualmente composto por um cliente e um veículo ('tem-um'), a utilização de relações de agregação expressaria melhor a estrutura de composição e o vínculo semântico entre essas entidades.
+
+[4] categoria: polimorfismo | tipo de ajuda: explicacao_conceitual | classes: c173100000001 (Veiculo), c173100000002 (Carro), c173100000003 (Moto), c173100000004 (Caminhao)
+O método calcularDiaria(dias:int) está declarado em Veiculo e reimplementado em Carro, Moto e Caminhao. Trata-se de um caso clássico de sobrescrita (overriding) para suporte ao polimorfismo, no qual a chamada do método em tempo de execução deve disparar a regra específica do tipo concreto da instância.";"4";"";"";"";"";"";""
+"r60976b";"HER-2";"ask";"Tá certo como eu organizei as classes de veículo no pacote frota?";"1. [heranca] Caminhao, Veiculo: Carro e Moto herdam corretamente de Veiculo, mas Caminhao não herda e repete placa, modelo, ano e valorBase em vez de ser subclasse de Veiculo.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - placa: String; - modelo: String; - ano: int; - valorBase: double; - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"[1] categoria: duvida_heranca | tipo de ajuda: corretivo | classes: c173100000001 (Veiculo), c173100000004 (Caminhao)
+Na classe Caminhao, você redefiniu os atributos placa, modelo, ano e valorBase, que já estão presentes na superclasse Veiculo. Além disso, não foi estabelecida uma relação de herança conectando Caminhao a Veiculo nas relações do projeto, diferentemente do que foi feito para Carro e Moto. Esse problema se enquadra na categoria de erro Abuso ou má aplicação da herança. Para corrigir, estabeleça a relação de herança de Caminhao para Veiculo, remova os atributos duplicados de Caminhao e mantenha nele apenas o atributo específico adicionalTonelada.";"1";"";"";"";"";"";""
+"r292ad7";"HER-3";"review";"";"1. [heranca] Caminhao, Carro: Caminhao herda de Carro, mas caminhão não é um tipo de carro: o enunciado trata carros, motos e caminhões como tipos distintos de veículo, e assim o caminhão passaria a ser contado entre os carros.";"Veiculo [abstract] (c173100000001) atributos: - placa: String; - modelo: String; - ano: int; # valorBase: double | métodos: + calcularDiaria(dias:int): double
+Carro [concrete] (c173100000002) atributos: - | métodos: + calcularDiaria(dias:int): double
+Moto [concrete] (c173100000003) atributos: - | métodos: + calcularDiaria(dias:int): double
+Caminhao [concrete] (c173100000004) atributos: - adicionalTonelada: double | métodos: + calcularDiaria(dias:int): double
+Pessoa [abstract] (c173100000005) atributos: - nome: String; - cpf: String | métodos: -
+Cliente [concrete] (c173100000006) atributos: - cnh: String; - senha: String | métodos: -
+Funcionario [concrete] (c173100000007) atributos: - matricula: String | métodos: -
+Aluguel [concrete] (c173100000008) atributos: - diasAluguel: int; - dataRetirada: Date | métodos: + calcularTotal(): double
+Carro herda de Veiculo
+Moto herda de Veiculo
+Caminhao herda de Carro
+Cliente herda de Pessoa
+Funcionario herda de Pessoa
+Aluguel associação com Cliente
+Aluguel associação com Veiculo
+objetos registrados: 9";"Resumo: A modelagem do sistema de Locadora apresenta uma boa estrutura modular em pacotes (frota, pessoas e locacao) e faz um uso adequado de classes abstratas (Veiculo e Pessoa) e de polimorfismo na sobrescrita do método calcularDiaria nas subclasses de veículos. No entanto, foram identificadas falhas conceituais na hierarquia de herança e na definição de comportamentos para classes com atributos encapsulados.
+
+[1] categoria: heranca | tipo de ajuda: corretivo | classes: c173100000004 (Caminhao), c173100000002 (Carro)
+A classe Caminhao está herdando diretamente da classe Carro (relação r173100000003). O princípio da herança exige a relação semântica 'é um tipo de': um caminhão não é um tipo de carro, mas sim uma especialização de Veiculo. A classe Caminhao deve herdar diretamente da superclasse Veiculo.
+
+[2] categoria: heranca | tipo de ajuda: alerta_conjuntista | classes: c173100000004 (Caminhao), c173100000002 (Carro), c173100000001 (Veiculo)
+Na visão conjuntista, as classes especializadas Carro, Moto e Caminhao devem ser subconjuntos disjuntos contidos no conjunto Veiculo (onde Carro ∩ Caminhao = ∅). Ao modelar Caminhao como subclasse de Carro, estabelece-se a relação contida Caminhao ⊂ Carro, implicando que toda instância de Caminhao seria obrigatoriamente um elemento do conjunto Carro, o que invalida a estrutura do domínio.
+
+[3] categoria: encapsulamento | tipo de ajuda: sugestao_arquitetural | classes: c173100000005 (Pessoa), c173100000006 (Cliente), c173100000007 (Funcionario)
+As classes Pessoa, Cliente e Funcionario possuem atributos com visibilidade privada (como cpf, cnh e senha), porém seus conjuntos de métodos estão vazios. O encapsulamento exige a presença de uma interface pública segura para acessar ou alterar esses dados de forma controlada; sem métodos públicos, os dados mantêm-se inacessíveis para outras entidades do sistema.";"3";"";"";"";"";"";""

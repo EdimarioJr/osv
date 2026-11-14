@@ -31,6 +31,10 @@ export class ProjectService {
       updatedAt: new Date(),
     });
     await this.repository.addUserToProject(projectId, owner_id, 'OWNER');
+    // RF-T09: estrutura inicial como primeira versão
+    if (data.structure !== undefined) {
+      await this.repository.createVersion(projectId, owner_id, data.structure);
+    }
     return project;
   }
 
@@ -42,8 +46,12 @@ export class ProjectService {
     return this.repository.findAll();
   }
 
-  async update(id: string, data: UpdateProjectDTO) {
-    return this.repository.update(id, data);
+  async update(id: string, data: UpdateProjectDTO, userId?: string) {
+    return this.repository.update(id, data, userId);
+  }
+
+  async listVersions(projectId: string) {
+    return this.repository.listVersions(projectId);
   }
 
   async delete(id: string) {

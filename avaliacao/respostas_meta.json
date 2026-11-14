@@ -1,0 +1,36 @@
+{
+ "etapa": 3,
+ "data_inicio": "2026-11-13T23:37:38.003Z",
+ "provedor": {
+  "provider": "gemini",
+  "model": "gemini-3.6-flash",
+  "maxOutputTokens": 8192
+ },
+ "parametros_adicionais": "temperatura e demais parâmetros de amostragem: padrão do provedor (o tutor de produção não os define)",
+ "prompts": {
+  "C1": {
+   "sistema_sha256": "90ea552cfb13cc3fc2be1859c543d144fcc35a7e478495cc17e0f941b6732107",
+   "sistema_caracteres": 8490
+  },
+  "C2": {
+   "sistema_sha256": "904a20178f95143db27b2fc3c024f4481b229c1c6a59300347d4e78eb8169a29",
+   "sistema_texto": "Você é um tutor de Programação Orientada a Objetos. Analise a estrutura do projeto e aponte erros conceituais."
+  },
+  "formato_ask_sha256": "f5525a3192f38ca31821a6c9cd15023c35dde2573dc2489881c197efb6d31b12",
+  "formato_review_sha256": "2f9963158b88d14d952182a5359a1ce5324ba2268b800ad35aeb05388498ede1"
+ },
+ "casos_arquivo": "../avaliacao/casos.json",
+ "casos_sha256": "5a7818b9ecd177b0a6a3c97f647e968dbf4dbc0d03a9dd9535e36fd77a3df262",
+ "casos_congelados": false,
+ "casos_filtrados": null,
+ "execucoes_por_condicao": 2,
+ "condicoes": [
+  "C1",
+  "C2"
+ ],
+ "total_previsto": 48,
+ "falhas": [],
+ "total_registros": 48,
+ "respostas_fora_do_formato": 0,
+ "data_fim": "2026-11-13T23:51:22.088Z"
+}

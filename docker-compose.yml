@@ -25,7 +25,7 @@ services:
     environment:
       DATABASE_URL: postgresql://osv:osv@db:5432/osv
       JWT_SECRET: ${JWT_SECRET:-change_me_in_production}
-      APP_URL: http://localhost:3000
+      APP_URL: http://localhost:5173
       # Puppeteer navigates to the frontend container to render PDFs
       FRONTEND_URL: http://frontend:80
       SMTP_HOST: ${SMTP_HOST:-}
