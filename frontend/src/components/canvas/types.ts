@@ -14,6 +14,8 @@ export interface ClassModel {
     methods: string[];
     /** Posição relativa ao pacote-pai no canvas. */
     position?: XY;
+    /** Largura escolhida pelo estudante (a altura segue o conteúdo). */
+    size?: { width: number };
 }
 
 export interface PackageModel {
@@ -68,10 +70,10 @@ export interface ProjectModel {
     members?: Member[];
 }
 
-export const RELATION_META: Record<RelationKind, { shortLabel: string; title: string; color: string }> = {
-    inheritance: { shortLabel: 'H', title: 'Herança', color: '#2563eb' },
-    association: { shortLabel: 'A', title: 'Associação', color: '#059669' },
-    aggregation: { shortLabel: 'G', title: 'Agregação', color: '#ea580c' },
+export const RELATION_META: Record<RelationKind, { shortLabel: string; title: string; color: string; description: string }> = {
+    inheritance: { shortLabel: 'H', title: 'Herança', color: '#2563eb', description: '"é um": a classe de origem é um tipo da classe de destino (seta com triângulo vazio)' },
+    association: { shortLabel: 'A', title: 'Associação', color: '#059669', description: 'uma classe se conecta a outra, cada uma existe por conta própria (seta simples)' },
+    aggregation: { shortLabel: 'G', title: 'Agregação', color: '#ea580c', description: '"tem um": a classe de destino é o todo e a de origem é uma parte dele (losango vazio)' },
 };
 
 export const CLASS_TYPE_META: Record<ClassKind, { label: string; color: string }> = {

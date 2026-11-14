@@ -74,3 +74,30 @@ export function composeMethod(p: MethodParts): string {
     if (!p.vis && !name && !params && !ret) return '';
     return `${p.vis ? p.vis + ' ' : ''}${name}(${params})${ret ? `: ${ret}` : ''}`;
 }
+
+export interface Param { name: string; type: string }
+
+/** Separa "dias:int, taxa:double" em parâmetros (vírgulas dentro de <> não separam: Map<String,int>). */
+export function splitParams(text: string): Param[] {
+    const out: string[] = [];
+    let depth = 0;
+    let cur = '';
+    for (const ch of text) {
+        if (ch === '<') depth++;
+        if (ch === '>') depth = Math.max(0, depth - 1);
+        if (ch === ',' && depth === 0) { out.push(cur); cur = ''; } else cur += ch;
+    }
+    if (cur.trim() || out.length) out.push(cur);
+    return out.filter(x => x.trim()).map(x => {
+        const i = x.indexOf(':');
+        return i < 0 ? { name: x.trim(), type: '' } : { name: x.slice(0, i).trim(), type: x.slice(i + 1).trim() };
+    });
+}
+
+/** Monta "dias:int, taxa:double"; parâmetros totalmente vazios são ignorados. */
+export function composeParams(list: Param[]): string {
+    return list
+        .filter(p => p.name.trim() || p.type.trim())
+        .map(p => `${p.name.trim()}${p.type.trim() ? `:${p.type.trim()}` : ''}`)
+        .join(', ');
+}

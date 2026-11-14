@@ -33,7 +33,7 @@ export interface RelationEdgeData extends Record<string, unknown> {
 // (ver fitContainers); estes valores são só o mínimo de um contêiner vazio.
 export const MODULE_SIZE = { width: 324, height: 170 };
 export const PACKAGE_SIZE = { width: 292, height: 110 };
-export const CLASS_WIDTH = 260;
+export const CLASS_WIDTH = 300;
 /** Folga entre o conteúdo e a borda do contêiner. */
 export const CONTAINER_PAD = 16;
 /** Alturas do cabeçalho do pacote e do módulo, onde começa o primeiro filho. */
@@ -181,7 +181,7 @@ export function structureToFlow(structure: ProjectStructure): { nodes: Node[]; e
                     position: clsPosition,
                     parentId: pkg.id,
                     extent: 'parent',
-                    width: CLASS_WIDTH,
+                    width: cls.size?.width ?? CLASS_WIDTH,
                     data: {
                         kind: 'class',
                         name: cls.name,
@@ -223,6 +223,7 @@ export function flowToStructure(nodes: Node[], edges: Edge[], previous: ProjectS
             attributes: data.attributes,
             methods: data.methods,
             position: node.position,
+            size: { width: Number(node.width ?? CLASS_WIDTH) },
         });
         classesByPackage.set(node.parentId || '', list);
     });

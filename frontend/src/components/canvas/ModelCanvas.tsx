@@ -24,6 +24,7 @@ import ModuleNode from './ModuleNode';
 import PackageNode from './PackageNode';
 import ClassNode from './ClassNode';
 import RelationEdge from './RelationEdge';
+import RelationLegend from './RelationLegend';
 import MarkerDefs from './MarkerDefs';
 import Palette, { DRAG_DATA_KEY } from './Palette';
 import {
@@ -175,6 +176,48 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
             setNodes(nds => [...nds, newNode]);
         },
 
+        setSuperclass: (id, superId) => {
+            setEdges(eds => {
+                const rest = eds.filter(e => !(e.source === id && (e.data as RelationEdgeData | undefined)?.relationType === 'inheritance'));
+                if (!superId || superId === id) return rest;
+                return [...rest, {
+                    id: `r${Date.now()}`,
+                    type: 'relationEdge',
+                    source: id,
+                    target: superId,
+                    sourceHandle: 't',
+                    targetHandle: 'b',
+                    data: { relationType: 'inheritance' } as RelationEdgeData,
+                }];
+            });
+        },
+
+        addSubclass: (id) => {
+            const parent = nodesRef.current.find(n => n.id === id);
+            if (!parent || !parent.parentId) return;
+            const newId = `c${Date.now()}`;
+            const w = Number(parent.width ?? parent.measured?.width ?? CLASS_WIDTH);
+            const newNode: Node = {
+                id: newId,
+                type: 'classNode',
+                parentId: parent.parentId,
+                extent: 'parent',
+                position: { x: parent.position.x + w + 110, y: parent.position.y },
+                width: CLASS_WIDTH,
+                data: { kind: 'class', name: 'NovaSubclasse', classType: 'concrete', attributes: [], methods: [] },
+            };
+            setNodes(nds => [...nds, newNode]);
+            setEdges(eds => [...eds, {
+                id: `r${Date.now() + 1}`,
+                type: 'relationEdge',
+                source: newId,
+                target: id,
+                sourceHandle: 'l',
+                targetHandle: 'r',
+                data: { relationType: 'inheritance' } as RelationEdgeData,
+            }]);
+        },
+
         setClassType: (id, type) => setNodes(nds => nds.map(n => n.id === id ? { ...n, data: { ...n.data, classType: type } } : n)),
         setAttributes: (id, attributes) => setNodes(nds => nds.map(n => n.id === id ? { ...n, data: { ...n.data, attributes } } : n)),
         setMethods: (id, methods) => setNodes(nds => nds.map(n => n.id === id ? { ...n, data: { ...n.data, methods } } : n)),
@@ -186,10 +229,47 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
     }), [setNodes, setEdges, removeNodesCascade, nextChildY]);
 
     const nodesWithActions = useMemo(() => {
+        const classNodes = nodes.filter(n => n.type === 'classNode');
+        const byId = new Map(classNodes.map(n => [n.id, n]));
+        const nameOf = (id: string) => String(byId.get(id)?.data.name || '');
         // Nomes das classes: oferecidos como tipo nas listas de atributo/retorno
-        const classNames = nodes.filter(n => n.type === 'classNode').map(n => String(n.data.name || '')).filter(Boolean);
-        return nodes.map(n => ({ ...n, data: n.type === 'classNode' ? { ...n.data, actions, classNames } : { ...n.data, actions } }));
-    }, [nodes, actions]);
+        const classNames = classNodes.map(n => String(n.data.name || '')).filter(Boolean);
+        // Herança: source = subclasse, target = superclasse
+        const superOf = new Map<string, string>();
+        edges.forEach(e => {
+            if ((e.data as RelationEdgeData | undefined)?.relationType === 'inheritance' && byId.has(e.source) && byId.has(e.target)) superOf.set(e.source, e.target);
+        });
+        const ancestors = (id: string) => {
+            const out: string[] = [];
+            const seen = new Set([id]);
+            let cur = superOf.get(id);
+            while (cur && !seen.has(cur)) { out.push(cur); seen.add(cur); cur = superOf.get(cur); }
+            return out;
+        };
+        return nodes.map(n => {
+            if (n.type !== 'classNode') return { ...n, data: { ...n.data, actions } };
+            const anc = ancestors(n.id);
+            const superId = superOf.get(n.id);
+            return {
+                ...n,
+                data: {
+                    ...n.data,
+                    actions,
+                    classNames,
+                    superclass: superId ? { id: superId, name: nameOf(superId) } : null,
+                    // não oferece a si mesma nem as descendentes (evita ciclo)
+                    superOptions: classNodes
+                        .filter(c => c.id !== n.id && !ancestors(c.id).includes(n.id))
+                        .map(c => ({ id: c.id, name: String(c.data.name || '(sem nome)') })),
+                    inherited: anc.map(a => ({
+                        from: nameOf(a),
+                        attributes: ((byId.get(a)!.data.attributes as string[]) || []).filter(x => x.trim()),
+                        methods: ((byId.get(a)!.data.methods as string[]) || []).filter(x => x.trim()),
+                    })),
+                },
+            };
+        });
+    }, [nodes, edges, actions]);
     const edgesWithActions = useMemo(
         () => edges.map(e => ({ ...e, data: { ...e.data, actions } })),
         [edges, actions]
@@ -260,6 +340,7 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
         <div className="relative w-full h-full">
             <MarkerDefs />
             <Palette />
+            <RelationLegend />
             {hint && (
                 <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 bg-orange-100 dark:bg-orange-900/60 text-orange-800 dark:text-orange-200 text-xs font-medium px-3 py-1.5 rounded-full shadow border border-orange-300 dark:border-orange-700">
                     {hint}

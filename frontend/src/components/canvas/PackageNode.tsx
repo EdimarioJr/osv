@@ -3,6 +3,7 @@ import { Trash2, FilePlus } from 'lucide-react';
 import InlineText from './InlineText';
 import type { PackageNodeData } from './adapter';
 import type { CanvasActions } from './actions';
+import { NODE_ICON } from './nodeIcons';
 
 export default function PackageNode({ id, data, selected }: NodeProps) {
     const { name, actions } = data as PackageNodeData & { actions: CanvasActions };
@@ -17,7 +18,7 @@ export default function PackageNode({ id, data, selected }: NodeProps) {
                 handleClassName="!bg-emerald-500 !border-emerald-600 !w-2 !h-2"
             />
             <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 border-b border-emerald-200 dark:border-emerald-800">
-                <span className="text-[10px] font-bold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">Pacote</span>
+                <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-emerald-600 dark:text-emerald-400"><NODE_ICON.package.icon size={13} />Pacote</span>
                 <InlineText
                     value={name}
                     onCommit={(v) => actions.renameNode(id, v)}

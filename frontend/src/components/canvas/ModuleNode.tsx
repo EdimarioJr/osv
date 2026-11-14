@@ -3,6 +3,7 @@ import { Trash2, FolderPlus } from 'lucide-react';
 import InlineText from './InlineText';
 import type { ModuleNodeData } from './adapter';
 import type { CanvasActions } from './actions';
+import { NODE_ICON } from './nodeIcons';
 
 export default function ModuleNode({ id, data, selected }: NodeProps) {
     const { name, actions } = data as ModuleNodeData & { actions: CanvasActions };
@@ -17,7 +18,7 @@ export default function ModuleNode({ id, data, selected }: NodeProps) {
                 handleClassName="!bg-blue-500 !border-blue-600 !w-2 !h-2"
             />
             <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-blue-200 dark:border-blue-800">
-                <span className="text-[10px] font-bold uppercase tracking-wide text-blue-600 dark:text-blue-400">Módulo</span>
+                <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-blue-600 dark:text-blue-400"><NODE_ICON.module.icon size={14} />Módulo</span>
                 <InlineText
                     value={name}
                     onCommit={(v) => actions.renameNode(id, v)}

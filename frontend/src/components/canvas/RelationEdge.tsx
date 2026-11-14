@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import type { RelationEdgeData } from './adapter';
 import type { CanvasActions } from './actions';
 import { RELATION_META, type RelationKind } from './types';
+import RelationGlyph from './RelationGlyph';
 
 const MARKER_BY_TYPE: Record<RelationKind, string> = {
     inheritance: 'url(#osv-marker-inheritance)',
@@ -51,7 +52,7 @@ export default function RelationEdge({
                 markerEnd={relationType ? MARKER_BY_TYPE[relationType] : undefined}
                 style={{
                     stroke: meta ? meta.color : PENDING_COLOR,
-                    strokeWidth: 1.75,
+                    strokeWidth: 2,
                     strokeDasharray: isPending ? '5 4' : undefined,
                 }}
             />
@@ -64,38 +65,44 @@ export default function RelationEdge({
                     className="nodrag nopan pointer-events-auto"
                 >
                     {pickerOpen ? (
-                        <div className="flex items-center gap-1 bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-600 rounded-full shadow-lg px-1.5 py-1">
+                        <div className="w-64 rounded-xl border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-800 p-1.5 shadow-2xl">
+                            <div className="flex items-center justify-between px-1.5 pb-1">
+                                <span className="text-[11px] font-semibold text-neutral-700 dark:text-neutral-200">Que tipo de relação é essa?</span>
+                                <button
+                                    className="cursor-pointer text-neutral-400 hover:text-red-500"
+                                    title={isPending ? 'Cancelar (remove a relação)' : 'Fechar'}
+                                    onClick={() => (isPending ? actions.deleteRelation(id) : setPickerOpen(false))}
+                                >
+                                    <X size={12} />
+                                </button>
+                            </div>
                             {(Object.keys(RELATION_META) as RelationKind[]).map(key => (
                                 <button
                                     key={key}
-                                    className="px-2 h-6 rounded-full text-[10px] font-bold text-white flex items-center justify-center hover:scale-105 transition whitespace-nowrap"
-                                    style={{ background: RELATION_META[key].color }}
-                                    title={RELATION_META[key].title}
+                                    className={`flex w-full cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-left hover:bg-neutral-100 dark:hover:bg-neutral-700 ${key === relationType ? 'bg-neutral-100 dark:bg-neutral-700/60' : ''}`}
                                     onClick={() => chooseType(key)}
                                 >
-                                    {RELATION_META[key].title}
+                                    <RelationGlyph type={key} />
+                                    <span className="min-w-0">
+                                        <span className="block text-xs font-semibold" style={{ color: RELATION_META[key].color }}>{RELATION_META[key].title}</span>
+                                        <span className="block text-[10px] leading-tight text-neutral-500 dark:text-neutral-400">{RELATION_META[key].description}</span>
+                                    </span>
                                 </button>
                             ))}
-                            <button
-                                className="w-5 h-5 rounded-full text-neutral-400 hover:text-red-500 flex items-center justify-center shrink-0"
-                                title="Cancelar / remover relação"
-                                onClick={() => actions.deleteRelation(id)}
-                            >
-                                <X size={11} />
-                            </button>
                         </div>
                     ) : (
                         <div className="flex items-center gap-0.5">
                             <button
-                                className="px-2.5 h-5 rounded-full text-[10px] font-bold text-white shadow whitespace-nowrap"
-                                style={{ background: meta!.color }}
+                                className="flex h-6 cursor-pointer items-center gap-1 rounded-full border bg-white dark:bg-neutral-800 px-2 text-[10px] font-bold shadow whitespace-nowrap"
+                                style={{ color: meta!.color, borderColor: meta!.color }}
                                 title="Clique para trocar o tipo de relação"
                                 onClick={() => setPickerOpen(true)}
                             >
+                                <RelationGlyph type={relationType!} width={26} />
                                 {meta!.title}
                             </button>
                             <button
-                                className="w-4 h-4 rounded-full bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-600 text-neutral-500 flex items-center justify-center shadow hover:text-red-500"
+                                className="flex h-4 w-4 cursor-pointer items-center justify-center rounded-full border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-800 text-neutral-500 shadow hover:text-red-500"
                                 title="Remover relação"
                                 onClick={() => actions.deleteRelation(id)}
                             >

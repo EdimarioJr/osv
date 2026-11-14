@@ -21,6 +21,22 @@ export class UserController {
     return reply.send(updated);
   }
 
+  async getPreferences(request: FastifyRequest, reply: FastifyReply) {
+    // @ts-ignore
+    const userId = request.user.sub;
+    return reply.send(await service.getPreferences(userId));
+  }
+
+  async updatePreferences(request: FastifyRequest, reply: FastifyReply) {
+    // @ts-ignore
+    const userId = request.user.sub;
+    const body = (request.body || {}) as { botTips?: unknown };
+    if (typeof body.botTips !== 'boolean') {
+      return reply.code(400).send({ error: 'botTips deve ser true ou false' });
+    }
+    return reply.send(await service.updatePreferences(userId, { botTips: body.botTips }));
+  }
+
   async deleteAccount(request: FastifyRequest, reply: FastifyReply) {
     // @ts-ignore
     const userId = request.user.sub;

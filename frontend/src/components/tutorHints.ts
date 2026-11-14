@@ -12,7 +12,7 @@ export interface Hint {
     text: string;
 }
 
-const DEFAULT_NAMES = new Set(['NovaClasse', 'Novo Pacote', 'Novo Módulo']);
+const DEFAULT_NAMES = new Set(['NovaClasse', 'NovaSubclasse', 'Novo Pacote', 'Novo Módulo']);
 
 const norm = (s: string) => s.trim().toLowerCase();
 

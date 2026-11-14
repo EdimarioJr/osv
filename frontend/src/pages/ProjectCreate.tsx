@@ -4,6 +4,7 @@ import Modal from '../components/Modal';
 import SetTheoryView from '../components/SetTheoryView';
 import TutorPanel from '../components/TutorPanel';
 import TutorBot from '../components/TutorBot';
+import { getPreferences, setBotTips } from '../api/preferences';
 import ModelCanvas from '../components/canvas/ModelCanvas';
 import type { ProjectModel, ProjectStructure } from '../components/canvas/types';
 import { useParams } from 'react-router-dom';
@@ -43,6 +44,14 @@ const OOSetModelingTool = () => {
     const [collabLoading, setCollabLoading] = useState(false);
     const [exportingPdf, setExportingPdf] = useState(false);
     const [showTutorPanel, setShowTutorPanel] = useState(false);
+    const [botTips, setBotTipsState] = useState(true);
+    useEffect(() => {
+        getPreferences().then(p => setBotTipsState(p.botTips)).catch(() => { /* sem preferência salva: mantém ligado */ });
+    }, []);
+    const toggleBotTips = (enabled: boolean) => {
+        setBotTipsState(enabled);   // otimista; volta se não salvar
+        setBotTips(enabled).catch(() => setBotTipsState(!enabled));
+    };
     const [viewMode, setViewMode] = useState<'canvas' | 'sets'>('canvas');
 
     // Carregar dados do projeto se estiver em modo edição
@@ -329,6 +338,8 @@ const OOSetModelingTool = () => {
                 structure={project.structure}
                 panelOpen={showTutorPanel}
                 canAsk={!!projectId}
+                tipsEnabled={botTips}
+                onToggleTips={toggleBotTips}
                 onOpen={() => setShowTutorPanel(true)}
             />
 

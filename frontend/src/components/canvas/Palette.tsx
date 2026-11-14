@@ -1,11 +1,11 @@
-import { Box, FolderKanban, FileCode2 } from 'lucide-react';
+import { NODE_ICON } from './nodeIcons';
 
 export const DRAG_DATA_KEY = 'application/osv-node-type';
 
 const ITEMS: { type: 'module' | 'package' | 'class'; label: string; icon: React.ElementType; color: string; hint: string }[] = [
-    { type: 'module', label: 'Módulo', icon: Box, color: '#2563eb', hint: 'Solte em qualquer lugar do canvas' },
-    { type: 'package', label: 'Pacote', icon: FolderKanban, color: '#059669', hint: 'Solte dentro de um módulo' },
-    { type: 'class', label: 'Classe', icon: FileCode2, color: '#7c3aed', hint: 'Solte dentro de um pacote' },
+    { type: 'module', label: 'Módulo', icon: NODE_ICON.module.icon, color: NODE_ICON.module.color, hint: 'Solte em qualquer lugar do canvas' },
+    { type: 'package', label: 'Pacote', icon: NODE_ICON.package.icon, color: NODE_ICON.package.color, hint: 'Solte dentro de um módulo' },
+    { type: 'class', label: 'Classe', icon: NODE_ICON.class.icon, color: NODE_ICON.class.color, hint: 'Solte dentro de um pacote' },
 ];
 
 export default function Palette() {

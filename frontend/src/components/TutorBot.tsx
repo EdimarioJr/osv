@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Bot, X } from 'lucide-react';
+import { Bot, Bell, BellOff, X } from 'lucide-react';
 import type { ProjectStructure } from './canvas/types';
 import { computeHints, structureSignature } from './tutorHints';
 
@@ -9,6 +9,7 @@ const SETTLE_MS = 20_000;         // sem mexer por 20 s antes de arriscar uma di
 const STUCK_MS = 3 * 60_000;      // parado 3 min na mesma modelagem: oferece ajuda
 const TIP_COOLDOWN_MS = 90_000;   // intervalo mínimo entre dois balões
 const FIRST_TIP_AFTER_MS = 60_000;
+const TIP_VISIBLE_MS = 30_000;    // a dica some sozinha depois de 30 s
 const MAX_TIPS = 8;               // teto de dicas por visita à página, para não virar incômodo
 const WELCOME_KEY = 'osv-bot-welcome';
 
@@ -21,6 +22,9 @@ interface TutorBotProps {
     panelOpen: boolean;
     /** O tutor só funciona com o projeto salvo. */
     canAsk: boolean;
+    /** Preferência salva do estudante: dicas e convites automáticos ligados? */
+    tipsEnabled: boolean;
+    onToggleTips: (enabled: boolean) => void;
     onOpen: () => void;
 }
 
@@ -28,12 +32,13 @@ interface TutorBotProps {
  * Bot do tutor no canto inferior esquerdo: um clique abre o chat; se o estudante ficar 3 minutos sem mexer
  * na modelagem, oferece ajuda; e solta, de vez em quando, uma dica bem sutil (regras em tutorHints.ts).
  */
-export default function TutorBot({ structure, panelOpen, canAsk, onOpen }: TutorBotProps) {
+export default function TutorBot({ structure, panelOpen, canAsk, tipsEnabled, onToggleTips, onOpen }: TutorBotProps) {
     const [bubble, setBubble] = useState<Bubble | null>(null);
 
     const bubbleRef = useRef<Bubble | null>(null);
     const structureRef = useRef(structure);
     const panelOpenRef = useRef(panelOpen);
+    const tipsEnabledRef = useRef(tipsEnabled);
     const signatureRef = useRef<string | null>(null);
     const idleMsRef = useRef(0);
     const stuckShownRef = useRef(false);
@@ -43,6 +48,11 @@ export default function TutorBot({ structure, panelOpen, canAsk, onOpen }: Tutor
 
     useEffect(() => { bubbleRef.current = bubble; }, [bubble]);
     useEffect(() => { structureRef.current = structure; }, [structure]);
+    useEffect(() => {
+        tipsEnabledRef.current = tipsEnabled;
+        // desligou: some com dica/convite que estiver na tela
+        if (!tipsEnabled) setBubble(b => (b && (b.kind === 'tip' || b.kind === 'stuck') ? null : b));
+    }, [tipsEnabled]);
     useEffect(() => {
         panelOpenRef.current = panelOpen;
         if (panelOpen) { setBubble(null); idleMsRef.current = 0; }
@@ -67,7 +77,7 @@ export default function TutorBot({ structure, panelOpen, canAsk, onOpen }: Tutor
     // Relógio: parado há 3 min = oferece ajuda; parado há 20 s = pode soltar uma dica.
     useEffect(() => {
         const timer = setInterval(() => {
-            if (document.hidden || panelOpenRef.current) return;
+            if (document.hidden || panelOpenRef.current || !tipsEnabledRef.current) return;
             idleMsRef.current += TICK_MS;
             if (bubbleRef.current) return;
             const now = Date.now();
@@ -117,7 +127,7 @@ export default function TutorBot({ structure, panelOpen, canAsk, onOpen }: Tutor
     // Balões de dica, boas-vindas e aviso somem sozinhos; o convite de ajuda espera uma resposta.
     useEffect(() => {
         if (!bubble || bubble.kind === 'stuck') return;
-        const ms = bubble.kind === 'tip' ? 20_000 : bubble.kind === 'save' ? 8_000 : 10_000;
+        const ms = bubble.kind === 'tip' ? TIP_VISIBLE_MS : bubble.kind === 'save' ? 8_000 : 10_000;
         const t = setTimeout(() => setBubble(null), ms);
         return () => clearTimeout(t);
     }, [bubble]);
@@ -161,6 +171,15 @@ export default function TutorBot({ structure, panelOpen, canAsk, onOpen }: Tutor
                             >
                                 {bubble.kind === 'stuck' ? 'Quero ajuda' : 'Perguntar ao tutor'}
                             </button>
+                            {bubble.kind === 'tip' && (
+                                <button
+                                    type="button"
+                                    onClick={() => { onToggleTips(false); setBubble(null); }}
+                                    className="cursor-pointer px-1 py-1 text-[10px] text-neutral-400 underline hover:text-neutral-600 dark:hover:text-neutral-200"
+                                >
+                                    Não quero dicas
+                                </button>
+                            )}
                             <button
                                 type="button"
                                 onClick={dismiss}
@@ -172,19 +191,30 @@ export default function TutorBot({ structure, panelOpen, canAsk, onOpen }: Tutor
                     )}
                 </div>
             )}
+            <div className="flex items-end gap-2">
             <button
-                type="button"
-                onClick={handleBotClick}
-                aria-label="Pedir ajuda ao tutor"
-                title="Pedir ajuda ao tutor"
-                className="relative flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-blue-600 text-white shadow-lg transition hover:scale-105 focus:outline-none focus:ring-4 focus:ring-violet-300 dark:focus:ring-violet-800"
-            >
-                {bubble && (bubble.kind === 'stuck' || bubble.kind === 'tip') && (
-                    <span className="absolute inset-0 animate-ping rounded-full bg-violet-400/40" />
-                )}
-                <Bot size={28} className="relative" />
-                <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-white dark:border-neutral-900 bg-emerald-400" />
-            </button>
+                    type="button"
+                    onClick={handleBotClick}
+                    aria-label="Pedir ajuda ao tutor"
+                    title="Pedir ajuda ao tutor"
+                    className="relative flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-blue-600 text-white shadow-lg transition hover:scale-105 focus:outline-none focus:ring-4 focus:ring-violet-300 dark:focus:ring-violet-800"
+                >
+                    {bubble && (bubble.kind === 'stuck' || bubble.kind === 'tip') && (
+                        <span className="absolute inset-0 animate-ping rounded-full bg-violet-400/40" />
+                    )}
+                    <Bot size={28} className="relative" />
+                    <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-white dark:border-neutral-900 bg-emerald-400" />
+                </button>
+                <button
+                    type="button"
+                    onClick={() => onToggleTips(!tipsEnabled)}
+                    aria-pressed={tipsEnabled}
+                    title={tipsEnabled ? 'Dicas automáticas ligadas. Clique para desligar.' : 'Dicas automáticas desligadas. Clique para ligar.'}
+                    className="mb-1 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-800 text-neutral-500 dark:text-neutral-300 shadow hover:bg-neutral-100 dark:hover:bg-neutral-700"
+                >
+                    {tipsEnabled ? <Bell size={13} /> : <BellOff size={13} />}
+                </button>
+            </div>
         </div>
     );
 }

@@ -95,3 +95,8 @@ button:disabled,
     background: #404040 !important;
   }
 }
+
+/* Rótulos das relações ficam acima dos nós (senão o seletor de tipo some atrás das classes) */
+.react-flow__edgelabel-renderer {
+  z-index: 1000;
+}

@@ -60,6 +60,8 @@ model User {
   projectVersions  ProjectVersion[]
   passwordRecoveryToken String? @unique
   passwordRecoveryTokenExpires DateTime?
+  /// Preferência do estudante: o bot do tutor pode soltar dicas automáticas durante a modelagem.
+  botTips          Boolean   @default(true)
 }
 
 model Project {
