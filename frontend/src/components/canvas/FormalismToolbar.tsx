@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { LayoutGrid, CircleDashed, Sigma, PanelRight, Info } from 'lucide-react';
+import { LayoutGrid, CircleDashed, PanelRight, Info } from 'lucide-react';
 import { REFERENCE } from './formalism';
 
 interface Props {
     view: 'diagram' | 'sets';
     onView: (v: 'diagram' | 'sets') => void;
-    showSets: boolean;
-    onToggleSets: () => void;
     panelOpen: boolean;
     onTogglePanel: () => void;
 }
@@ -17,9 +15,9 @@ const OFF = 'text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:ho
 
 /**
  * Barra do topo do canvas que deixa o formalismo explícito: troca entre o diagrama e a visão de conjuntos,
- * liga/desliga a notação nos elementos, abre o painel de formalização e mostra de onde vem a ideia.
+ * abre o painel de formalização e mostra de onde vem a ideia.
  */
-export default function FormalismToolbar({ view, onView, showSets, onToggleSets, panelOpen, onTogglePanel }: Props) {
+export default function FormalismToolbar({ view, onView, panelOpen, onTogglePanel }: Props) {
     const [aboutOpen, setAboutOpen] = useState(false);
     const aboutRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
@@ -41,15 +39,6 @@ export default function FormalismToolbar({ view, onView, showSets, onToggleSets,
                 </button>
             </div>
             <span className="h-5 w-px bg-neutral-200 dark:bg-neutral-700" />
-            <button
-                className={`${SEG} ${showSets ? 'text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-950/40' : OFF}`}
-                onClick={onToggleSets}
-                aria-pressed={showSets}
-                disabled={view === 'sets'}
-                title={showSets ? 'Esconder a notação de conjuntos nos elementos do diagrama' : 'Mostrar a notação de conjuntos (M, P, C = {D, F}, pares das relações) nos elementos'}
-            >
-                <Sigma size={13} /> Notação
-            </button>
             <button
                 className={`${SEG} ${panelOpen ? 'text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-950/40' : OFF}`}
                 onClick={onTogglePanel}

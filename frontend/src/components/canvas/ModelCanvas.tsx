@@ -58,8 +58,6 @@ function isPointInsideNode(point: { x: number; y: number }, node: Node, nodesByI
 const MINIMAP_COLORS: Record<string, string> = { moduleNode: '#3b82f6', packageNode: '#10b981', classNode: '#8b5cf6' };
 const minimapColor = (n: Node) => MINIMAP_COLORS[n.type || ''] || '#94a3b8';
 
-const SHOW_SETS_KEY = 'osv-show-sets';
-
 const nodeTypes = { moduleNode: ModuleNode, packageNode: PackageNode, classNode: ClassNode };
 const edgeTypes = { relationEdge: RelationEdge };
 
@@ -76,14 +74,9 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
     const [nodes, setNodes] = useNodesState(initialFlow.nodes);
     const [edges, setEdges] = useEdgesState(initialFlow.edges);
     const [hint, setHint] = useState<string | null>(null);
-    // Formalismo de Poornima e Suma no canvas: notação ao lado do diagrama, painel e visão de conjuntos.
-    const [showSets, setShowSets] = useState(() => {
-        try { return localStorage.getItem(SHOW_SETS_KEY) !== '0'; } catch { return true; }
-    });
-    const toggleShowSets = useCallback(() => setShowSets(v => {
-        try { localStorage.setItem(SHOW_SETS_KEY, v ? '0' : '1'); } catch { /* sem localStorage: só nesta visita */ }
-        return !v;
-    }), []);
+    // Formalismo de Poornima e Suma no canvas: a notação de conjuntos fica sempre visível nos elementos
+    // (é parte da proposta do TCC, o estudante não desliga). Painel e visão de conjuntos são opcionais.
+    const showSets = true;
     const [panelOpen, setPanelOpen] = useState(false);
     const [view, setView] = useState<'diagram' | 'sets'>('diagram');
     const hintTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -414,8 +407,6 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
             <FormalismToolbar
                 view={view}
                 onView={setView}
-                showSets={showSets}
-                onToggleSets={toggleShowSets}
                 panelOpen={panelOpen}
                 onTogglePanel={() => setPanelOpen(v => !v)}
             />
