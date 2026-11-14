@@ -20,7 +20,7 @@ services:
     region: ohio
     plan: starter            # o Chromium do PDF é pesado: se a exportação falhar por memória, suba o plano
     healthCheckPath: /health
-    autoDeploy: false        # o deploy é disparado pelo GitHub Actions (.github/workflows/render-backend.yml)
+    autoDeploy: true         # publica a cada push na main (o GitHub Actions só confere o build)
     envVars:
       - key: NODE_ENV
         value: production

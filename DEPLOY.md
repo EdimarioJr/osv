@@ -33,10 +33,11 @@ Depois que os dois serviços existirem, copie os endereços (`https://osv-backen
 
 As migrações do banco rodam sozinhas quando a API inicia (`docker-entrypoint.sh`).
 
-## 4. Deploy automático da API (opcional)
-O workflow `.github/workflows/render-backend.yml` compila a API e dispara o deploy a cada push na `main`.
-Em GitHub → Settings → Environments → `production`, crie os secrets `RENDER_API_KEY` e `RENDER_SERVICE_ID`
-(o id do serviço começa com `srv-`). O frontend publica sozinho a cada push (auto-deploy do site estático).
+## 4. Deploy automático
+O Render publica a API e o frontend sozinhos a cada push na `main` (`autoDeploy`). Se o serviço já existia
+antes do Blueprint, confira em **Settings → Build & Deploy → Auto-Deploy = On**.
+O workflow `.github/workflows/render-backend.yml` só confere se a API compila e se o schema do Prisma é
+válido; ele não precisa de nenhum secret do GitHub.
 
 ## 5. Conferir
 - `https://<api>/health` deve responder `{"status":"ok"}`.
