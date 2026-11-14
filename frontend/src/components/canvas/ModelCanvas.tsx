@@ -206,7 +206,7 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
                 id: `c${Date.now()}`,
                 type: 'classNode',
                 parentId: packageId,
-                position: { x: CONTAINER_PAD, y: nextChildY(packageId, PACKAGE_HEADER, 12) },
+                position: { x: CONTAINER_PAD, y: nextChildY(packageId, PACKAGE_HEADER, 24) },
                 width: CLASS_WIDTH,
                 data: { kind: 'class', name: 'NovaClasse', classType: 'concrete', attributes: [], methods: [] },
             };
@@ -244,7 +244,7 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
                 id: newId,
                 type: 'classNode',
                 parentId: parent.parentId,
-                position: { x: parent.position.x + w + 110, y: parent.position.y },
+                position: { x: parent.position.x + w + 120, y: parent.position.y },
                 width: CLASS_WIDTH,
                 data: { kind: 'class', name: 'NovaSubclasse', classType: 'concrete', attributes: [], methods: [] },
             };

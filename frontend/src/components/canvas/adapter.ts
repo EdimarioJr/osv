@@ -34,15 +34,15 @@ export interface RelationEdgeData extends Record<string, unknown> {
 // (ver fitContainers); estes valores são só o mínimo de um contêiner vazio.
 export const MODULE_SIZE = { width: 324, height: 170 };
 export const PACKAGE_SIZE = { width: 292, height: 110 };
-export const CLASS_WIDTH = 300;
+export const CLASS_WIDTH = 320;
 /** Folga entre o conteúdo e a borda do contêiner. */
-export const CONTAINER_PAD = 16;
+export const CONTAINER_PAD = 20;
 /** Alturas do cabeçalho do pacote e do módulo, onde começa o primeiro filho. */
 export const PACKAGE_HEADER = 52;
 export const MODULE_HEADER = 60;
 
 /** Espaço mínimo entre irmãos empilhados (classes dentro do pacote, pacotes dentro do módulo). */
-const SIBLING_GAP = 12;
+const SIBLING_GAP = 24;
 
 /**
  * Mantém o contêiner dimensionado ao conteúdo:

@@ -17,7 +17,7 @@ import {
 
 const TYPE_CYCLE: ClassKind[] = ['concrete', 'abstract', 'interface'];
 
-const FIELD = 'nodrag nopan min-w-0 bg-transparent outline-none font-mono text-[11px] text-neutral-700 dark:text-neutral-200 border-b border-neutral-200 dark:border-neutral-600 focus:border-blue-400 placeholder:text-neutral-400';
+const FIELD = 'nodrag nopan min-w-0 bg-transparent outline-none font-mono text-[12px] py-0.5 text-neutral-700 dark:text-neutral-200 border-b border-neutral-200 dark:border-neutral-600 focus:border-blue-400 placeholder:text-neutral-400';
 
 /** Mantém as partes digitadas localmente (espaços no fim não somem) e só avisa o pai com o texto montado. */
 function useParts<T>(value: string, parse: (s: string) => T, compose: (p: T) => string, onChange: (v: string) => void) {
@@ -83,7 +83,7 @@ function AttributeRow({ value, onChange, onRemove, autoFocus, classNames }: {
     const ref = useRef<HTMLInputElement>(null);
     useEffect(() => { if (autoFocus) ref.current?.focus(); }, [autoFocus]);
     return (
-        <div className="group flex items-center gap-1">
+        <div className="group flex items-center gap-1.5">
             <VisibilityButton vis={p.vis} onChange={(vis) => update({ vis })} />
             <input ref={ref} value={p.name} placeholder="nome" onChange={e => update({ name: e.target.value })} className={`${FIELD} flex-[3]`} />
             <span className="text-[11px] text-neutral-400">:</span>
@@ -109,8 +109,8 @@ function MethodRow({ value, onChange, onRemove, autoFocus, classNames }: {
     useEffect(() => { if (autoFocus) ref.current?.focus(); }, [autoFocus]);
     const setParam = (i: number, patch: Partial<Param>) => update({ plist: p.plist.map((x, idx) => idx === i ? { ...x, ...patch } : x) });
     return (
-        <div className="group space-y-0.5">
-            <div className="flex items-center gap-1">
+        <div className="group space-y-1">
+            <div className="flex items-center gap-1.5">
                 <VisibilityButton vis={p.vis} onChange={(vis) => update({ vis })} />
                 <input ref={ref} value={p.name} placeholder="nome do método" onChange={e => update({ name: e.target.value })} className={`${FIELD} flex-[3]`} />
                 <span className="text-[11px] text-neutral-400">( )</span>
@@ -119,7 +119,7 @@ function MethodRow({ value, onChange, onRemove, autoFocus, classNames }: {
                 <RemoveButton onRemove={onRemove} />
             </div>
             {p.plist.map((param, i) => (
-                <div key={i} className="group/param flex items-center gap-1 pl-6">
+                <div key={i} className="group/param flex items-center gap-1.5 pl-6">
                     <CornerDownRight size={10} className="shrink-0 text-neutral-400" />
                     <input
                         value={param.name}
@@ -142,7 +142,7 @@ function MethodRow({ value, onChange, onRemove, autoFocus, classNames }: {
             ))}
             <button
                 type="button"
-                className="nodrag cursor-pointer ml-6 flex items-center gap-1 text-[10px] text-violet-600 dark:text-violet-400 hover:underline"
+                className="nodrag cursor-pointer ml-6 pt-0.5 flex items-center gap-1 text-[10px] text-violet-600 dark:text-violet-400 hover:underline"
                 onClick={(e) => { e.stopPropagation(); update({ plist: [...p.plist, { name: '', type: '' }] }); }}
             >
                 <Plus size={9} /> parâmetro
@@ -171,7 +171,7 @@ function ObjectsRow({ count, showSets, className, onChange }: { count?: number; 
     const objs = Array.from({ length: n }, (_, i) => `o${i + 1}`);
     const formula = n > MAX_DOTS ? `${className} = {o1, o2, …, o${n}}` : `${className} = ${setOf(objs)}`;
     return (
-        <div className="px-2 py-1.5 rounded-b-lg border-t border-neutral-100 dark:border-neutral-700 bg-amber-50/50 dark:bg-amber-950/10">
+        <div className="px-3 py-2.5 rounded-b-lg border-t border-neutral-100 dark:border-neutral-700 bg-amber-50/50 dark:bg-amber-950/10">
             <div className="flex items-center gap-1.5">
                 <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-400" title="Nível dinâmico: quantos objetos (instâncias) desta classe existem na situação do enunciado">
                     <CircleDot size={10} /> Objetos
@@ -204,7 +204,7 @@ function ObjectsRow({ count, showSets, className, onChange }: { count?: number; 
                 </div>
             </div>
             {n > 0 && (
-                <div className="mt-1 flex flex-wrap items-center gap-1" aria-hidden>
+                <div className="mt-2 flex flex-wrap items-center gap-1" aria-hidden>
                     {objs.slice(0, MAX_DOTS).map(o => (
                         <span key={o} title={`objeto ${o}`} className="flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-200/70 dark:bg-amber-800/50 px-1 font-mono text-[8px] text-amber-800 dark:text-amber-200">{o}</span>
                     ))}
@@ -215,7 +215,7 @@ function ObjectsRow({ count, showSets, className, onChange }: { count?: number; 
                 <SetFormula
                     formula={formula}
                     explain="No nível dinâmico, a classe é o conjunto dos seus objetos: cada objeto criado é um elemento dela. ∅ quer dizer que nenhum objeto existe (normal em classe abstrata)."
-                    className="mt-1"
+                    className="mt-1.5"
                 />
             )}
         </div>
@@ -252,15 +252,15 @@ export default function ClassNode({ id, data, selected }: NodeProps) {
             className={`rounded-lg border bg-white dark:bg-neutral-800 shadow-sm text-left ${selected ? 'border-blue-500 ring-2 ring-blue-200 dark:ring-blue-900' : 'border-neutral-300 dark:border-neutral-600'}`}
         >
             {/* arrastar a borda direita ou esquerda muda a largura da classe */}
-            <NodeResizeControl position="right" resizeDirection="horizontal" variant={ResizeControlVariant.Line} minWidth={260} style={{ borderColor: 'transparent', width: 8 }} className="!cursor-ew-resize" />
-            <NodeResizeControl position="left" resizeDirection="horizontal" variant={ResizeControlVariant.Line} minWidth={260} style={{ borderColor: 'transparent', width: 8 }} className="!cursor-ew-resize" />
+            <NodeResizeControl position="right" resizeDirection="horizontal" variant={ResizeControlVariant.Line} minWidth={280} style={{ borderColor: 'transparent', width: 8 }} className="!cursor-ew-resize" />
+            <NodeResizeControl position="left" resizeDirection="horizontal" variant={ResizeControlVariant.Line} minWidth={280} style={{ borderColor: 'transparent', width: 8 }} className="!cursor-ew-resize" />
 
             <Handle type="source" position={Position.Top} id="t" style={handleStyle} />
             <Handle type="source" position={Position.Right} id="r" style={handleStyle} />
             <Handle type="source" position={Position.Bottom} id="b" style={handleStyle} />
             <Handle type="source" position={Position.Left} id="l" style={handleStyle} />
 
-            <div className="flex items-center gap-1.5 px-2 py-1.5 border-b border-neutral-200 dark:border-neutral-700">
+            <div className="flex items-center gap-2 px-3 py-2 border-b border-neutral-200 dark:border-neutral-700">
                 <ClassIcon size={14} className="shrink-0" color={NODE_ICON.class.color} />
                 <button
                     className="nodrag cursor-pointer text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full border shrink-0"
@@ -293,7 +293,7 @@ export default function ClassNode({ id, data, selected }: NodeProps) {
             </div>
 
             {showSets && (
-                <div className="flex items-center gap-2 px-2 py-0.5 border-b border-neutral-100 dark:border-neutral-700">
+                <div className="flex items-center gap-3 px-3 py-1 border-b border-neutral-100 dark:border-neutral-700">
                     <SetFormula
                         formula={`${cName} = {D, F}`}
                         explain="Toda classe é um par de conjuntos: D, os dados que ela guarda (atributos), e F, as funções que ela sabe fazer (métodos)."
@@ -310,7 +310,7 @@ export default function ClassNode({ id, data, selected }: NodeProps) {
             )}
 
             {/* Superclasse: deixa claro de quem esta classe herda */}
-            <div className="flex items-center gap-1.5 px-2 py-1 border-b border-neutral-100 dark:border-neutral-700 bg-blue-50/60 dark:bg-blue-950/20 text-[10px]">
+            <div className="flex items-center gap-2 px-3 py-1.5 border-b border-neutral-100 dark:border-neutral-700 bg-blue-50/60 dark:bg-blue-950/20 text-[10px]">
                 <span className="font-semibold uppercase tracking-wide text-blue-600 dark:text-blue-400">Estende</span>
                 <Dropdown
                     value={superclass?.id ?? ''}
@@ -327,13 +327,13 @@ export default function ClassNode({ id, data, selected }: NodeProps) {
             </div>
 
             {/* Atributos */}
-            <div className="px-2 py-1.5 border-b border-neutral-100 dark:border-neutral-700 bg-sky-50/60 dark:bg-sky-950/20 space-y-0.5">
-                <div className="mb-1 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-sky-600 dark:text-sky-400">
+            <div className="px-3 py-2.5 border-b border-neutral-100 dark:border-neutral-700 bg-sky-50/60 dark:bg-sky-950/20 space-y-1.5">
+                <div className="mb-2 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-sky-600 dark:text-sky-400">
                     <Tag size={10} className="shrink-0" /> <span className="shrink-0">Atributos{showSets ? ' (D)' : ''}</span>
                     {showSets && <SetFormula formula={`D = ${dSet}`} explain="D é o conjunto dos dados da classe: os nomes dos atributos que ela mesma declara. ∅ quer dizer conjunto vazio." className="ml-auto pl-2 normal-case tracking-normal font-normal !text-sky-700/80 dark:!text-sky-300/80" />}
                 </div>
                 {inheritedAttrs.map(g => (
-                    <div key={g.from} className="pb-0.5">
+                    <div key={g.from} className="space-y-0.5 pb-1.5">
                         <div className="text-[9px] uppercase tracking-wide text-neutral-400">herdados de {g.from}</div>
                         {g.attributes.map((a, i) => <InheritedRow key={i} text={a} />)}
                     </div>
@@ -353,7 +353,7 @@ export default function ClassNode({ id, data, selected }: NodeProps) {
                     />
                 ))}
                 <button
-                    className="nodrag cursor-pointer flex items-center gap-1 text-[10px] text-sky-600 dark:text-sky-400 hover:underline"
+                    className="nodrag cursor-pointer pt-0.5 flex items-center gap-1 text-[10px] text-sky-600 dark:text-sky-400 hover:underline"
                     onClick={(e) => {
                         e.stopPropagation();
                         setJustAddedAttr(true);
@@ -365,13 +365,13 @@ export default function ClassNode({ id, data, selected }: NodeProps) {
             </div>
 
             {/* Métodos */}
-            <div className="px-2 py-1.5 bg-violet-50/60 dark:bg-violet-950/20 space-y-1">
-                <div className="mb-1 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-violet-600 dark:text-violet-400">
+            <div className="px-3 py-2.5 bg-violet-50/60 dark:bg-violet-950/20 space-y-2.5">
+                <div className="mb-2 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-violet-600 dark:text-violet-400">
                     <Zap size={10} className="shrink-0" /> <span className="shrink-0">Métodos{showSets ? ' (F)' : ''}</span>
                     {showSets && <SetFormula formula={`F = ${fSet}`} explain="F é o conjunto das funções da classe: os métodos que ela mesma declara. ∅ quer dizer conjunto vazio." className="ml-auto pl-2 normal-case tracking-normal font-normal !text-violet-700/80 dark:!text-violet-300/80" />}
                 </div>
                 {inheritedMethods.map(g => (
-                    <div key={g.from} className="pb-0.5">
+                    <div key={g.from} className="space-y-0.5 pb-1.5">
                         <div className="text-[9px] uppercase tracking-wide text-neutral-400">herdados de {g.from}</div>
                         {g.methods.map((m, i) => <InheritedRow key={i} text={m} />)}
                     </div>
@@ -391,7 +391,7 @@ export default function ClassNode({ id, data, selected }: NodeProps) {
                     />
                 ))}
                 <button
-                    className="nodrag cursor-pointer flex items-center gap-1 text-[10px] text-violet-600 dark:text-violet-400 hover:underline"
+                    className="nodrag cursor-pointer pt-0.5 flex items-center gap-1 text-[10px] text-violet-600 dark:text-violet-400 hover:underline"
                     onClick={(e) => {
                         e.stopPropagation();
                         setJustAddedMethod(true);
