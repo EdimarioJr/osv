@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import Modal from '../components/Modal';
 import SetTheoryView from '../components/SetTheoryView';
+import SetModeEditor from '../components/SetModeEditor';
 import TutorPanel from '../components/TutorPanel';
 import TutorBot from '../components/TutorBot';
 import { getPreferences, setBotTips } from '../api/preferences';
@@ -227,9 +228,14 @@ const OOSetModelingTool = () => {
                         />
                     </ErrorBoundary>
                 ) : (
-                    <div className="h-full overflow-y-auto p-8 lg:p-12">
-                        <div className="max-w-6xl mx-auto">
-                            <SetTheoryView project={project} onUpdate={setProject} />
+                    // Modo antigo: árvore para criar/editar/remover à esquerda e a notação de conjuntos à direita.
+                    // Edita a mesma estrutura; ao voltar para o Canvas ele é montado de novo com as mudanças.
+                    <div className="h-full flex">
+                        <SetModeEditor project={project} onUpdate={setProject} />
+                        <div className="flex-1 overflow-y-auto p-8 lg:p-12">
+                            <div className="max-w-6xl mx-auto">
+                                <SetTheoryView project={project} onUpdate={setProject} />
+                            </div>
                         </div>
                     </div>
                 )}
