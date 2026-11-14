@@ -3,12 +3,13 @@ import { createPortal } from 'react-dom';
 import Modal from '../components/Modal';
 import SetTheoryView from '../components/SetTheoryView';
 import TutorPanel from '../components/TutorPanel';
+import TutorBot from '../components/TutorBot';
 import ModelCanvas from '../components/canvas/ModelCanvas';
 import type { ProjectModel, ProjectStructure } from '../components/canvas/types';
 import { useParams } from 'react-router-dom';
 import { createProject, updateProject, getProject, addProjectMember } from '../api/project';
 import Button from '../components/Button';
-import { Sparkles, LayoutGrid, Sigma } from 'lucide-react';
+import { LayoutGrid, Sigma } from 'lucide-react';
 
 type UserRole = 'OWNER' | 'MEMBER';
 
@@ -153,14 +154,6 @@ const OOSetModelingTool = () => {
                         disabled={loading}
                     >
                         Salvar Projeto
-                    </Button>
-                    <Button
-                        className="flex items-center gap-1.5 px-4 py-1.5 bg-gradient-to-r from-violet-600 to-blue-600 text-white rounded-lg hover:from-violet-700 hover:to-blue-700 transition font-medium text-xs w-auto"
-                        onClick={() => setShowTutorPanel(true)}
-                        type="button"
-                    >
-                        <Sparkles size={14} />
-                        Tutor IA
                     </Button>
                     {userRole !== 'MEMBER' && (
                         <Button
@@ -332,9 +325,17 @@ const OOSetModelingTool = () => {
                 </Modal>
             )}
 
+            <TutorBot
+                structure={project.structure}
+                panelOpen={showTutorPanel}
+                canAsk={!!projectId}
+                onOpen={() => setShowTutorPanel(true)}
+            />
+
             {showTutorPanel && (
                 <TutorPanel
                     projectId={projectId}
+                    initialTab="chat"
                     onClose={() => setShowTutorPanel(false)}
                     getStructure={() => ({
                         name: project.structure.name,

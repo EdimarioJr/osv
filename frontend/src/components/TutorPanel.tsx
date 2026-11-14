@@ -9,6 +9,16 @@ interface ChatMessage {
     feedbackType?: AskTutorResponse['feedbackType'];
 }
 
+/** Texto do tutor em parágrafos: linha em branco no texto vira espaço entre parágrafos; quebra simples é mantida. */
+function Paragraphs({ text }: { text: string }) {
+    const parts = (text || '').split(/\n{2,}/).map(t => t.trim()).filter(Boolean);
+    return (
+        <div className="space-y-3 leading-relaxed">
+            {parts.map((part, i) => <p key={i} className="whitespace-pre-line">{part}</p>)}
+        </div>
+    );
+}
+
 const FEEDBACK_TYPE_LABEL: Record<string, string> = {
     corretivo: 'Feedback corretivo',
     explicacao_conceitual: 'Explicação conceitual',
@@ -29,10 +39,12 @@ interface TutorPanelProps {
     onClose: () => void;
     /** Estrutura atual da tela (com edições não salvas), enviada junto com a pergunta. */
     getStructure?: () => unknown;
+    /** Aba aberta ao montar (o bot abre direto no chat). */
+    initialTab?: 'chat' | 'review' | 'history';
 }
 
-export default function TutorPanel({ projectId, onClose, getStructure }: TutorPanelProps) {
-    const [tab, setTab] = useState<'chat' | 'review' | 'history'>('review');
+export default function TutorPanel({ projectId, onClose, getStructure, initialTab = 'review' }: TutorPanelProps) {
+    const [tab, setTab] = useState<'chat' | 'review' | 'history'>(initialTab);
     const [question, setQuestion] = useState('');
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [asking, setAsking] = useState(false);
@@ -152,9 +164,9 @@ export default function TutorPanel({ projectId, onClose, getStructure }: TutorPa
 
                             {review && (
                                 <div className="space-y-3">
-                                    <p className="text-sm text-neutral-700 dark:text-neutral-300 bg-neutral-100 dark:bg-neutral-800 rounded-lg p-3">
-                                        {review.summary}
-                                    </p>
+                                    <div className="text-sm text-neutral-700 dark:text-neutral-300 bg-neutral-100 dark:bg-neutral-800 rounded-lg p-3">
+                                        <Paragraphs text={review.summary} />
+                                    </div>
 
                                     {review.findings.length === 0 ? (
                                         <p className="text-sm text-emerald-600 dark:text-emerald-400">Nenhum problema identificado nesta revisão.</p>
@@ -174,7 +186,7 @@ export default function TutorPanel({ projectId, onClose, getStructure }: TutorPa
                                                         ? `Classes afetadas: ${finding.affectedClassIds.join(', ')}`
                                                         : 'Estrutura geral do projeto'}
                                                 </p>
-                                                <p className="text-sm text-neutral-800 dark:text-neutral-200">{finding.description}</p>
+                                                <div className="text-sm text-neutral-800 dark:text-neutral-200"><Paragraphs text={finding.description} /></div>
                                             </div>
                                         ))
                                     )}
@@ -199,7 +211,7 @@ export default function TutorPanel({ projectId, onClose, getStructure }: TutorPa
                                                     {FEEDBACK_TYPE_LABEL[m.feedbackType] || m.feedbackType}
                                                 </span>
                                             )}
-                                            <span className="whitespace-pre-wrap">{m.text}</span>
+                                            {m.role === 'tutor' ? <Paragraphs text={m.text} /> : <span className="whitespace-pre-wrap">{m.text}</span>}
                                         </div>
                                     </div>
                                 ))}
@@ -276,14 +288,14 @@ export default function TutorPanel({ projectId, onClose, getStructure }: TutorPa
                                         <p className="text-sm text-neutral-800 dark:text-neutral-200"><span className="font-medium">Pergunta:</span> {log.question}</p>
                                     )}
                                     {log.mode === 'ASK' ? (
-                                        <p className="text-sm text-neutral-700 dark:text-neutral-300">
-                                            {(log.response as AskTutorResponse).answer}
-                                        </p>
+                                        <div className="text-sm text-neutral-700 dark:text-neutral-300">
+                                            <Paragraphs text={(log.response as AskTutorResponse).answer} />
+                                        </div>
                                     ) : (
                                         <>
-                                            <p className="text-sm text-neutral-700 dark:text-neutral-300">
-                                                {(log.response as ReviewProjectResponse).summary}
-                                            </p>
+                                            <div className="text-sm text-neutral-700 dark:text-neutral-300">
+                                                <Paragraphs text={(log.response as ReviewProjectResponse).summary} />
+                                            </div>
                                             <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
                                                 {(log.response as ReviewProjectResponse).findings.length} achado(s)
                                             </p>

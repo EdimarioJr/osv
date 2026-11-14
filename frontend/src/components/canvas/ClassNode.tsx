@@ -5,37 +5,95 @@ import InlineText from './InlineText';
 import type { ClassNodeData } from './adapter';
 import type { CanvasActions } from './actions';
 import { CLASS_TYPE_META, type ClassKind } from './types';
+import {
+    VISIBILITY_META, nextVisibility, parseAttribute, composeAttribute, parseMethod, composeMethod,
+    type Visibility, type AttributeParts, type MethodParts,
+} from './members';
 
 const TYPE_CYCLE: ClassKind[] = ['concrete', 'abstract', 'interface'];
 
-function EditableRow({ value, placeholder, onChange, onRemove, autoFocus }: {
-    value: string;
-    placeholder: string;
-    onChange: (v: string) => void;
-    onRemove: () => void;
-    autoFocus?: boolean;
-}) {
-    const ref = useRef<HTMLInputElement>(null);
-    useEffect(() => {
-        if (autoFocus) ref.current?.focus();
-    }, [autoFocus]);
+const FIELD = 'nodrag nopan min-w-0 bg-transparent outline-none font-mono text-[11px] text-neutral-700 dark:text-neutral-200 border-b border-neutral-200 dark:border-neutral-600 focus:border-blue-400 placeholder:text-neutral-400';
 
+/** Mantém as partes digitadas localmente (espaços no fim não somem) e só avisa o pai com o texto montado. */
+function useParts<T>(value: string, parse: (s: string) => T, compose: (p: T) => string, onChange: (v: string) => void) {
+    const [parts, setParts] = useState<T>(() => parse(value));
+    useEffect(() => {
+        // Texto mudou por fora (ex.: carregamento): relê. Se foi a própria digitação, já está igual.
+        if (compose(parts) !== value) setParts(parse(value));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [value]);
+    const update = (patch: Partial<T>) => {
+        const next = { ...parts, ...patch };
+        setParts(next);
+        onChange(compose(next));
+    };
+    return [parts, update] as const;
+}
+
+/** Botão de visibilidade: cada clique troca (privado, protegido, público, pacote). */
+function VisibilityButton({ vis, onChange }: { vis: Visibility; onChange: (v: Visibility) => void }) {
+    const meta = vis ? VISIBILITY_META[vis] : null;
+    return (
+        <button
+            type="button"
+            className={`nodrag shrink-0 w-5 h-5 rounded text-[12px] font-bold font-mono leading-none flex items-center justify-center border ${meta ? '' : 'border-dashed border-amber-400 text-amber-500'}`}
+            style={meta ? { color: meta.color, borderColor: meta.color } : undefined}
+            title={meta ? `Visibilidade: ${meta.label} (${vis}). Clique para trocar.` : 'Escolha a visibilidade (clique): privado, protegido, público ou pacote.'}
+            onClick={(e) => { e.stopPropagation(); onChange(nextVisibility(vis)); }}
+        >
+            {vis || '?'}
+        </button>
+    );
+}
+
+function RemoveButton({ onRemove }: { onRemove: () => void }) {
+    return (
+        <button
+            className="nodrag shrink-0 opacity-0 group-hover:opacity-100 text-neutral-400 hover:text-red-500 transition"
+            onClick={onRemove}
+            tabIndex={-1}
+            title="Remover"
+        >
+            <X size={11} />
+        </button>
+    );
+}
+
+/** Atributo: [visibilidade] nome : Tipo */
+function AttributeRow({ value, onChange, onRemove, autoFocus }: {
+    value: string; onChange: (v: string) => void; onRemove: () => void; autoFocus?: boolean;
+}) {
+    const [p, update] = useParts<AttributeParts>(value, parseAttribute, composeAttribute, onChange);
+    const ref = useRef<HTMLInputElement>(null);
+    useEffect(() => { if (autoFocus) ref.current?.focus(); }, [autoFocus]);
     return (
         <div className="group flex items-center gap-1">
-            <input
-                ref={ref}
-                value={value}
-                placeholder={placeholder}
-                onChange={e => onChange(e.target.value)}
-                className="nodrag nopan flex-1 min-w-0 bg-transparent outline-none font-mono text-[11px] text-neutral-700 dark:text-neutral-200 border-b border-transparent focus:border-blue-400"
-            />
-            <button
-                className="nodrag opacity-0 group-hover:opacity-100 text-neutral-400 hover:text-red-500 transition"
-                onClick={onRemove}
-                tabIndex={-1}
-            >
-                <X size={11} />
-            </button>
+            <VisibilityButton vis={p.vis} onChange={(vis) => update({ vis })} />
+            <input ref={ref} value={p.name} placeholder="nome" onChange={e => update({ name: e.target.value })} className={`${FIELD} flex-[3]`} />
+            <span className="text-[11px] text-neutral-400">:</span>
+            <input value={p.type} placeholder="Tipo" onChange={e => update({ type: e.target.value })} className={`${FIELD} flex-[2]`} />
+            <RemoveButton onRemove={onRemove} />
+        </div>
+    );
+}
+
+/** Método: [visibilidade] nome ( parâmetros ) : Retorno */
+function MethodRow({ value, onChange, onRemove, autoFocus }: {
+    value: string; onChange: (v: string) => void; onRemove: () => void; autoFocus?: boolean;
+}) {
+    const [p, update] = useParts<MethodParts>(value, parseMethod, composeMethod, onChange);
+    const ref = useRef<HTMLInputElement>(null);
+    useEffect(() => { if (autoFocus) ref.current?.focus(); }, [autoFocus]);
+    return (
+        <div className="group flex items-center gap-1">
+            <VisibilityButton vis={p.vis} onChange={(vis) => update({ vis })} />
+            <input ref={ref} value={p.name} placeholder="nome" onChange={e => update({ name: e.target.value })} className={`${FIELD} flex-[3]`} />
+            <span className="text-[11px] text-neutral-400">(</span>
+            <input value={p.params} placeholder="param:Tipo" onChange={e => update({ params: e.target.value })} className={`${FIELD} flex-[3]`} title="Parâmetros separados por vírgula, ex.: dias:int, taxa:double" />
+            <span className="text-[11px] text-neutral-400">)</span>
+            <span className="text-[11px] text-neutral-400">:</span>
+            <input value={p.ret} placeholder="void" onChange={e => update({ ret: e.target.value })} className={`${FIELD} flex-[2]`} title="Tipo de retorno, ex.: double, String, void" />
+            <RemoveButton onRemove={onRemove} />
         </div>
     );
 }
@@ -88,10 +146,9 @@ export default function ClassNode({ id, data, selected }: NodeProps) {
 
             <div className="px-2 py-1.5 border-b border-neutral-100 dark:border-neutral-700 space-y-0.5">
                 {attributes.map((attr, i) => (
-                    <EditableRow
+                    <AttributeRow
                         key={i}
                         value={attr}
-                        placeholder="nome:Tipo"
                         autoFocus={justAddedAttr && i === attributes.length - 1}
                         onChange={(v) => {
                             const next = [...attributes];
@@ -115,10 +172,9 @@ export default function ClassNode({ id, data, selected }: NodeProps) {
 
             <div className="px-2 py-1.5 space-y-0.5">
                 {methods.map((method, i) => (
-                    <EditableRow
+                    <MethodRow
                         key={i}
                         value={method}
-                        placeholder="nome(param:Tipo):Retorno"
                         autoFocus={justAddedMethod && i === methods.length - 1}
                         onChange={(v) => {
                             const next = [...methods];

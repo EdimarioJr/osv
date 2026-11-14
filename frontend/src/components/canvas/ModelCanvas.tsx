@@ -30,9 +30,13 @@ import {
     structureToFlow,
     flowToStructure,
     getAbsolutePosition,
+    fitContainers,
     MODULE_SIZE,
     PACKAGE_SIZE,
     CLASS_WIDTH,
+    CONTAINER_PAD,
+    PACKAGE_HEADER,
+    MODULE_HEADER,
     type RelationEdgeData,
 } from './adapter';
 import type { CanvasActions } from './actions';
@@ -65,6 +69,19 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
 
     const nodesRef = useRef<Node[]>(nodes);
     useEffect(() => { nodesRef.current = nodes; }, [nodes]);
+
+    // Pacote cresce para caber as classes e módulo para caber os pacotes (só aumenta).
+    useEffect(() => {
+        const fitted = fitContainers(nodes);
+        if (fitted) setNodes(fitted);
+    }, [nodes, setNodes]);
+
+    /** Y logo abaixo do último filho do contêiner (ou o início, se não há filhos). */
+    const nextChildY = useCallback((parentId: string, start: number, gap: number) => {
+        const kids = nodesRef.current.filter(n => n.parentId === parentId);
+        if (!kids.length) return start;
+        return Math.max(...kids.map(k => k.position.y + Number(k.height ?? k.measured?.height ?? 110))) + gap;
+    }, []);
 
     const latestStructureRef = useRef(structure);
     const onChangeRef = useRef(onChange);
@@ -132,13 +149,12 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
         deleteNode: (id) => removeNodesCascade([id]),
 
         addPackage: (moduleId) => {
-            const count = nodesRef.current.filter(n => n.parentId === moduleId).length;
             const newNode: Node = {
                 id: `p${Date.now()}`,
                 type: 'packageNode',
                 parentId: moduleId,
                 extent: 'parent',
-                position: { x: 24, y: 56 + count * (PACKAGE_SIZE.height + 24) },
+                position: { x: CONTAINER_PAD, y: nextChildY(moduleId, MODULE_HEADER, CONTAINER_PAD) },
                 width: PACKAGE_SIZE.width,
                 height: PACKAGE_SIZE.height,
                 data: { kind: 'package', name: 'Novo Pacote' },
@@ -147,13 +163,12 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
         },
 
         addClass: (packageId) => {
-            const count = nodesRef.current.filter(n => n.parentId === packageId).length;
             const newNode: Node = {
                 id: `c${Date.now()}`,
                 type: 'classNode',
                 parentId: packageId,
                 extent: 'parent',
-                position: { x: 20, y: 48 + count * 190 },
+                position: { x: CONTAINER_PAD, y: nextChildY(packageId, PACKAGE_HEADER, 12) },
                 width: CLASS_WIDTH,
                 data: { kind: 'class', name: 'NovaClasse', classType: 'concrete', attributes: [], methods: [] },
             };
@@ -168,7 +183,7 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
             e.id === id ? { ...e, data: { ...e.data, relationType: type } } : e
         ))),
         deleteRelation: (id) => setEdges(eds => eds.filter(e => e.id !== id)),
-    }), [setNodes, setEdges, removeNodesCascade]);
+    }), [setNodes, setEdges, removeNodesCascade, nextChildY]);
 
     const nodesWithActions = useMemo(
         () => nodes.map(n => ({ ...n, data: { ...n.data, actions } })),
@@ -214,7 +229,7 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
                 type: 'packageNode',
                 parentId: targetModule.id,
                 extent: 'parent',
-                position: { x: point.x - abs.x, y: point.y - abs.y },
+                position: { x: Math.max(8, point.x - abs.x), y: Math.max(MODULE_HEADER - 4, point.y - abs.y) },
                 width: PACKAGE_SIZE.width,
                 height: PACKAGE_SIZE.height,
                 data: { kind: 'package', name: 'Novo Pacote' },
@@ -232,7 +247,7 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
                 type: 'classNode',
                 parentId: targetPackage.id,
                 extent: 'parent',
-                position: { x: point.x - abs.x, y: point.y - abs.y },
+                position: { x: Math.max(8, point.x - abs.x), y: Math.max(PACKAGE_HEADER - 4, point.y - abs.y) },
                 width: CLASS_WIDTH,
                 data: { kind: 'class', name: 'NovaClasse', classType: 'concrete', attributes: [], methods: [] },
             };
@@ -266,7 +281,8 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
                 proOptions={{ hideAttribution: true }}
             >
                 <Background variant={BackgroundVariant.Dots} gap={18} size={1} />
-                <Controls />
+                {/* deslocado para a direita: o canto inferior esquerdo é do bot do tutor */}
+                <Controls style={{ left: 72 }} />
                 <MiniMap pannable zoomable className="!bg-white dark:!bg-neutral-800" />
             </ReactFlow>
         </div>

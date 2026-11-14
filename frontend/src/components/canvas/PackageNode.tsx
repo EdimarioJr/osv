@@ -12,7 +12,7 @@ export default function PackageNode({ id, data, selected }: NodeProps) {
             <NodeResizer
                 isVisible={selected}
                 minWidth={200}
-                minHeight={120}
+                minHeight={90}
                 lineClassName="!border-emerald-400"
                 handleClassName="!bg-emerald-500 !border-emerald-600 !w-2 !h-2"
             />

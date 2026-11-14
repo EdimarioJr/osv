@@ -29,9 +29,113 @@ export interface RelationEdgeData extends Record<string, unknown> {
     relationType?: RelationKind;
 }
 
-export const MODULE_SIZE = { width: 460, height: 320 };
-export const PACKAGE_SIZE = { width: 380, height: 220 };
-export const CLASS_WIDTH = 220;
+// Tamanhos iniciais (menores que antes). Pacote e módulo crescem sozinhos para caber o conteúdo
+// (ver fitContainers); estes valores são só o mínimo de um contêiner vazio.
+export const MODULE_SIZE = { width: 324, height: 170 };
+export const PACKAGE_SIZE = { width: 292, height: 110 };
+export const CLASS_WIDTH = 260;
+/** Folga entre o conteúdo e a borda do contêiner. */
+export const CONTAINER_PAD = 16;
+/** Alturas do cabeçalho do pacote e do módulo, onde começa o primeiro filho. */
+export const PACKAGE_HEADER = 44;
+export const MODULE_HEADER = 48;
+
+/** Espaço mínimo entre irmãos empilhados (classes dentro do pacote, pacotes dentro do módulo). */
+const SIBLING_GAP = 12;
+
+/**
+ * Mantém o contêiner dimensionado ao conteúdo:
+ *  1. empurra para baixo as classes que passaram a se sobrepor (ex.: uma classe ganhou atributos e cresceu);
+ *  2. faz cada pacote crescer para caber suas classes;
+ *  3. empurra para baixo os pacotes que passaram a se sobrepor;
+ *  4. faz cada módulo crescer para caber seus pacotes.
+ * Só aumenta (nunca encolhe), para não desfazer um redimensionamento manual, e não mexe em quem está
+ * sendo arrastado. Devolve a nova lista de nós, ou null se nada precisou mudar (evita laço de atualização).
+ */
+export function fitContainers(nodes: Node[]): Node[] | null {
+    const dims = (n: Node) => ({
+        w: Number(n.width ?? n.measured?.width ?? 0),
+        h: Number(n.height ?? n.measured?.height ?? 0),
+    });
+    const children = new Map<string, Node[]>();
+    nodes.forEach(n => {
+        if (!n.parentId) return;
+        const list = children.get(n.parentId) || [];
+        list.push(n);
+        children.set(n.parentId, list);
+    });
+
+    const sizes = new Map<string, { width: number; height: number }>();   // novos tamanhos
+    const positions = new Map<string, { x: number; y: number }>();        // novas posições
+    const sizeOf = (n: Node) => {
+        const u = sizes.get(n.id);
+        return u ? { w: u.width, h: u.height } : dims(n);
+    };
+    const posOf = (n: Node) => positions.get(n.id) ?? n.position;
+
+    /** Empurra para baixo cada irmão que sobrepõe um irmão acima dele (só na mesma faixa horizontal). */
+    const separate = (kids: Node[]) => {
+        const placed: { x: number; y: number; w: number; h: number }[] = [];
+        [...kids].sort((a, b) => posOf(a).y - posOf(b).y).forEach(k => {
+            const { w, h } = sizeOf(k);
+            const x = posOf(k).x;
+            let y = posOf(k).y;
+            if (!k.dragging) {
+                let moved = true;
+                while (moved) {
+                    moved = false;
+                    for (const p of placed) {
+                        const overlapsX = x < p.x + p.w && x + w > p.x;
+                        if (overlapsX && y < p.y + p.h + SIBLING_GAP && y + h > p.y) {
+                            y = p.y + p.h + SIBLING_GAP;
+                            moved = true;
+                        }
+                    }
+                }
+                if (y !== posOf(k).y) positions.set(k.id, { x, y });
+                placed.push({ x, y, w, h });
+            }
+        });
+    };
+
+    const grow = (container: Node, kids: Node[], min: { width: number; height: number }) => {
+        let needW = min.width;
+        let needH = min.height;
+        kids.forEach(k => {
+            const { w, h } = sizeOf(k);
+            const pos = posOf(k);
+            needW = Math.max(needW, pos.x + w + CONTAINER_PAD);
+            needH = Math.max(needH, pos.y + h + CONTAINER_PAD);
+        });
+        const cur = dims(container);
+        if (needW > cur.w + 0.5 || needH > cur.h + 0.5) {
+            sizes.set(container.id, { width: Math.max(cur.w, needW), height: Math.max(cur.h, needH) });
+        }
+    };
+
+    const kidsOf = (id: string, type: string) => (children.get(id) || []).filter(k => k.type === type);
+    const packages = nodes.filter(n => n.type === 'packageNode');
+    const modules = nodes.filter(n => n.type === 'moduleNode');
+
+    packages.forEach(pkg => {
+        const classes = kidsOf(pkg.id, 'classNode');
+        separate(classes);
+        grow(pkg, classes, PACKAGE_SIZE);
+    });
+    modules.forEach(mod => {
+        const pkgs = kidsOf(mod.id, 'packageNode');
+        separate(pkgs);
+        grow(mod, pkgs, MODULE_SIZE);
+    });
+
+    if (sizes.size === 0 && positions.size === 0) return null;
+    return nodes.map(n => {
+        const u = sizes.get(n.id);
+        const p = positions.get(n.id);
+        if (!u && !p) return n;
+        return { ...n, ...(u ? { width: u.width, height: u.height } : {}), ...(p ? { position: p } : {}) };
+    });
+}
 
 const RELATION_LABELS: Record<RelationKind, string> = {
     inheritance: 'Herança',
@@ -56,7 +160,7 @@ export function structureToFlow(structure: ProjectStructure): { nodes: Node[]; e
         });
 
         (mod.packages || []).forEach((pkg, pi) => {
-            const pkgPosition = pkg.position || { x: 24, y: 56 + pi * (PACKAGE_SIZE.height + 24) };
+            const pkgPosition = pkg.position || { x: CONTAINER_PAD, y: MODULE_HEADER + pi * (PACKAGE_SIZE.height + CONTAINER_PAD) };
             const pkgSize = pkg.size || PACKAGE_SIZE;
             nodes.push({
                 id: pkg.id,
@@ -70,7 +174,7 @@ export function structureToFlow(structure: ProjectStructure): { nodes: Node[]; e
             });
 
             (pkg.classes || []).forEach((cls, ci) => {
-                const clsPosition = cls.position || { x: 20, y: 48 + ci * 190 };
+                const clsPosition = cls.position || { x: CONTAINER_PAD, y: PACKAGE_HEADER + ci * 150 };
                 nodes.push({
                     id: cls.id,
                     type: 'classNode',

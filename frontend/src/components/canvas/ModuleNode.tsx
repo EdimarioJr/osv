@@ -11,8 +11,8 @@ export default function ModuleNode({ id, data, selected }: NodeProps) {
         <div className="w-full h-full rounded-xl border-2 border-dashed border-blue-300 dark:border-blue-700 bg-blue-50/40 dark:bg-blue-950/20 flex flex-col">
             <NodeResizer
                 isVisible={selected}
-                minWidth={280}
-                minHeight={180}
+                minWidth={240}
+                minHeight={120}
                 lineClassName="!border-blue-400"
                 handleClassName="!bg-blue-500 !border-blue-600 !w-2 !h-2"
             />
