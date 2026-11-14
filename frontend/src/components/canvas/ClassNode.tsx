@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
 import { Trash2, Plus, X } from 'lucide-react';
 import InlineText from './InlineText';
+import Dropdown from './Dropdown';
+import TypePicker from './TypePicker';
 import type { ClassNodeData } from './adapter';
 import type { CanvasActions } from './actions';
 import { CLASS_TYPE_META, type ClassKind } from './types';
 import {
-    VISIBILITY_META, nextVisibility, parseAttribute, composeAttribute, parseMethod, composeMethod,
+    VISIBILITY_META, parseAttribute, composeAttribute, parseMethod, composeMethod,
     type Visibility, type AttributeParts, type MethodParts,
 } from './members';
 
@@ -30,26 +32,37 @@ function useParts<T>(value: string, parse: (s: string) => T, compose: (p: T) => 
     return [parts, update] as const;
 }
 
-/** Botão de visibilidade: cada clique troca (privado, protegido, público, pacote). */
+const VIS_ORDER: Exclude<Visibility, ''>[] = ['-', '#', '+', '~'];
+
+/** Visibilidade escolhida em uma lista (privado, protegido, público, pacote). */
 function VisibilityButton({ vis, onChange }: { vis: Visibility; onChange: (v: Visibility) => void }) {
     const meta = vis ? VISIBILITY_META[vis] : null;
     return (
-        <button
-            type="button"
-            className={`nodrag shrink-0 w-5 h-5 rounded text-[12px] font-bold font-mono leading-none flex items-center justify-center border ${meta ? '' : 'border-dashed border-amber-400 text-amber-500'}`}
-            style={meta ? { color: meta.color, borderColor: meta.color } : undefined}
-            title={meta ? `Visibilidade: ${meta.label} (${vis}). Clique para trocar.` : 'Escolha a visibilidade (clique): privado, protegido, público ou pacote.'}
-            onClick={(e) => { e.stopPropagation(); onChange(nextVisibility(vis)); }}
-        >
-            {vis || '?'}
-        </button>
+        <Dropdown
+            value={vis}
+            onSelect={(v) => onChange(v as Visibility)}
+            title={meta ? `Visibilidade: ${meta.label} (${vis}). Clique para escolher outra.` : 'Escolha a visibilidade: privado, protegido, público ou pacote.'}
+            menuWidth={150}
+            options={VIS_ORDER.map(v => ({
+                value: v,
+                label: (
+                    <>
+                        <span className="w-4 text-center font-mono text-sm font-bold" style={{ color: VISIBILITY_META[v].color }}>{v}</span>
+                        <span>{VISIBILITY_META[v].label}</span>
+                    </>
+                ),
+            }))}
+            triggerClassName={`shrink-0 w-5 h-5 rounded text-[12px] font-bold font-mono leading-none flex items-center justify-center border ${meta ? '' : 'border-dashed border-amber-400 text-amber-500'}`}
+            triggerStyle={meta ? { color: meta.color, borderColor: meta.color } : undefined}
+            trigger={vis || '?'}
+        />
     );
 }
 
 function RemoveButton({ onRemove }: { onRemove: () => void }) {
     return (
         <button
-            className="nodrag shrink-0 opacity-0 group-hover:opacity-100 text-neutral-400 hover:text-red-500 transition"
+            className="nodrag cursor-pointer shrink-0 opacity-0 group-hover:opacity-100 text-neutral-400 hover:text-red-500 transition"
             onClick={onRemove}
             tabIndex={-1}
             title="Remover"
@@ -60,8 +73,8 @@ function RemoveButton({ onRemove }: { onRemove: () => void }) {
 }
 
 /** Atributo: [visibilidade] nome : Tipo */
-function AttributeRow({ value, onChange, onRemove, autoFocus }: {
-    value: string; onChange: (v: string) => void; onRemove: () => void; autoFocus?: boolean;
+function AttributeRow({ value, onChange, onRemove, autoFocus, classNames }: {
+    classNames: string[]; value: string; onChange: (v: string) => void; onRemove: () => void; autoFocus?: boolean;
 }) {
     const [p, update] = useParts<AttributeParts>(value, parseAttribute, composeAttribute, onChange);
     const ref = useRef<HTMLInputElement>(null);
@@ -71,15 +84,15 @@ function AttributeRow({ value, onChange, onRemove, autoFocus }: {
             <VisibilityButton vis={p.vis} onChange={(vis) => update({ vis })} />
             <input ref={ref} value={p.name} placeholder="nome" onChange={e => update({ name: e.target.value })} className={`${FIELD} flex-[3]`} />
             <span className="text-[11px] text-neutral-400">:</span>
-            <input value={p.type} placeholder="Tipo" onChange={e => update({ type: e.target.value })} className={`${FIELD} flex-[2]`} />
+            <TypePicker value={p.type} onChange={(type) => update({ type })} classNames={classNames} placeholder="Tipo" title="Escolha o tipo do atributo" className="flex-[2]" />
             <RemoveButton onRemove={onRemove} />
         </div>
     );
 }
 
 /** Método: [visibilidade] nome ( parâmetros ) : Retorno */
-function MethodRow({ value, onChange, onRemove, autoFocus }: {
-    value: string; onChange: (v: string) => void; onRemove: () => void; autoFocus?: boolean;
+function MethodRow({ value, onChange, onRemove, autoFocus, classNames }: {
+    classNames: string[]; value: string; onChange: (v: string) => void; onRemove: () => void; autoFocus?: boolean;
 }) {
     const [p, update] = useParts<MethodParts>(value, parseMethod, composeMethod, onChange);
     const ref = useRef<HTMLInputElement>(null);
@@ -92,14 +105,14 @@ function MethodRow({ value, onChange, onRemove, autoFocus }: {
             <input value={p.params} placeholder="param:Tipo" onChange={e => update({ params: e.target.value })} className={`${FIELD} flex-[3]`} title="Parâmetros separados por vírgula, ex.: dias:int, taxa:double" />
             <span className="text-[11px] text-neutral-400">)</span>
             <span className="text-[11px] text-neutral-400">:</span>
-            <input value={p.ret} placeholder="void" onChange={e => update({ ret: e.target.value })} className={`${FIELD} flex-[2]`} title="Tipo de retorno, ex.: double, String, void" />
+            <TypePicker value={p.ret} onChange={(ret) => update({ ret })} classNames={classNames} placeholder="retorno" allowVoid title="Escolha o tipo de retorno" className="flex-[2]" />
             <RemoveButton onRemove={onRemove} />
         </div>
     );
 }
 
 export default function ClassNode({ id, data, selected }: NodeProps) {
-    const { name, classType, attributes, methods, actions } = data as ClassNodeData & { actions: CanvasActions };
+    const { name, classType, attributes, methods, actions, classNames = [] } = data as ClassNodeData & { actions: CanvasActions; classNames?: string[] };
     const [justAddedAttr, setJustAddedAttr] = useState(false);
     const [justAddedMethod, setJustAddedMethod] = useState(false);
     const typeMeta = CLASS_TYPE_META[classType] || CLASS_TYPE_META.concrete;
@@ -148,6 +161,7 @@ export default function ClassNode({ id, data, selected }: NodeProps) {
                 {attributes.map((attr, i) => (
                     <AttributeRow
                         key={i}
+                        classNames={classNames}
                         value={attr}
                         autoFocus={justAddedAttr && i === attributes.length - 1}
                         onChange={(v) => {
@@ -174,6 +188,7 @@ export default function ClassNode({ id, data, selected }: NodeProps) {
                 {methods.map((method, i) => (
                     <MethodRow
                         key={i}
+                        classNames={classNames}
                         value={method}
                         autoFocus={justAddedMethod && i === methods.length - 1}
                         onChange={(v) => {

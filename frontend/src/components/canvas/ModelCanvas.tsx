@@ -185,10 +185,11 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
         deleteRelation: (id) => setEdges(eds => eds.filter(e => e.id !== id)),
     }), [setNodes, setEdges, removeNodesCascade, nextChildY]);
 
-    const nodesWithActions = useMemo(
-        () => nodes.map(n => ({ ...n, data: { ...n.data, actions } })),
-        [nodes, actions]
-    );
+    const nodesWithActions = useMemo(() => {
+        // Nomes das classes: oferecidos como tipo nas listas de atributo/retorno
+        const classNames = nodes.filter(n => n.type === 'classNode').map(n => String(n.data.name || '')).filter(Boolean);
+        return nodes.map(n => ({ ...n, data: n.type === 'classNode' ? { ...n.data, actions, classNames } : { ...n.data, actions } }));
+    }, [nodes, actions]);
     const edgesWithActions = useMemo(
         () => edges.map(e => ({ ...e, data: { ...e.data, actions } })),
         [edges, actions]

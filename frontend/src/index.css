@@ -48,3 +48,50 @@ button:focus-visible {
 
 
 }
+
+/* Tudo que é clicável mostra a mãozinha */
+button,
+[role="button"],
+[role="option"],
+summary,
+select,
+label[for],
+input[type="checkbox"],
+input[type="radio"],
+input[type="file"],
+a[href] {
+  cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+/* Botões do canvas (zoom, ajustar, bloquear): o padrão do xyflow fica branco sobre branco no tema escuro */
+.react-flow .react-flow__controls-button {
+  cursor: pointer;
+  background: #ffffff !important;
+  color: #404040 !important;
+  border-bottom: 1px solid #e5e5e5 !important;
+}
+
+.react-flow .react-flow__controls-button:hover {
+  background: #f1f5f9 !important;
+}
+
+.react-flow .react-flow__controls-button svg {
+  fill: currentColor !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .react-flow .react-flow__controls-button {
+    background: #262626 !important;
+    color: #e5e5e5 !important;
+    border-bottom-color: #404040 !important;
+  }
+
+  .react-flow .react-flow__controls-button:hover {
+    background: #404040 !important;
+  }
+}

@@ -109,7 +109,7 @@ export default function TutorPanel({ projectId, onClose, getStructure, initialTa
     };
 
     return (
-        <div className="fixed top-0 right-0 h-screen w-full sm:w-[420px] bg-white dark:bg-neutral-900 border-l border-neutral-200 dark:border-neutral-700 shadow-2xl z-40 flex flex-col">
+        <div className="fixed z-40 flex flex-col bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 shadow-2xl overflow-hidden inset-x-2 bottom-2 h-[calc(100vh-1rem)] rounded-2xl sm:inset-x-auto sm:left-24 sm:bottom-4 sm:w-[420px] sm:h-[min(640px,calc(100vh-2rem))]">
             <div className="flex items-center justify-between px-4 py-4 border-b border-neutral-200 dark:border-neutral-700">
                 <div className="flex items-center gap-2">
                     <Sparkles size={20} className="text-blue-600 dark:text-blue-400" />
