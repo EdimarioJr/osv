@@ -167,7 +167,6 @@ export function structureToFlow(structure: ProjectStructure): { nodes: Node[]; e
                 type: 'packageNode',
                 position: pkgPosition,
                 parentId: mod.id,
-                extent: 'parent',
                 width: pkgSize.width,
                 height: pkgSize.height,
                 data: { kind: 'package', name: pkg.name } as PackageNodeData,
@@ -180,7 +179,6 @@ export function structureToFlow(structure: ProjectStructure): { nodes: Node[]; e
                     type: 'classNode',
                     position: clsPosition,
                     parentId: pkg.id,
-                    extent: 'parent',
                     width: cls.size?.width ?? CLASS_WIDTH,
                     data: {
                         kind: 'class',

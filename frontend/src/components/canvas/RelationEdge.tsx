@@ -26,7 +26,7 @@ export default function RelationEdge({
 }: EdgeProps) {
     const { relationType, actions } = (data || {}) as RelationEdgeData & { actions: CanvasActions };
     const isPending = !relationType;
-    const meta = relationType ? RELATION_META[relationType] : null;
+    const meta = relationType ? (RELATION_META[relationType] ?? null) : null;
     // Relação recém-criada nasce sem tipo — o seletor abre automaticamente até o usuário escolher.
     const [pickerOpen, setPickerOpen] = useState(isPending);
 
@@ -40,8 +40,8 @@ export default function RelationEdge({
     });
 
     const chooseType = (type: RelationKind) => {
-        actions.setRelationType(id, type);
-        setPickerOpen(false);
+        // recusado (ex.: herança circular): mantém o seletor aberto para escolher outro tipo
+        if (actions.setRelationType(id, type)) setPickerOpen(false);
     };
 
     return (
@@ -64,7 +64,7 @@ export default function RelationEdge({
                     }}
                     className="nodrag nopan pointer-events-auto"
                 >
-                    {pickerOpen ? (
+                    {pickerOpen || !meta ? (
                         <div className="w-64 rounded-xl border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-800 p-1.5 shadow-2xl">
                             <div className="flex items-center justify-between px-1.5 pb-1">
                                 <span className="text-[11px] font-semibold text-neutral-700 dark:text-neutral-200">Que tipo de relação é essa?</span>
@@ -94,12 +94,12 @@ export default function RelationEdge({
                         <div className="flex items-center gap-0.5">
                             <button
                                 className="flex h-6 cursor-pointer items-center gap-1 rounded-full border bg-white dark:bg-neutral-800 px-2 text-[10px] font-bold shadow whitespace-nowrap"
-                                style={{ color: meta!.color, borderColor: meta!.color }}
+                                style={{ color: meta.color, borderColor: meta.color }}
                                 title="Clique para trocar o tipo de relação"
                                 onClick={() => setPickerOpen(true)}
                             >
-                                <RelationGlyph type={relationType!} width={26} />
-                                {meta!.title}
+                                <RelationGlyph type={relationType as RelationKind} width={26} />
+                                {meta.title}
                             </button>
                             <button
                                 className="flex h-4 w-4 cursor-pointer items-center justify-center rounded-full border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-800 text-neutral-500 shadow hover:text-red-500"

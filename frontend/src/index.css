@@ -100,3 +100,26 @@ button:disabled,
 .react-flow__edgelabel-renderer {
   z-index: 1000;
 }
+
+/* Minimapa: fundo e área fora da tela legíveis nos dois temas (o padrão ficava todo branco) */
+.react-flow .react-flow__minimap {
+  background: #ffffff !important;
+  border: 1px solid #d4d4d4;
+  border-radius: 8px;
+  --xy-minimap-mask-background-color-props: rgba(100, 116, 139, 0.18);
+}
+
+.react-flow .react-flow__minimap-mask {
+  fill: rgba(100, 116, 139, 0.18) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .react-flow .react-flow__minimap {
+    background: #1f1f1f !important;
+    border-color: #404040;
+  }
+
+  .react-flow .react-flow__minimap-mask {
+    fill: rgba(0, 0, 0, 0.55) !important;
+  }
+}

@@ -3,7 +3,7 @@ import { RELATION_META } from './types';
 
 /** Mini desenho da relação (linha + ponta), igual ao que aparece no canvas. Usado no seletor e na legenda. */
 export default function RelationGlyph({ type, width = 44 }: { type: RelationKind; width?: number }) {
-    const color = RELATION_META[type].color;
+    const color = RELATION_META[type]?.color ?? '#94a3b8';
     return (
         <svg width={width} height={16} viewBox="0 0 44 16" className="shrink-0" aria-hidden>
             {type === 'inheritance' && (

@@ -23,6 +23,7 @@ import {
 import ModuleNode from './ModuleNode';
 import PackageNode from './PackageNode';
 import ClassNode from './ClassNode';
+import type { Edge } from '@xyflow/react';
 import RelationEdge from './RelationEdge';
 import RelationLegend from './RelationLegend';
 import MarkerDefs from './MarkerDefs';
@@ -50,6 +51,9 @@ function isPointInsideNode(point: { x: number; y: number }, node: Node, nodesByI
     return point.x >= abs.x && point.x <= abs.x + width && point.y >= abs.y && point.y <= abs.y + height;
 }
 
+const MINIMAP_COLORS: Record<string, string> = { moduleNode: '#3b82f6', packageNode: '#10b981', classNode: '#8b5cf6' };
+const minimapColor = (n: Node) => MINIMAP_COLORS[n.type || ''] || '#94a3b8';
+
 const nodeTypes = { moduleNode: ModuleNode, packageNode: PackageNode, classNode: ClassNode };
 const edgeTypes = { relationEdge: RelationEdge };
 
@@ -70,6 +74,8 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
 
     const nodesRef = useRef<Node[]>(nodes);
     useEffect(() => { nodesRef.current = nodes; }, [nodes]);
+    const edgesRef = useRef<Edge[]>(edges);
+    useEffect(() => { edgesRef.current = edges; }, [edges]);
 
     // Pacote cresce para caber as classes e módulo para caber os pacotes (só aumenta).
     useEffect(() => {
@@ -123,6 +129,16 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
 
     const onNodesChange = useCallback((changes: NodeChange[]) => {
         const removeChanges = changes.filter((c): c is Extract<NodeChange, { type: 'remove' }> => c.type === 'remove');
+        // Sem extent 'parent' (ele travava o aumento do objeto interno): a gente só impede o filho de sair pela
+        // esquerda/topo do contêiner. Pela direita/baixo ele pode passar e o contêiner cresce (fitContainers).
+        const clamped = changes.map(c => {
+            if (c.type !== 'position' || !c.position) return c;
+            const node = nodesRef.current.find(n => n.id === c.id);
+            if (!node?.parentId) return c;
+            const minY = node.type === 'packageNode' ? MODULE_HEADER - 4 : PACKAGE_HEADER - 4;
+            return { ...c, position: { x: Math.max(8, c.position.x), y: Math.max(minY, c.position.y) } };
+        });
+        changes = clamped;
         const otherChanges = changes.filter(c => c.type !== 'remove');
         if (otherChanges.length) setNodes(nds => applyNodeChanges(otherChanges, nds));
         if (removeChanges.length) removeNodesCascade(removeChanges.map(c => c.id));
@@ -134,6 +150,13 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
 
     const onConnect = useCallback((connection: Connection) => {
         if (!connection.source || !connection.target || connection.source === connection.target) return;
+        // Duas classes só podem ter UMA relação entre si (em qualquer direção): herança e agregação juntas não fazem sentido.
+        const already = edgesRef.current.find(e =>
+            (e.source === connection.source && e.target === connection.target) || (e.source === connection.target && e.target === connection.source));
+        if (already) {
+            showHint('Essas duas classes já têm uma relação. Clique no rótulo dela para trocar o tipo.');
+            return;
+        }
         // Sem tipo definido — a aresta nasce "pendente" e a RelationEdge abre o seletor de tipo
         // imediatamente, para deixar explícita a escolha entre herança/associação/agregação.
         setEdges(eds => addEdge({
@@ -142,7 +165,7 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
             type: 'relationEdge',
             data: {} as RelationEdgeData,
         }, eds));
-    }, [setEdges]);
+    }, [setEdges, showHint]);
 
     const actions = useMemo<CanvasActions>(() => ({
         renameNode: (id, name) => setNodes(nds => nds.map(n => n.id === id ? { ...n, data: { ...n.data, name } } : n)),
@@ -154,7 +177,6 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
                 id: `p${Date.now()}`,
                 type: 'packageNode',
                 parentId: moduleId,
-                extent: 'parent',
                 position: { x: CONTAINER_PAD, y: nextChildY(moduleId, MODULE_HEADER, CONTAINER_PAD) },
                 width: PACKAGE_SIZE.width,
                 height: PACKAGE_SIZE.height,
@@ -168,7 +190,6 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
                 id: `c${Date.now()}`,
                 type: 'classNode',
                 parentId: packageId,
-                extent: 'parent',
                 position: { x: CONTAINER_PAD, y: nextChildY(packageId, PACKAGE_HEADER, 12) },
                 width: CLASS_WIDTH,
                 data: { kind: 'class', name: 'NovaClasse', classType: 'concrete', attributes: [], methods: [] },
@@ -177,6 +198,12 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
         },
 
         setSuperclass: (id, superId) => {
+            if (superId) {
+                const clash = edgesRef.current.find(e =>
+                    ((e.source === id && e.target === superId) || (e.source === superId && e.target === id))
+                    && !((e.data as RelationEdgeData | undefined)?.relationType === 'inheritance' && e.source === id));
+                if (clash) { showHint('Essas classes já têm outra relação. Remova-a antes de definir a herança.'); return; }
+            }
             setEdges(eds => {
                 const rest = eds.filter(e => !(e.source === id && (e.data as RelationEdgeData | undefined)?.relationType === 'inheritance'));
                 if (!superId || superId === id) return rest;
@@ -201,7 +228,6 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
                 id: newId,
                 type: 'classNode',
                 parentId: parent.parentId,
-                extent: 'parent',
                 position: { x: parent.position.x + w + 110, y: parent.position.y },
                 width: CLASS_WIDTH,
                 data: { kind: 'class', name: 'NovaSubclasse', classType: 'concrete', attributes: [], methods: [] },
@@ -222,11 +248,28 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
         setAttributes: (id, attributes) => setNodes(nds => nds.map(n => n.id === id ? { ...n, data: { ...n.data, attributes } } : n)),
         setMethods: (id, methods) => setNodes(nds => nds.map(n => n.id === id ? { ...n, data: { ...n.data, methods } } : n)),
 
-        setRelationType: (id, type) => setEdges(eds => eds.map(e => (
-            e.id === id ? { ...e, data: { ...e.data, relationType: type } } : e
-        ))),
+        setRelationType: (id, type) => {
+            const edge = edgesRef.current.find(e => e.id === id);
+            if (edge && type === 'inheritance') {
+                const others = edgesRef.current.filter(e => e.id !== id && (e.data as RelationEdgeData | undefined)?.relationType === 'inheritance');
+                if (others.some(e => e.source === edge.source)) {
+                    showHint('Uma classe só pode ter uma superclasse.');
+                    return false;
+                }
+                // sobe a cadeia de superclasses do destino: se chegar na origem, seria herança circular
+                let cur: string | undefined = edge.target;
+                const seen = new Set<string>();
+                while (cur && !seen.has(cur)) {
+                    if (cur === edge.source) { showHint('Herança circular: a superclasse não pode herdar da própria subclasse.'); return false; }
+                    seen.add(cur);
+                    cur = others.find(e => e.source === cur)?.target;
+                }
+            }
+            setEdges(eds => eds.map(e => (e.id === id ? { ...e, data: { ...e.data, relationType: type } } : e)));
+            return true;
+        },
         deleteRelation: (id) => setEdges(eds => eds.filter(e => e.id !== id)),
-    }), [setNodes, setEdges, removeNodesCascade, nextChildY]);
+    }), [setNodes, setEdges, removeNodesCascade, nextChildY, showHint]);
 
     const nodesWithActions = useMemo(() => {
         const classNodes = nodes.filter(n => n.type === 'classNode');
@@ -309,7 +352,6 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
                 id: `p${Date.now()}`,
                 type: 'packageNode',
                 parentId: targetModule.id,
-                extent: 'parent',
                 position: { x: Math.max(8, point.x - abs.x), y: Math.max(MODULE_HEADER - 4, point.y - abs.y) },
                 width: PACKAGE_SIZE.width,
                 height: PACKAGE_SIZE.height,
@@ -327,7 +369,6 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
                 id: `c${Date.now()}`,
                 type: 'classNode',
                 parentId: targetPackage.id,
-                extent: 'parent',
                 position: { x: Math.max(8, point.x - abs.x), y: Math.max(PACKAGE_HEADER - 4, point.y - abs.y) },
                 width: CLASS_WIDTH,
                 data: { kind: 'class', name: 'NovaClasse', classType: 'concrete', attributes: [], methods: [] },
@@ -364,8 +405,15 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
             >
                 <Background variant={BackgroundVariant.Dots} gap={18} size={1} />
                 {/* deslocado para a direita: o canto inferior esquerdo é do bot do tutor */}
-                <Controls style={{ left: 72 }} />
-                <MiniMap pannable zoomable className="!bg-white dark:!bg-neutral-800" />
+                <Controls style={{ left: 72, bottom: 96 }} />
+                <MiniMap
+                    pannable
+                    zoomable
+                    nodeColor={minimapColor}
+                    nodeStrokeColor={minimapColor}
+                    nodeStrokeWidth={2}
+                    nodeBorderRadius={3}
+                />
             </ReactFlow>
         </div>
     );

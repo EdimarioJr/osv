@@ -5,6 +5,7 @@ import SetTheoryView from '../components/SetTheoryView';
 import TutorPanel from '../components/TutorPanel';
 import TutorBot from '../components/TutorBot';
 import { getPreferences, setBotTips } from '../api/preferences';
+import ErrorBoundary from '../components/ErrorBoundary';
 import ModelCanvas from '../components/canvas/ModelCanvas';
 import type { ProjectModel, ProjectStructure } from '../components/canvas/types';
 import { useParams } from 'react-router-dom';
@@ -218,11 +219,13 @@ const OOSetModelingTool = () => {
                         Carregando projeto...
                     </div>
                 ) : viewMode === 'canvas' ? (
-                    <ModelCanvas
-                        key={projectId ?? 'new'}
-                        structure={project.structure}
-                        onChange={(structure) => setProject(prev => ({ ...prev, structure }))}
-                    />
+                    <ErrorBoundary label="O canvas teve um problema.">
+                        <ModelCanvas
+                            key={projectId ?? 'new'}
+                            structure={project.structure}
+                            onChange={(structure) => setProject(prev => ({ ...prev, structure }))}
+                        />
+                    </ErrorBoundary>
                 ) : (
                     <div className="h-full overflow-y-auto p-8 lg:p-12">
                         <div className="max-w-6xl mx-auto">
