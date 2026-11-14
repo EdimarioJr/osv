@@ -5,11 +5,31 @@ import type { RelationEdgeData } from './adapter';
 import type { CanvasActions } from './actions';
 import { RELATION_META, type RelationKind } from './types';
 import RelationGlyph from './RelationGlyph';
+import { RELATION_PROPERTIES, RELATION_SYMBOL, PROPERTY_LABEL, setName } from './formalism';
+
+/** Chips com as propriedades algébricas da relação (tabela de Poornima e Suma), explicadas no title. */
+function PropertyChips({ type }: { type: RelationKind }) {
+    const props = RELATION_PROPERTIES[type];
+    return (
+        <span className="mt-0.5 flex flex-wrap gap-1">
+            {(Object.keys(PROPERTY_LABEL) as (keyof typeof PROPERTY_LABEL)[]).map(k => (
+                <span
+                    key={k}
+                    title={props[k].plain}
+                    className={`cursor-help rounded px-1 text-[9px] leading-4 ${props[k].value ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-neutral-100 text-neutral-400 line-through dark:bg-neutral-700/60 dark:text-neutral-400'}`}
+                >
+                    {PROPERTY_LABEL[k]}
+                </span>
+            ))}
+        </span>
+    );
+}
 
 const MARKER_BY_TYPE: Record<RelationKind, string> = {
     inheritance: 'url(#osv-marker-inheritance)',
     aggregation: 'url(#osv-marker-aggregation)',
-    association: 'url(#osv-marker-association)',
+    // associação é simétrica (vale nos dois sentidos): linha sem seta
+    association: '',
 };
 
 const PENDING_COLOR = '#94a3b8';
@@ -24,7 +44,8 @@ export default function RelationEdge({
     targetPosition,
     data,
 }: EdgeProps) {
-    const { relationType, actions } = (data || {}) as RelationEdgeData & { actions: CanvasActions };
+    const { relationType, actions, sourceName, targetName, showSets } = (data || {}) as RelationEdgeData & { actions: CanvasActions; sourceName?: string; targetName?: string; showSets?: boolean };
+    const pair = `(${setName(sourceName)}, ${setName(targetName)})`;
     const isPending = !relationType;
     const meta = relationType ? (RELATION_META[relationType] ?? null) : null;
     // Relação recém-criada nasce sem tipo — o seletor abre automaticamente até o usuário escolher.
@@ -49,7 +70,7 @@ export default function RelationEdge({
             <BaseEdge
                 id={id}
                 path={edgePath}
-                markerEnd={relationType ? MARKER_BY_TYPE[relationType] : undefined}
+                markerEnd={relationType ? MARKER_BY_TYPE[relationType] || undefined : undefined}
                 style={{
                     stroke: meta ? meta.color : PENDING_COLOR,
                     strokeWidth: 2,
@@ -86,6 +107,7 @@ export default function RelationEdge({
                                     <span className="min-w-0">
                                         <span className="block text-xs font-semibold" style={{ color: RELATION_META[key].color }}>{RELATION_META[key].title}</span>
                                         <span className="block text-[10px] leading-tight text-neutral-500 dark:text-neutral-400">{RELATION_META[key].description}</span>
+                                        {showSets && <PropertyChips type={key} />}
                                     </span>
                                 </button>
                             ))}
@@ -95,11 +117,16 @@ export default function RelationEdge({
                             <button
                                 className="flex h-6 cursor-pointer items-center gap-1 rounded-full border bg-white dark:bg-neutral-800 px-2 text-[10px] font-bold shadow whitespace-nowrap"
                                 style={{ color: meta.color, borderColor: meta.color }}
-                                title="Clique para trocar o tipo de relação"
+                                title={showSets ? `Esta relação é um par ordenado de classes ${pair}. Ele faz parte do conjunto ${RELATION_SYMBOL[relationType as RelationKind]}, que reúne todos os pares de ${meta.title.toLowerCase()} do modelo. Clique para trocar o tipo.` : 'Clique para trocar o tipo de relação'}
                                 onClick={() => setPickerOpen(true)}
                             >
                                 <RelationGlyph type={relationType as RelationKind} width={26} />
                                 {meta.title}
+                                {showSets && (
+                                    <span className="ml-0.5 border-l border-neutral-200 dark:border-neutral-600 pl-1.5 font-mono font-normal text-neutral-500 dark:text-neutral-400">
+                                        {pair} ∈ {RELATION_SYMBOL[relationType as RelationKind]}
+                                    </span>
+                                )}
                             </button>
                             <button
                                 className="flex h-4 w-4 cursor-pointer items-center justify-center rounded-full border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-800 text-neutral-500 shadow hover:text-red-500"

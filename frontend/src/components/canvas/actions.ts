@@ -12,6 +12,8 @@ export interface CanvasActions {
     setClassType: (id: string, type: ClassKind) => void;
     setAttributes: (id: string, attributes: string[]) => void;
     setMethods: (id: string, methods: string[]) => void;
+    /** Quantos objetos da classe existem (nível dinâmico); null apaga a contagem. */
+    setObjects: (id: string, objects: number | null) => void;
     /** Devolve false se a mudança foi recusada (herança circular, duas superclasses). */
     setRelationType: (id: string, type: RelationKind) => boolean;
     deleteRelation: (id: string) => void;

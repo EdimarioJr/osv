@@ -20,8 +20,8 @@ export default function RelationGlyph({ type, width = 44 }: { type: RelationKind
             )}
             {type === 'association' && (
                 <>
-                    <line x1="2" y1="8" x2="40" y2="8" stroke={color} strokeWidth="2" />
-                    <path d="M34,3 L41,8 L34,13" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    {/* simétrica: vale nos dois sentidos, então a linha não tem seta */}
+                    <line x1="2" y1="8" x2="42" y2="8" stroke={color} strokeWidth="2" />
                 </>
             )}
         </svg>

@@ -39,6 +39,7 @@ interface ClassModel {
     type: 'concrete' | 'abstract' | 'interface';
     attributes: string[];
     methods: string[];
+    objects?: number;
 }
 interface PackageModel {
     id: string;
@@ -151,6 +152,10 @@ const SetTheoryView: React.FC<SetTheoryViewProps> = ({ project, onUpdate }) => {
         )
     );
 
+    // Contagem por classe (feita no canvas): o total é a soma e não se edita aqui.
+    const perClass = allClasses.filter(c => typeof c.objects === 'number');
+    const countedPerClass = perClass.length > 0;
+
     const classTypeMeta: Record<'concrete' | 'abstract' | 'interface', { label: string, color: string }> = {
         concrete: { label: 'Concreta', color: 'emerald' },
         abstract: { label: 'Abstrata', color: 'orange' },
@@ -250,12 +255,21 @@ const SetTheoryView: React.FC<SetTheoryViewProps> = ({ project, onUpdate }) => {
                                 <div className="w-20 text-center py-1 px-2 rounded border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-800 text-xl font-bold text-neutral-900 dark:text-neutral-100">
                                     {typeof objects === 'number' ? objects : 0}
                                 </div>
-                                <button onClick={handleEditClick} className="px-3 py-1 rounded bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 print:hidden">Editar</button>
+                                {!countedPerClass && (
+                                    <button onClick={handleEditClick} className="px-3 py-1 rounded bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 print:hidden">Editar</button>
+                                )}
                             </div>
                         )}
                         <div className="text-xs font-medium text-neutral-600 dark:text-neutral-400 text-center leading-tight mt-1">
-                            Objetos (O)
+                            Objetos (O){countedPerClass ? ' = soma das contagens de cada classe (edite no canvas)' : ''}
                         </div>
+                        {countedPerClass && (
+                            <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 font-mono text-xs text-neutral-600 dark:text-neutral-400">
+                                {perClass.map(c => (
+                                    <span key={c.id}>|{c.name.replace(/\s/g, '_')}| = {c.objects}</span>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </div>
 

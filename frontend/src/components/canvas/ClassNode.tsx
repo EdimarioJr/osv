@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Handle, Position, NodeResizeControl, ResizeControlVariant, type NodeProps } from '@xyflow/react';
-import { Trash2, Plus, X, Tag, Zap, GitBranch, CornerDownRight, ChevronDown } from 'lucide-react';
+import { Trash2, Plus, Minus, X, Tag, Zap, GitBranch, CornerDownRight, ChevronDown, CircleDot } from 'lucide-react';
 import InlineText from './InlineText';
 import Dropdown from './Dropdown';
 import TypePicker from './TypePicker';
@@ -8,6 +8,8 @@ import type { ClassNodeData } from './adapter';
 import type { CanvasActions } from './actions';
 import { CLASS_TYPE_META, type ClassKind } from './types';
 import { NODE_ICON } from './nodeIcons';
+import SetFormula from './SetFormula';
+import { attributeNames, methodNames, setName, setOf } from './formalism';
 import {
     VISIBILITY_META, parseAttribute, composeAttribute, parseMethod, composeMethod, splitParams, composeParams,
     type Visibility, type AttributeParts, type MethodParts, type Param,
@@ -155,6 +157,69 @@ interface ClassExtra {
     superclass?: { id: string; name: string } | null;
     superOptions?: { id: string; name: string }[];
     inherited?: { from: string; attributes: string[]; methods: string[] }[];
+    /** Nomes das superclasses, da mais próxima à mais distante (herança é transitiva). */
+    ancestors?: string[];
+    /** Mostrar a notação de conjuntos (Poornima e Suma) junto do diagrama. */
+    showSets?: boolean;
+}
+
+const MAX_DOTS = 10;
+
+/** Nível dinâmico: quantos objetos desta classe existem. Cada bolinha é um objeto (C = {o1, o2, ...}). */
+function ObjectsRow({ count, showSets, className, onChange }: { count?: number; showSets: boolean; className: string; onChange: (n: number | null) => void }) {
+    const n = count ?? 0;
+    const objs = Array.from({ length: n }, (_, i) => `o${i + 1}`);
+    const formula = n > MAX_DOTS ? `${className} = {o1, o2, …, o${n}}` : `${className} = ${setOf(objs)}`;
+    return (
+        <div className="px-2 py-1.5 rounded-b-lg border-t border-neutral-100 dark:border-neutral-700 bg-amber-50/50 dark:bg-amber-950/10">
+            <div className="flex items-center gap-1.5">
+                <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-400" title="Nível dinâmico: quantos objetos (instâncias) desta classe existem na situação do enunciado">
+                    <CircleDot size={10} /> Objetos
+                </span>
+                <div className="ml-auto flex items-center gap-0.5">
+                    <button
+                        className="nodrag cursor-pointer flex h-4 w-4 items-center justify-center rounded border border-neutral-300 dark:border-neutral-600 text-neutral-500 hover:text-amber-600 disabled:opacity-40"
+                        title="Um objeto a menos"
+                        disabled={n === 0}
+                        onClick={(e) => { e.stopPropagation(); onChange(Math.max(0, n - 1)); }}
+                    >
+                        <Minus size={9} />
+                    </button>
+                    <input
+                        type="number"
+                        min={0}
+                        value={count ?? ''}
+                        placeholder="?"
+                        title="Quantos objetos desta classe existem no enunciado?"
+                        onChange={(e) => onChange(e.target.value === '' ? null : Math.max(0, parseInt(e.target.value, 10) || 0))}
+                        className="nodrag nopan w-8 bg-transparent text-center font-mono text-[11px] text-neutral-700 dark:text-neutral-200 outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+                    />
+                    <button
+                        className="nodrag cursor-pointer flex h-4 w-4 items-center justify-center rounded border border-neutral-300 dark:border-neutral-600 text-neutral-500 hover:text-amber-600"
+                        title="Um objeto a mais"
+                        onClick={(e) => { e.stopPropagation(); onChange(n + 1); }}
+                    >
+                        <Plus size={9} />
+                    </button>
+                </div>
+            </div>
+            {n > 0 && (
+                <div className="mt-1 flex flex-wrap items-center gap-1" aria-hidden>
+                    {objs.slice(0, MAX_DOTS).map(o => (
+                        <span key={o} title={`objeto ${o}`} className="flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-200/70 dark:bg-amber-800/50 px-1 font-mono text-[8px] text-amber-800 dark:text-amber-200">{o}</span>
+                    ))}
+                    {n > MAX_DOTS && <span className="font-mono text-[9px] text-amber-700 dark:text-amber-300">+{n - MAX_DOTS}</span>}
+                </div>
+            )}
+            {showSets && count !== undefined && (
+                <SetFormula
+                    formula={formula}
+                    explain="No nível dinâmico, a classe é o conjunto dos seus objetos: cada objeto criado é um elemento dela. ∅ quer dizer que nenhum objeto existe (normal em classe abstrata)."
+                    className="mt-1"
+                />
+            )}
+        </div>
+    );
 }
 
 /** Linha somente leitura de um membro herdado. */
@@ -163,8 +228,11 @@ function InheritedRow({ text }: { text: string }) {
 }
 
 export default function ClassNode({ id, data, selected }: NodeProps) {
-    const { name, classType, attributes, methods, actions, classNames = [], superclass = null, superOptions = [], inherited = [] } =
+    const { name, classType, attributes, methods, objects, actions, classNames = [], superclass = null, superOptions = [], inherited = [], ancestors = [], showSets = false } =
         data as ClassNodeData & ClassExtra;
+    const cName = setName(name);
+    const dSet = setOf(attributeNames(attributes));
+    const fSet = setOf(methodNames(methods));
     const [justAddedAttr, setJustAddedAttr] = useState(false);
     const [justAddedMethod, setJustAddedMethod] = useState(false);
     const typeMeta = CLASS_TYPE_META[classType] || CLASS_TYPE_META.concrete;
@@ -224,6 +292,23 @@ export default function ClassNode({ id, data, selected }: NodeProps) {
                 </button>
             </div>
 
+            {showSets && (
+                <div className="flex items-center gap-2 px-2 py-0.5 border-b border-neutral-100 dark:border-neutral-700">
+                    <SetFormula
+                        formula={`${cName} = {D, F}`}
+                        explain="Toda classe é um par de conjuntos: D, os dados que ela guarda (atributos), e F, as funções que ela sabe fazer (métodos)."
+                        className="shrink-0 !text-violet-700/80 dark:!text-violet-300/80"
+                    />
+                    {ancestors.length > 0 && (
+                        <SetFormula
+                            formula={[cName, ...ancestors.map(setName)].join(' ⊂ ')}
+                            explain={`Herança vista como conjuntos: todo ${name} é também um ${ancestors[0]}, então o grupo de todos os objetos ${name} cabe dentro do grupo ${ancestors[0]}. O símbolo ⊂ quer dizer "está contido em".${ancestors.length > 1 ? ' Herança é transitiva: vale também para as superclasses mais acima.' : ''}`}
+                            className="!text-blue-700/80 dark:!text-blue-300/80"
+                        />
+                    )}
+                </div>
+            )}
+
             {/* Superclasse: deixa claro de quem esta classe herda */}
             <div className="flex items-center gap-1.5 px-2 py-1 border-b border-neutral-100 dark:border-neutral-700 bg-blue-50/60 dark:bg-blue-950/20 text-[10px]">
                 <span className="font-semibold uppercase tracking-wide text-blue-600 dark:text-blue-400">Estende</span>
@@ -244,7 +329,8 @@ export default function ClassNode({ id, data, selected }: NodeProps) {
             {/* Atributos */}
             <div className="px-2 py-1.5 border-b border-neutral-100 dark:border-neutral-700 bg-sky-50/60 dark:bg-sky-950/20 space-y-0.5">
                 <div className="mb-1 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-sky-600 dark:text-sky-400">
-                    <Tag size={10} /> Atributos
+                    <Tag size={10} className="shrink-0" /> <span className="shrink-0">Atributos{showSets ? ' (D)' : ''}</span>
+                    {showSets && <SetFormula formula={`D = ${dSet}`} explain="D é o conjunto dos dados da classe: os nomes dos atributos que ela mesma declara. ∅ quer dizer conjunto vazio." className="ml-auto pl-2 normal-case tracking-normal font-normal !text-sky-700/80 dark:!text-sky-300/80" />}
                 </div>
                 {inheritedAttrs.map(g => (
                     <div key={g.from} className="pb-0.5">
@@ -279,9 +365,10 @@ export default function ClassNode({ id, data, selected }: NodeProps) {
             </div>
 
             {/* Métodos */}
-            <div className="px-2 py-1.5 rounded-b-lg bg-violet-50/60 dark:bg-violet-950/20 space-y-1">
+            <div className="px-2 py-1.5 bg-violet-50/60 dark:bg-violet-950/20 space-y-1">
                 <div className="mb-1 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-violet-600 dark:text-violet-400">
-                    <Zap size={10} /> Métodos
+                    <Zap size={10} className="shrink-0" /> <span className="shrink-0">Métodos{showSets ? ' (F)' : ''}</span>
+                    {showSets && <SetFormula formula={`F = ${fSet}`} explain="F é o conjunto das funções da classe: os métodos que ela mesma declara. ∅ quer dizer conjunto vazio." className="ml-auto pl-2 normal-case tracking-normal font-normal !text-violet-700/80 dark:!text-violet-300/80" />}
                 </div>
                 {inheritedMethods.map(g => (
                     <div key={g.from} className="pb-0.5">
@@ -314,6 +401,8 @@ export default function ClassNode({ id, data, selected }: NodeProps) {
                     <Plus size={10} /> método
                 </button>
             </div>
+
+            <ObjectsRow count={objects} showSets={showSets} className={cName} onChange={(n) => actions.setObjects(id, n)} />
         </div>
     );
 }

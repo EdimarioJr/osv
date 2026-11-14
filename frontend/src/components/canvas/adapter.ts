@@ -23,6 +23,7 @@ export interface ClassNodeData extends Record<string, unknown> {
     classType: ClassKind;
     attributes: string[];
     methods: string[];
+    objects?: number;
 }
 export interface RelationEdgeData extends Record<string, unknown> {
     /** Indefinido = relação recém-criada, aguardando o usuário escolher o tipo. */
@@ -37,8 +38,8 @@ export const CLASS_WIDTH = 300;
 /** Folga entre o conteúdo e a borda do contêiner. */
 export const CONTAINER_PAD = 16;
 /** Alturas do cabeçalho do pacote e do módulo, onde começa o primeiro filho. */
-export const PACKAGE_HEADER = 44;
-export const MODULE_HEADER = 48;
+export const PACKAGE_HEADER = 52;
+export const MODULE_HEADER = 60;
 
 /** Espaço mínimo entre irmãos empilhados (classes dentro do pacote, pacotes dentro do módulo). */
 const SIBLING_GAP = 12;
@@ -74,13 +75,15 @@ export function fitContainers(nodes: Node[]): Node[] | null {
     const posOf = (n: Node) => positions.get(n.id) ?? n.position;
 
     /** Empurra para baixo cada irmão que sobrepõe um irmão acima dele (só na mesma faixa horizontal). */
-    const separate = (kids: Node[]) => {
+    const separate = (kids: Node[], minY: number) => {
         const placed: { x: number; y: number; w: number; h: number }[] = [];
         [...kids].sort((a, b) => posOf(a).y - posOf(b).y).forEach(k => {
             const { w, h } = sizeOf(k);
             const x = posOf(k).x;
             let y = posOf(k).y;
             if (!k.dragging) {
+                // não deixa o filho invadir o cabeçalho do contêiner (onde fica o nome e a fórmula)
+                y = Math.max(y, minY);
                 let moved = true;
                 while (moved) {
                     moved = false;
@@ -119,12 +122,12 @@ export function fitContainers(nodes: Node[]): Node[] | null {
 
     packages.forEach(pkg => {
         const classes = kidsOf(pkg.id, 'classNode');
-        separate(classes);
+        separate(classes, PACKAGE_HEADER - 4);
         grow(pkg, classes, PACKAGE_SIZE);
     });
     modules.forEach(mod => {
         const pkgs = kidsOf(mod.id, 'packageNode');
-        separate(pkgs);
+        separate(pkgs, MODULE_HEADER - 4);
         grow(mod, pkgs, MODULE_SIZE);
     });
 
@@ -186,6 +189,7 @@ export function structureToFlow(structure: ProjectStructure): { nodes: Node[]; e
                         classType: cls.type,
                         attributes: cls.attributes || [],
                         methods: cls.methods || [],
+                        objects: cls.objects,
                     } as ClassNodeData,
                 });
             });
@@ -222,6 +226,7 @@ export function flowToStructure(nodes: Node[], edges: Edge[], previous: ProjectS
             methods: data.methods,
             position: node.position,
             size: { width: Number(node.width ?? CLASS_WIDTH) },
+            ...(typeof data.objects === 'number' ? { objects: data.objects } : {}),
         });
         classesByPackage.set(node.parentId || '', list);
     });
@@ -271,10 +276,15 @@ export function flowToStructure(nodes: Node[], edges: Edge[], previous: ProjectS
         };
     });
 
+    // Contou objetos por classe? Então o total é a soma (C = {o1, ...} de cada classe); senão mantém o total antigo.
+    const counted = modules.flatMap(m => m.packages.flatMap(p => p.classes)).filter(c => typeof c.objects === 'number');
+    const objects = counted.length ? counted.reduce((a, c) => a + (c.objects ?? 0), 0) : previous.objects;
+
     return {
         ...previous,
         modules,
         relations,
+        objects,
     };
 }
 

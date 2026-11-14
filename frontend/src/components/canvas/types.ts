@@ -16,6 +16,8 @@ export interface ClassModel {
     position?: XY;
     /** Largura escolhida pelo estudante (a altura segue o conteúdo). */
     size?: { width: number };
+    /** Nível dinâmico (C = {o1, o2, ...}): quantos objetos desta classe existem na situação do enunciado. */
+    objects?: number;
 }
 
 export interface PackageModel {
@@ -48,6 +50,7 @@ export interface ProjectStructure {
     name: string;
     modules: ModuleModel[];
     relations: RelationModel[];
+    /** Total de objetos. Quando o estudante conta por classe, é a soma das contagens das classes. */
     objects?: number;
 }
 
@@ -72,7 +75,7 @@ export interface ProjectModel {
 
 export const RELATION_META: Record<RelationKind, { shortLabel: string; title: string; color: string; description: string }> = {
     inheritance: { shortLabel: 'H', title: 'Herança', color: '#2563eb', description: '"é um": a classe de origem é um tipo da classe de destino (seta com triângulo vazio)' },
-    association: { shortLabel: 'A', title: 'Associação', color: '#059669', description: 'uma classe se conecta a outra, cada uma existe por conta própria (seta simples)' },
+    association: { shortLabel: 'A', title: 'Associação', color: '#059669', description: 'uma classe se conecta à outra e cada uma existe por conta própria; vale nos dois sentidos (linha sem seta)' },
     aggregation: { shortLabel: 'G', title: 'Agregação', color: '#ea580c', description: '"tem um": a classe de destino é o todo e a de origem é uma parte dele (losango vazio)' },
 };
 

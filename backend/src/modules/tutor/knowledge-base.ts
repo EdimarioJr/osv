@@ -166,8 +166,9 @@ A estrutura de um projeto do ObjectSet segue este formato:
             {
               "id": string, "name": string,
               "type": "concrete" | "abstract" | "interface",
-              "attributes": ["nome:Tipo:visibilidade", ...],
-              "methods": ["nome(param1:Tipo1, param2:Tipo2):TipoRetorno", ...]
+              "attributes": ["- placa: String", ...],
+              "methods": ["+ calcular(dias:int, taxa:double): double", ...],
+              "objects": number (opcional)
             }
           ]
         }
@@ -180,6 +181,14 @@ A estrutura de um projeto do ObjectSet segue este formato:
   "objects": number
 }
 
+Atributos e métodos são textos no formato da UML: "[visibilidade] nome: Tipo" e
+"[visibilidade] nome(param:Tipo, ...): TipoRetorno". O primeiro caractere é a visibilidade:
+"-" privado, "#" protegido, "+" público, "~" pacote. Se não houver esse caractere, o estudante ainda
+não escolheu a visibilidade (não trate como público). Tipo ou retorno ausente quer dizer que o
+estudante ainda não informou.
+
 "objects" é a contagem manual de instâncias registrada pelo estudante na visão dinâmica (não é
-executada automaticamente pela ferramenta — é um registro deliberado do estudante).
+executada automaticamente pela ferramenta — é um registro deliberado do estudante). Quando a classe
+tem "objects", é quantos objetos daquela classe existem (C = {o1, ..., on}) e o "objects" do projeto é a
+soma das classes; classe sem "objects" ainda não foi contada pelo estudante (não é o mesmo que zero).
 `.trim();

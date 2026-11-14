@@ -4,9 +4,10 @@ import InlineText from './InlineText';
 import type { ModuleNodeData } from './adapter';
 import type { CanvasActions } from './actions';
 import { NODE_ICON } from './nodeIcons';
+import SetFormula from './SetFormula';
 
 export default function ModuleNode({ id, data, selected }: NodeProps) {
-    const { name, actions } = data as ModuleNodeData & { actions: CanvasActions };
+    const { name, actions, formula, showSets } = data as ModuleNodeData & { actions: CanvasActions; formula?: string; showSets?: boolean };
 
     return (
         <div className="w-full h-full rounded-xl border-2 border-dashed border-blue-300 dark:border-blue-700 bg-blue-50/40 dark:bg-blue-950/20 flex flex-col">
@@ -17,7 +18,8 @@ export default function ModuleNode({ id, data, selected }: NodeProps) {
                 lineClassName="!border-blue-400"
                 handleClassName="!bg-blue-500 !border-blue-600 !w-2 !h-2"
             />
-            <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-blue-200 dark:border-blue-800">
+            <div className="px-3 py-1.5 border-b border-blue-200 dark:border-blue-800">
+            <div className="flex items-center justify-between gap-2">
                 <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-blue-600 dark:text-blue-400"><NODE_ICON.module.icon size={14} />Módulo</span>
                 <InlineText
                     value={name}
@@ -39,6 +41,8 @@ export default function ModuleNode({ id, data, selected }: NodeProps) {
                 >
                     <Trash2 size={14} />
                 </button>
+            </div>
+            {showSets && formula && <SetFormula formula={formula} explain="Um módulo é um conjunto de pacotes: tudo o que está dentro dele faz parte dele. ∅ quer dizer conjunto vazio." className="mt-0.5 !text-blue-700/80 dark:!text-blue-300/80" />}
             </div>
             <div className="flex-1 relative" />
         </div>

@@ -27,6 +27,10 @@ import type { Edge } from '@xyflow/react';
 import RelationEdge from './RelationEdge';
 import RelationLegend from './RelationLegend';
 import MarkerDefs from './MarkerDefs';
+import FormalismPanel from './FormalismPanel';
+import SetDiagram from './SetDiagram';
+import FormalismToolbar from './FormalismToolbar';
+import { setName, setOf } from './formalism';
 import Palette, { DRAG_DATA_KEY } from './Palette';
 import {
     structureToFlow,
@@ -54,6 +58,8 @@ function isPointInsideNode(point: { x: number; y: number }, node: Node, nodesByI
 const MINIMAP_COLORS: Record<string, string> = { moduleNode: '#3b82f6', packageNode: '#10b981', classNode: '#8b5cf6' };
 const minimapColor = (n: Node) => MINIMAP_COLORS[n.type || ''] || '#94a3b8';
 
+const SHOW_SETS_KEY = 'osv-show-sets';
+
 const nodeTypes = { moduleNode: ModuleNode, packageNode: PackageNode, classNode: ClassNode };
 const edgeTypes = { relationEdge: RelationEdge };
 
@@ -70,6 +76,16 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
     const [nodes, setNodes] = useNodesState(initialFlow.nodes);
     const [edges, setEdges] = useEdgesState(initialFlow.edges);
     const [hint, setHint] = useState<string | null>(null);
+    // Formalismo de Poornima e Suma no canvas: notação ao lado do diagrama, painel e visão de conjuntos.
+    const [showSets, setShowSets] = useState(() => {
+        try { return localStorage.getItem(SHOW_SETS_KEY) !== '0'; } catch { return true; }
+    });
+    const toggleShowSets = useCallback(() => setShowSets(v => {
+        try { localStorage.setItem(SHOW_SETS_KEY, v ? '0' : '1'); } catch { /* sem localStorage: só nesta visita */ }
+        return !v;
+    }), []);
+    const [panelOpen, setPanelOpen] = useState(false);
+    const [view, setView] = useState<'diagram' | 'sets'>('diagram');
     const hintTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const nodesRef = useRef<Node[]>(nodes);
@@ -247,6 +263,7 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
         setClassType: (id, type) => setNodes(nds => nds.map(n => n.id === id ? { ...n, data: { ...n.data, classType: type } } : n)),
         setAttributes: (id, attributes) => setNodes(nds => nds.map(n => n.id === id ? { ...n, data: { ...n.data, attributes } } : n)),
         setMethods: (id, methods) => setNodes(nds => nds.map(n => n.id === id ? { ...n, data: { ...n.data, methods } } : n)),
+        setObjects: (id, objects) => setNodes(nds => nds.map(n => n.id === id ? { ...n, data: { ...n.data, objects: objects ?? undefined } } : n)),
 
         setRelationType: (id, type) => {
             const edge = edgesRef.current.find(e => e.id === id);
@@ -289,7 +306,11 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
             while (cur && !seen.has(cur)) { out.push(cur); seen.add(cur); cur = superOf.get(cur); }
             return out;
         };
+        // Notação de conjuntos dos contêineres: M = {pacotes}, P = {classes}
+        const childNames = (id: string) => nodes.filter(k => k.parentId === id).map(k => setName(String(k.data.name || '')));
         return nodes.map(n => {
+            if (n.type === 'moduleNode') return { ...n, data: { ...n.data, actions, showSets, formula: `M = ${setOf(childNames(n.id))}` } };
+            if (n.type === 'packageNode') return { ...n, data: { ...n.data, actions, showSets, formula: `P = ${setOf(childNames(n.id))}` } };
             if (n.type !== 'classNode') return { ...n, data: { ...n.data, actions } };
             const anc = ancestors(n.id);
             const superId = superOf.get(n.id);
@@ -298,6 +319,8 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
                 data: {
                     ...n.data,
                     actions,
+                    showSets,
+                    ancestors: anc.map(nameOf),
                     classNames,
                     superclass: superId ? { id: superId, name: nameOf(superId) } : null,
                     // não oferece a si mesma nem as descendentes (evita ciclo)
@@ -312,10 +335,16 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
                 },
             };
         });
-    }, [nodes, edges, actions]);
-    const edgesWithActions = useMemo(
-        () => edges.map(e => ({ ...e, data: { ...e.data, actions } })),
-        [edges, actions]
+    }, [nodes, edges, actions, showSets]);
+    const edgesWithActions = useMemo(() => {
+        const nameOf = new Map(nodes.map(n => [n.id, String(n.data.name || '')]));
+        return edges.map(e => ({ ...e, data: { ...e.data, actions, showSets, sourceName: nameOf.get(e.source), targetName: nameOf.get(e.target) } }));
+    }, [edges, nodes, actions, showSets]);
+
+    // Estrutura atual (só calculada quando o painel ou a visão de conjuntos precisa dela)
+    const liveStructure = useMemo(
+        () => (panelOpen || view === 'sets' ? flowToStructure(nodes, edges, latestStructureRef.current) : null),
+        [panelOpen, view, nodes, edges]
     );
 
     const onDragOver = useCallback((event: React.DragEvent) => {
@@ -382,8 +411,18 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
             <MarkerDefs />
             <Palette />
             <RelationLegend />
+            <FormalismToolbar
+                view={view}
+                onView={setView}
+                showSets={showSets}
+                onToggleSets={toggleShowSets}
+                panelOpen={panelOpen}
+                onTogglePanel={() => setPanelOpen(v => !v)}
+            />
+            {view === 'sets' && liveStructure && <SetDiagram structure={liveStructure} panelOpen={panelOpen} />}
+            {panelOpen && liveStructure && <FormalismPanel structure={liveStructure} onClose={() => setPanelOpen(false)} />}
             {hint && (
-                <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 bg-orange-100 dark:bg-orange-900/60 text-orange-800 dark:text-orange-200 text-xs font-medium px-3 py-1.5 rounded-full shadow border border-orange-300 dark:border-orange-700">
+                <div className="absolute top-16 left-1/2 -translate-x-1/2 z-20 bg-orange-100 dark:bg-orange-900/60 text-orange-800 dark:text-orange-200 text-xs font-medium px-3 py-1.5 rounded-full shadow border border-orange-300 dark:border-orange-700">
                     {hint}
                 </div>
             )}
