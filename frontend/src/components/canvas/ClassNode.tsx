@@ -9,6 +9,7 @@ import type { CanvasActions } from './actions';
 import { CLASS_TYPE_META, type ClassKind, type ObjectModel } from './types';
 import { NODE_ICON } from './nodeIcons';
 import SetFormula from './SetFormula';
+import RelationCreator, { type RelationTarget } from './RelationCreator';
 import { attributeNames, methodNames, setName, setOf } from './formalism';
 import { suggestObjectName, type ClassAnalysis, type MethodNote } from './oop';
 import {
@@ -234,6 +235,8 @@ interface ClassExtra {
     /** Nomes das superclasses, da mais próxima à mais distante (herança é transitiva). */
     ancestors?: string[];
     analysis?: ClassAnalysis;
+    /** Classes que podem ser alvo de uma relação criada pela lista. */
+    relationTargets?: RelationTarget[];
     /** Mostrar a notação de conjuntos (Poornima e Suma) junto do diagrama. */
     showSets?: boolean;
 }
@@ -401,7 +404,7 @@ function InheritedRow({ text, struck, italic, tag, tagTone, tagTitle }: {
 }
 
 export default function ClassNode({ id, data, selected }: NodeProps) {
-    const { name, classType, attributes, methods, instances, actions, classNames = [], superclass = null, superOptions = [], interfaces = [], interfaceOptions = [], ancestors = [], analysis, showSets = false } =
+    const { name, classType, attributes, methods, instances, actions, classNames = [], superclass = null, superOptions = [], interfaces = [], interfaceOptions = [], ancestors = [], analysis, relationTargets = [], showSets = false } =
         data as ClassNodeData & ClassExtra;
     const inherited = analysis?.inherited ?? [];
     const missing = analysis?.missing ?? [];
@@ -452,6 +455,12 @@ export default function ClassNode({ id, data, selected }: NodeProps) {
                     onCommit={(v) => actions.renameNode(id, v)}
                     className="flex-1 font-semibold text-xs text-neutral-900 dark:text-neutral-100 truncate"
                     inputClassName="flex-1 font-semibold text-xs text-neutral-900 dark:text-neutral-100"
+                />
+                <RelationCreator
+                    className={name}
+                    classType={classType}
+                    targets={relationTargets}
+                    onCreate={(target, kind, reverse) => reverse ? actions.connect(target, id, kind) : actions.connect(id, target, kind)}
                 />
                 <button
                     className="nodrag cursor-pointer text-neutral-400 hover:text-blue-500 transition shrink-0"

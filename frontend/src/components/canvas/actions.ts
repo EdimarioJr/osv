@@ -20,4 +20,6 @@ export interface CanvasActions {
     /** Devolve false se a mudança foi recusada (herança circular, duas superclasses). */
     setRelationType: (id: string, type: RelationKind) => boolean;
     deleteRelation: (id: string) => void;
+    /** Cria uma relação já com tipo, sem arrastar (from = origem). Devolve false se foi recusada. */
+    connect: (from: string, to: string, type: RelationKind) => boolean;
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import Modal from '../components/Modal';
 import SetTheoryView from '../components/SetTheoryView';
@@ -12,9 +12,26 @@ import type { ProjectModel, ProjectStructure } from '../components/canvas/types'
 import { useParams } from 'react-router-dom';
 import { createProject, updateProject, getProject, addProjectMember } from '../api/project';
 import Button from '../components/Button';
-import { LayoutGrid, Sigma } from 'lucide-react';
+import { LayoutGrid, Sigma, Check, Loader2, AlertCircle } from 'lucide-react';
 
 type UserRole = 'OWNER' | 'MEMBER';
+
+/** Situação do salvamento automático, ao lado do botão Salvar. */
+function SaveIndicator({ state, savedAt, hasProject, onRetry }: {
+    state: 'idle' | 'pending' | 'saving' | 'saved' | 'error' | 'blocked';
+    savedAt: Date | null;
+    hasProject: boolean;
+    onRetry: () => void;
+}) {
+    const base = 'flex items-center gap-1 text-[11px]';
+    if (!hasProject) return <span className={`${base} text-neutral-400`} title="Depois do primeiro salvamento, cada edição é salva sozinha">Salve uma vez para ativar o salvamento automático</span>;
+    if (state === 'saving') return <span className={`${base} text-neutral-500`}><Loader2 size={12} className="animate-spin" /> Salvando…</span>;
+    if (state === 'pending') return <span className={`${base} text-neutral-400`}>Alterações sendo salvas…</span>;
+    if (state === 'error') return <button onClick={onRetry} className={`${base} cursor-pointer text-red-600 hover:underline`}><AlertCircle size={12} /> Erro ao salvar. Tentar de novo</button>;
+    if (state === 'blocked') return <span className={`${base} text-amber-600`}><AlertCircle size={12} /> Preencha título e descrição para salvar</span>;
+    if (savedAt) return <span className={`${base} text-emerald-600 dark:text-emerald-400`} title="Salvamento automático ativo"><Check size={12} /> Salvo às {savedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>;
+    return <span className={`${base} text-neutral-400`} title="Cada edição é salva sozinha">Salvamento automático ativo</span>;
+}
 
 // --- Componente Principal --//
 const OOSetModelingTool = () => {
@@ -82,11 +99,97 @@ const OOSetModelingTool = () => {
                         role: data.role,
                         members: data.members || [],
                     });
+                    // ponto de partida do salvamento automático: o que veio do servidor
+                    savedSigRef.current = JSON.stringify([data.title || '', data.description || '', data.status, {
+                        name: data.structure?.name, modules: data.structure?.modules, relations: data.structure?.relations, objects: data.structure?.objects ?? 0,
+                    }]);
+                    interactedRef.current = false;
                 })
                 .catch(() => setError('Erro ao carregar projeto'))
                 .finally(() => setInitialLoading(false));
         }
     }, [id]);
+
+    // ---- Salvamento automático: cada edição é salva sozinha (com uma pequena espera para juntar digitação) ----
+    type SaveState = 'idle' | 'pending' | 'saving' | 'saved' | 'error' | 'blocked';
+    const [saveState, setSaveState] = useState<SaveState>('idle');
+    const [savedAt, setSavedAt] = useState<Date | null>(null);
+    const savedSigRef = useRef<string>('');
+    const interactedRef = useRef(false);       // só salva depois que o usuário mexeu (abrir o projeto não salva)
+    const inFlightRef = useRef<Promise<void> | null>(null);
+    const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const latestRef = useRef({ title, description, project, projectId });
+    latestRef.current = { title, description, project, projectId };
+
+    const snapshot = () => {
+        const { title: t, description: d, project: p } = latestRef.current;
+        const structure: ProjectStructure = {
+            name: p.structure.name,
+            modules: p.structure.modules,
+            relations: p.structure.relations,
+            objects: p.structure.objects ?? 0,
+        };
+        return { title: t, description: d, status: p.status, structure, sig: JSON.stringify([t, d, p.status, structure]) };
+    };
+
+    useEffect(() => {
+        const mark = () => { interactedRef.current = true; };
+        window.addEventListener('pointerdown', mark, true);
+        window.addEventListener('keydown', mark, true);
+        return () => { window.removeEventListener('pointerdown', mark, true); window.removeEventListener('keydown', mark, true); };
+    }, []);
+
+    /** Salva agora o que estiver na tela (se mudou desde o último salvamento). */
+    const flushSave = useCallback(async (): Promise<void> => {
+        if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; }
+        if (inFlightRef.current) await inFlightRef.current;
+        const id = latestRef.current.projectId;
+        if (!id) return;
+        const snap = snapshot();
+        if (snap.sig === savedSigRef.current) { setSaveState(st => (st === 'pending' ? 'saved' : st)); return; }
+        if (!snap.title.trim() || !snap.description.trim()) { setSaveState('blocked'); return; }
+        setSaveState('saving');
+        const run = (async () => {
+            try {
+                const res = await updateProject({ id, title: snap.title, description: snap.description, status: snap.status, structure: snap.structure });
+                savedSigRef.current = snap.sig;
+                setProject(prev => ({ ...prev, updatedAt: res.updatedAt }));
+                setSavedAt(new Date());
+                // mudou enquanto salvava? agenda de novo
+                setSaveState(snapshot().sig === snap.sig ? 'saved' : 'pending');
+            } catch {
+                setSaveState('error');
+            }
+        })();
+        inFlightRef.current = run;
+        await run;
+        inFlightRef.current = null;
+         
+    }, []);
+
+    useEffect(() => {
+        if (!projectId || initialLoading || !interactedRef.current) return;
+        if (snapshot().sig === savedSigRef.current) return;
+        setSaveState('pending');
+        if (timerRef.current) clearTimeout(timerRef.current);
+        timerRef.current = setTimeout(() => { flushSave(); }, 1200);
+         
+    }, [project.structure, project.status, title, description, projectId, initialLoading, flushSave]);
+
+    // Pendência que voltou durante um salvamento: salva de novo
+    useEffect(() => {
+        if (saveState !== 'pending' || timerRef.current || inFlightRef.current) return;
+        timerRef.current = setTimeout(() => { flushSave(); }, 1200);
+    }, [saveState, flushSave]);
+
+    // Avisa antes de sair com alteração ainda não salva
+    useEffect(() => {
+        const onBeforeUnload = (e: BeforeUnloadEvent) => {
+            if (saveState === 'pending' || saveState === 'saving' || saveState === 'error') { e.preventDefault(); e.returnValue = ''; }
+        };
+        window.addEventListener('beforeunload', onBeforeUnload);
+        return () => window.removeEventListener('beforeunload', onBeforeUnload);
+    }, [saveState]);
 
     // Função para salvar ou atualizar projeto
     const handleSaveProject = async () => {
@@ -107,13 +210,20 @@ const OOSetModelingTool = () => {
             if (!projectId) {
                 // Criação
                 const res = await createProject({ title, description, status: 'EM_ANDAMENTO', structure });
+                savedSigRef.current = JSON.stringify([title, description, 'EM_ANDAMENTO', structure]);
                 setProjectId(res.id);
+                setSavedAt(new Date());
+                setSaveState('saved');
                 setShowToast(true);
                 setTimeout(() => setShowToast(false), 2500);
             } else {
                 // Atualização
+                await flushSave();
                 const res = await updateProject({ id: projectId, title, description, status: project.status, structure });
+                savedSigRef.current = JSON.stringify([title, description, project.status, structure]);
                 setProject(prev => ({ ...prev, updatedAt: res.updatedAt }));
+                setSavedAt(new Date());
+                setSaveState('saved');
                 setShowToast(true);
                 setTimeout(() => setShowToast(false), 2500);
             }
@@ -159,12 +269,13 @@ const OOSetModelingTool = () => {
                 </div>
 
                 <div className="flex items-center gap-2 ml-auto flex-wrap">
+                    <SaveIndicator state={saveState} savedAt={savedAt} hasProject={!!projectId} onRetry={() => flushSave()} />
                     <Button
                         className="px-4 py-1.5 border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-700 transition font-medium text-xs w-auto"
                         onClick={handleSaveProject}
                         disabled={loading}
                     >
-                        Salvar Projeto
+                        {projectId ? 'Salvar agora' : 'Salvar Projeto'}
                     </Button>
                     {userRole !== 'MEMBER' && (
                         <Button
@@ -357,6 +468,7 @@ const OOSetModelingTool = () => {
                     projectId={projectId}
                     initialTab="chat"
                     onClose={() => setShowTutorPanel(false)}
+                    beforeReview={flushSave}
                     getStructure={() => ({
                         name: project.structure.name,
                         modules: project.structure.modules,

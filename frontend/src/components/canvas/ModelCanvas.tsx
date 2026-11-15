@@ -321,6 +321,47 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
             return true;
         },
         deleteRelation: (id) => setEdges(eds => eds.filter(e => e.id !== id)),
+
+        connect: (from, to, type) => {
+            if (from === to) { showHint('Escolha outra classe: a relação liga duas classes diferentes.'); return false; }
+            const eds = edgesRef.current;
+            if (eds.some(e => (e.source === from && e.target === to) || (e.source === to && e.target === from))) {
+                showHint('Essas duas classes já têm uma relação. Clique no rótulo dela para trocar o tipo.');
+                return false;
+            }
+            const byId = new Map(nodesRef.current.map(n => [n.id, n]));
+            const src = byId.get(from), tgt = byId.get(to);
+            if (!src || !tgt) return false;
+            const problem = relationProblem(type, src, tgt);
+            if (problem) { showHint(problem); return false; }
+            if (type === 'inheritance') {
+                const inh = eds.filter(e => (e.data as RelationEdgeData | undefined)?.relationType === 'inheritance');
+                if (inh.some(e => e.source === from)) { showHint('Uma classe só pode ter uma superclasse. Troque a atual em "Estende".'); return false; }
+                let cur: string | undefined = to;
+                const seen = new Set<string>();
+                while (cur && !seen.has(cur)) {
+                    if (cur === from) { showHint('Herança circular: a superclasse não pode herdar da própria subclasse.'); return false; }
+                    seen.add(cur);
+                    cur = inh.find(e => e.source === cur)?.target;
+                }
+            }
+            // pontas da linha no lado em que a outra classe está, para o desenho sair limpo
+            const a = getAbsolutePosition(src, byId), b = getAbsolutePosition(tgt, byId);
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const [sourceHandle, targetHandle] = Math.abs(dy) > Math.abs(dx)
+                ? (dy < 0 ? ['t', 'b'] : ['b', 't'])
+                : (dx < 0 ? ['l', 'r'] : ['r', 'l']);
+            setEdges(list => [...list, {
+                id: `r${Date.now()}`,
+                type: 'relationEdge',
+                source: from,
+                target: to,
+                sourceHandle,
+                targetHandle,
+                data: { relationType: type } as RelationEdgeData,
+            }]);
+            return true;
+        },
     }), [setNodes, setEdges, removeNodesCascade, nextChildY, showHint]);
 
     const nodesWithActions = useMemo(() => {
@@ -339,6 +380,9 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
             })),
             edges.map(e => ({ type: (e.data as RelationEdgeData | undefined)?.relationType, from: e.source, to: e.target })),
         );
+        // Alvos para criar relação pela lista (com o pacote, para achar a classe certa)
+        const pkgName = (pid?: string) => String(nodes.find(k => k.id === pid)?.data.name || '');
+        const allTargets = classNodes.map(c => ({ id: c.id, name: String(c.data.name || '(sem nome)'), pkg: pkgName(c.parentId), type: (c.data.classType as ClassKind) || 'concrete' }));
         // Notação de conjuntos dos contêineres: M = {pacotes}, P = {classes}
         const childNames = (id: string) => nodes.filter(k => k.parentId === id).map(k => setName(String(k.data.name || '')));
         return nodes.map(n => {
@@ -363,6 +407,7 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
                         .filter(c => c.id !== n.id && (c.data.classType === 'interface') === isInterface && !oop.ancestorsOf(c.id).includes(n.id))
                         .map(option),
                     interfaces: analysis.interfaceIds.map(i => ({ id: i, name: nameOf(i) })),
+                    relationTargets: allTargets.filter(t => t.id !== n.id),
                     interfaceOptions: isInterface ? [] : classNodes
                         .filter(c => c.data.classType === 'interface' && !analysis.interfaceIds.includes(c.id))
                         .map(option),

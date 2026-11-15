@@ -32,11 +32,16 @@ formato:
       "category": "instanciacao" | "heranca" | "polimorfismo" | "encapsulamento" | "outro",
       "feedbackType": "corretivo" | "explicacao_conceitual" | "sugestao_arquitetural" | "alerta_conjuntista",
       "affectedClassIds": ["id_da_classe_1", "id_da_classe_2", ...],
-      "description": "explicação do problema encontrado e orientação para o estudante"
+      "description": "explicação do problema encontrado e orientação para o estudante",
+      "hint": "pista de como corrigir, sem entregar a resposta"
     }
   ]
 }
 Inclua "affectedClassIds" como um array vazio [] se nenhuma classe específica for afetada.
+"hint" é uma pista curta (uma ou duas frases) que ajuda o estudante a chegar sozinho à correção: uma
+pergunta para ele refletir, o conceito que deve revisar ou onde olhar no próprio modelo. NÃO entregue
+a resposta: não diga qual classe, atributo, método, relação, tipo ou visibilidade criar, trocar ou
+remover, nem escreva a declaração corrigida.
 Cada item de "findings" deve descrever um PROBLEMA que você identificou na modelagem. Não inclua em
 "findings" pontos positivos, confirmações de que algo está correto, nem observações sobre o que não
 é possível verificar: coloque-os no "summary".
@@ -202,8 +207,9 @@ export const REVIEW_SCHEMA = {
           feedbackType: enumStr(FEEDBACK_TYPES),
           affectedClassIds: { type: 'array', items: { type: 'string' } },
           description: { type: 'string' },
+          hint: { type: 'string' },
         },
-        required: ['category', 'feedbackType', 'affectedClassIds', 'description'],
+        required: ['category', 'feedbackType', 'affectedClassIds', 'description', 'hint'],
       },
     },
   },
@@ -257,6 +263,7 @@ export function validarReview(r: any, structure: unknown): { resposta: any; idsR
     if (!ERROR_CATEGORIES.includes(f.category)) throw new RespostaInvalida('category inválida');
     if (!FEEDBACK_TYPES.includes(f.feedbackType)) throw new RespostaInvalida('feedbackType inválido');
     if (!textoNaoVazio(f.description)) throw new RespostaInvalida('description vazia');
+    if (!textoNaoVazio(f.hint)) throw new RespostaInvalida('hint vazia');
     f.affectedClassIds = filtrarIds(f.affectedClassIds ?? [], ids, idsRemovidos);
   }
   return { resposta: r, idsRemovidos };

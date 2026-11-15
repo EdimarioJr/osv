@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Sparkles, X, Send, Loader2, ClipboardCheck, History, RefreshCw } from 'lucide-react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { Sparkles, X, Send, Loader2, ClipboardCheck, History, RefreshCw, Maximize2, Minimize2, Lightbulb } from 'lucide-react';
 import { askTutor, reviewProject, getTutorLogs } from '../api/tutor';
 import type { AskTutorResponse, ReviewFinding, ReviewProjectResponse, TutorLogEntry } from '../api/tutor';
 
@@ -41,14 +41,86 @@ interface TutorPanelProps {
     getStructure?: () => unknown;
     /** Aba aberta ao montar (o bot abre direto no chat). */
     initialTab?: 'chat' | 'review' | 'history';
+    /** Chamado antes de avaliar: salva as últimas edições, porque a avaliação lê o projeto salvo. */
+    beforeReview?: () => Promise<void>;
 }
 
-export default function TutorPanel({ projectId, onClose, getStructure, initialTab = 'review' }: TutorPanelProps) {
+const SIZE_KEY = 'osv.tutorPanelSize';
+const DEFAULT_SIZE = { w: 420, h: 640 };
+const MIN_SIZE = { w: 340, h: 380 };
+
+function loadSize() {
+    try {
+        const v = JSON.parse(localStorage.getItem(SIZE_KEY) || 'null');
+        if (v && typeof v.w === 'number' && typeof v.h === 'number') return v as { w: number; h: number };
+    } catch { /* sem armazenamento: usa o padrão */ }
+    return DEFAULT_SIZE;
+}
+
+/** Tamanho do painel: arrastável pelo canto superior direito, com opção de maximizar; lembrado no navegador. */
+function usePanelSize() {
+    const [size, setSize] = useState(loadSize);
+    const [maximized, setMaximized] = useState(false);
+    const drag = useRef<{ x: number; y: number; w: number; h: number } | null>(null);
+    const clamp = (w: number, h: number) => ({
+        w: Math.round(Math.min(Math.max(w, MIN_SIZE.w), window.innerWidth - 112)),
+        h: Math.round(Math.min(Math.max(h, MIN_SIZE.h), window.innerHeight - 32)),
+    });
+    const onPointerDown = (e: React.PointerEvent) => {
+        e.preventDefault();
+        (e.target as HTMLElement).setPointerCapture(e.pointerId);
+        drag.current = { x: e.clientX, y: e.clientY, w: size.w, h: size.h };
+        setMaximized(false);
+    };
+    const onPointerMove = (e: React.PointerEvent) => {
+        if (!drag.current) return;
+        const d = drag.current;
+        // painel preso no canto inferior esquerdo: puxar para a direita alarga, para cima aumenta a altura
+        setSize(clamp(d.w + (e.clientX - d.x), d.h - (e.clientY - d.y)));
+    };
+    const onPointerUp = () => {
+        if (!drag.current) return;
+        drag.current = null;
+        setSize(cur => {
+            try { localStorage.setItem(SIZE_KEY, JSON.stringify(cur)); } catch { /* ignora */ }
+            return cur;
+        });
+    };
+    const style: React.CSSProperties = maximized
+        ? { width: 'calc(100vw - 7rem)', height: 'calc(100vh - 2rem)' }
+        : { width: size.w, height: Math.min(size.h, window.innerHeight - 32) };
+    return { style, maximized, setMaximized, handle: { onPointerDown, onPointerMove, onPointerUp } };
+}
+
+export default function TutorPanel({ projectId, onClose, getStructure, initialTab = 'review', beforeReview }: TutorPanelProps) {
     const [tab, setTab] = useState<'chat' | 'review' | 'history'>(initialTab);
     const [question, setQuestion] = useState('');
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [asking, setAsking] = useState(false);
     const [askError, setAskError] = useState('');
+
+    const panel = usePanelSize();
+    const [wide, setWide] = useState(() => window.matchMedia('(min-width: 640px)').matches);
+    useEffect(() => {
+        const mq = window.matchMedia('(min-width: 640px)');
+        const on = () => setWide(mq.matches);
+        mq.addEventListener('change', on);
+        return () => mq.removeEventListener('change', on);
+    }, []);
+    const textareaRef = useRef<HTMLTextAreaElement>(null);
+    // A caixa de texto cresce com o conteúdo, até um limite (depois rola).
+    useEffect(() => {
+        const el = textareaRef.current;
+        if (!el) return;
+        el.style.height = 'auto';
+        el.style.height = `${Math.min(el.scrollHeight + 2, 160)}px`; // +2: a borda
+    }, [question]);
+    /** Nome da classe a partir do id (a avaliação devolve ids). */
+    const className = (cid: string) => {
+        const st = getStructure?.() as { modules?: { packages?: { classes?: { id: string; name: string }[] }[] }[] } | undefined;
+        for (const m of st?.modules ?? []) for (const p of m.packages ?? []) for (const c of p.classes ?? []) if (c.id === cid) return c.name;
+        return cid;
+    };
 
     const [review, setReview] = useState<ReviewProjectResponse | null>(null);
     const [reviewing, setReviewing] = useState(false);
@@ -76,8 +148,8 @@ export default function TutorPanel({ projectId, onClose, getStructure, initialTa
         if (tab === 'history') fetchLogs();
     }, [tab, fetchLogs]);
 
-    const handleAsk = async (e: React.FormEvent) => {
-        e.preventDefault();
+    const handleAsk = async (e?: React.FormEvent) => {
+        e?.preventDefault();
         if (!projectId || !question.trim() || asking) return;
         const q = question.trim();
         setMessages(prev => [...prev, { role: 'student', text: q }]);
@@ -99,6 +171,7 @@ export default function TutorPanel({ projectId, onClose, getStructure, initialTa
         setReviewing(true);
         setReviewError('');
         try {
+            await beforeReview?.();
             const result = await reviewProject(projectId);
             setReview(result);
         } catch (err: any) {
@@ -109,15 +182,40 @@ export default function TutorPanel({ projectId, onClose, getStructure, initialTa
     };
 
     return (
-        <div className="fixed z-40 flex flex-col bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 shadow-2xl overflow-hidden inset-x-2 bottom-2 h-[calc(100vh-1rem)] rounded-2xl sm:inset-x-auto sm:left-24 sm:bottom-4 sm:w-[420px] sm:h-[min(640px,calc(100vh-2rem))]">
+        <div
+            className="fixed z-40 flex flex-col bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 shadow-2xl overflow-hidden inset-x-2 bottom-2 h-[calc(100vh-1rem)] rounded-2xl sm:inset-x-auto sm:left-24 sm:bottom-4"
+            style={wide ? panel.style : undefined}
+        >
+            {wide && (
+                <div
+                    {...panel.handle}
+                    className="absolute right-0 top-0 z-10 h-5 w-5 cursor-nesw-resize touch-none"
+                    title="Arraste para mudar o tamanho do painel"
+                >
+                    <svg viewBox="0 0 20 20" className="h-full w-full text-neutral-300 dark:text-neutral-600" aria-hidden>
+                        <path d="M7 3 L17 3 L17 13 M11 3 L17 9" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                    </svg>
+                </div>
+            )}
             <div className="flex items-center justify-between px-4 py-4 border-b border-neutral-200 dark:border-neutral-700">
                 <div className="flex items-center gap-2">
                     <Sparkles size={20} className="text-blue-600 dark:text-blue-400" />
                     <h2 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100">Tutor Inteligente</h2>
                 </div>
-                <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-500 dark:text-neutral-400">
-                    <X size={18} />
-                </button>
+                <div className="flex items-center gap-1 pr-3">
+                    {wide && (
+                        <button
+                            onClick={() => panel.setMaximized(m => !m)}
+                            title={panel.maximized ? 'Voltar ao tamanho anterior' : 'Maximizar o painel'}
+                            className="p-1.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-500 dark:text-neutral-400"
+                        >
+                            {panel.maximized ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+                        </button>
+                    )}
+                    <button onClick={onClose} title="Fechar" className="p-1.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-500 dark:text-neutral-400">
+                        <X size={18} />
+                    </button>
+                </div>
             </div>
 
             {!projectId ? (
@@ -183,10 +281,19 @@ export default function TutorPanel({ projectId, onClose, getStructure, initialTa
                                                 </div>
                                                 <p className="text-xs font-mono text-neutral-500 dark:text-neutral-400">
                                                     {finding.affectedClassIds && finding.affectedClassIds.length > 0
-                                                        ? `Classes afetadas: ${finding.affectedClassIds.join(', ')}`
+                                                        ? `Classes afetadas: ${finding.affectedClassIds.map(className).join(', ')}`
                                                         : 'Estrutura geral do projeto'}
                                                 </p>
                                                 <div className="text-sm text-neutral-800 dark:text-neutral-200"><Paragraphs text={finding.description} /></div>
+                                                {finding.hint && (
+                                                    <div className="flex gap-2 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 p-2.5 text-sm text-amber-900 dark:text-amber-200">
+                                                        <Lightbulb size={15} className="mt-0.5 shrink-0" />
+                                                        <div>
+                                                            <span className="block text-[11px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">Como avançar</span>
+                                                            <Paragraphs text={finding.hint} />
+                                                        </div>
+                                                    </div>
+                                                )}
                                             </div>
                                         ))
                                     )}
@@ -226,22 +333,32 @@ export default function TutorPanel({ projectId, onClose, getStructure, initialTa
                                     <div className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 rounded-lg p-3">{askError}</div>
                                 )}
                             </div>
-                            <form onSubmit={handleAsk} className="p-3 border-t border-neutral-200 dark:border-neutral-700 flex gap-2">
-                                <input
-                                    type="text"
-                                    value={question}
-                                    onChange={e => setQuestion(e.target.value)}
-                                    placeholder="Digite sua pergunta..."
-                                    disabled={asking}
-                                    className="flex-1 px-3 py-2 text-sm rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-800 dark:text-neutral-100 focus:ring-2 focus:ring-blue-200 transition"
-                                />
-                                <button
-                                    type="submit"
-                                    disabled={asking || !question.trim()}
-                                    className="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60 transition"
-                                >
-                                    <Send size={16} />
-                                </button>
+                            <form onSubmit={handleAsk} className="p-3 border-t border-neutral-200 dark:border-neutral-700 space-y-1">
+                                <div className="flex items-end gap-2">
+                                    <textarea
+                                        ref={textareaRef}
+                                        rows={2}
+                                        maxLength={1000}
+                                        value={question}
+                                        onChange={e => setQuestion(e.target.value)}
+                                        onKeyDown={e => {
+                                            // Enter pula linha; Ctrl/Cmd + Enter envia
+                                            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); handleAsk(); }
+                                        }}
+                                        placeholder="Digite sua pergunta..."
+                                        disabled={asking}
+                                        className="flex-1 resize-none px-3 py-2 text-sm leading-relaxed rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-800 dark:text-neutral-100 focus:ring-2 focus:ring-blue-200 transition"
+                                    />
+                                    <button
+                                        type="submit"
+                                        disabled={asking || !question.trim()}
+                                        title="Enviar (Ctrl/Cmd + Enter)"
+                                        className="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60 transition"
+                                    >
+                                        <Send size={16} />
+                                    </button>
+                                </div>
+                                <p className="text-[10px] text-neutral-400">Enter pula linha · Ctrl/⌘ + Enter envia</p>
                             </form>
                         </>
                     )}

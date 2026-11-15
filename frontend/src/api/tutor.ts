@@ -37,6 +37,8 @@ export interface ReviewFinding {
   feedbackType: FeedbackType;
   affectedClassIds: string[];
   description: string;
+  /** Pista de como corrigir, sem entregar a resposta (ausente em avaliações antigas). */
+  hint?: string;
 }
 
 export interface ReviewProjectResponse {

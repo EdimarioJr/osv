@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { BaseEdge, EdgeLabelRenderer, getBezierPath, type EdgeProps } from '@xyflow/react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { BaseEdge, EdgeLabelRenderer, getBezierPath, useStore, type EdgeProps } from '@xyflow/react';
 import { X } from 'lucide-react';
 import type { RelationEdgeData } from './adapter';
 import type { CanvasActions } from './actions';
@@ -51,6 +52,10 @@ export default function RelationEdge({
     const meta = relationType ? (RELATION_META[relationType] ?? null) : null;
     // Relação recém-criada nasce sem tipo — o seletor abre automaticamente até o usuário escolher.
     const [pickerOpen, setPickerOpen] = useState(isPending);
+    // O seletor vai para o body (portal): fica acima das classes/pacotes e não encolhe com o zoom.
+    const anchorRef = useRef<HTMLDivElement>(null);
+    const transform = useStore(st => st.transform);
+    const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null);
 
     const [edgePath, labelX, labelY] = getBezierPath({
         sourceX,
@@ -60,6 +65,13 @@ export default function RelationEdge({
         targetY,
         targetPosition,
     });
+
+    const showPicker = pickerOpen || !meta;
+    useLayoutEffect(() => {
+        if (!showPicker || !anchorRef.current) { setAnchor(null); return; }
+        const r = anchorRef.current.getBoundingClientRect();
+        setAnchor({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+    }, [showPicker, transform, labelX, labelY]);
 
     const chooseType = (type: RelationKind) => {
         // recusado (ex.: herança circular): mantém o seletor aberto para escolher outro tipo
@@ -83,36 +95,13 @@ export default function RelationEdge({
                     style={{
                         position: 'absolute',
                         transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
+                        // acima das classes (que têm z-index próprio dentro de pacote/módulo)
+                        zIndex: 1500,
                     }}
                     className="nodrag nopan pointer-events-auto"
                 >
-                    {pickerOpen || !meta ? (
-                        <div className="w-64 rounded-xl border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-800 p-1.5 shadow-2xl">
-                            <div className="flex items-center justify-between px-1.5 pb-1">
-                                <span className="text-[11px] font-semibold text-neutral-700 dark:text-neutral-200">Que tipo de relação é essa?</span>
-                                <button
-                                    className="cursor-pointer text-neutral-400 hover:text-red-500"
-                                    title={isPending ? 'Cancelar (remove a relação)' : 'Fechar'}
-                                    onClick={() => (isPending ? actions.deleteRelation(id) : setPickerOpen(false))}
-                                >
-                                    <X size={12} />
-                                </button>
-                            </div>
-                            {(Object.keys(RELATION_META) as RelationKind[]).map(key => (
-                                <button
-                                    key={key}
-                                    className={`flex w-full cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-left hover:bg-neutral-100 dark:hover:bg-neutral-700 ${key === relationType ? 'bg-neutral-100 dark:bg-neutral-700/60' : ''}`}
-                                    onClick={() => chooseType(key)}
-                                >
-                                    <RelationGlyph type={key} />
-                                    <span className="min-w-0">
-                                        <span className="block text-xs font-semibold" style={{ color: RELATION_META[key].color }}>{RELATION_META[key].title}</span>
-                                        <span className="block text-[10px] leading-tight text-neutral-500 dark:text-neutral-400">{RELATION_META[key].description}</span>
-                                        {showSets && <PropertyChips type={key} />}
-                                    </span>
-                                </button>
-                            ))}
-                        </div>
+                    {showPicker ? (
+                        <div ref={anchorRef} className="h-2 w-2" />
                     ) : (
                         <div className="flex items-center gap-0.5">
                             <button
@@ -140,6 +129,45 @@ export default function RelationEdge({
                     )}
                 </div>
             </EdgeLabelRenderer>
+            {showPicker && anchor && createPortal(
+                <div
+                    className="fixed z-[1000]"
+                    style={{
+                        left: Math.min(Math.max(anchor.x, 136), window.innerWidth - 136),
+                        top: Math.min(Math.max(anchor.y, 150), window.innerHeight - 150),
+                        transform: 'translate(-50%, -50%)',
+                    }}
+                    onPointerDown={e => e.stopPropagation()}
+                >
+                        <div className="w-64 rounded-xl border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-800 p-1.5 shadow-2xl">
+                            <div className="flex items-center justify-between px-1.5 pb-1">
+                                <span className="text-[11px] font-semibold text-neutral-700 dark:text-neutral-200">Que tipo de relação é essa?</span>
+                                <button
+                                    className="cursor-pointer text-neutral-400 hover:text-red-500"
+                                    title={isPending ? 'Cancelar (remove a relação)' : 'Fechar'}
+                                    onClick={() => (isPending ? actions.deleteRelation(id) : setPickerOpen(false))}
+                                >
+                                    <X size={12} />
+                                </button>
+                            </div>
+                            {(Object.keys(RELATION_META) as RelationKind[]).map(key => (
+                                <button
+                                    key={key}
+                                    className={`flex w-full cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-left hover:bg-neutral-100 dark:hover:bg-neutral-700 ${key === relationType ? 'bg-neutral-100 dark:bg-neutral-700/60' : ''}`}
+                                    onClick={() => chooseType(key)}
+                                >
+                                    <RelationGlyph type={key} />
+                                    <span className="min-w-0">
+                                        <span className="block text-xs font-semibold" style={{ color: RELATION_META[key].color }}>{RELATION_META[key].title}</span>
+                                        <span className="block text-[10px] leading-tight text-neutral-500 dark:text-neutral-400">{RELATION_META[key].description}</span>
+                                        {showSets && <PropertyChips type={key} />}
+                                    </span>
+                                </button>
+                            ))}
+                        </div>
+                </div>,
+                document.body
+            )}
         </>
     );
 }
