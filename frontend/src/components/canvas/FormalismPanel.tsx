@@ -11,9 +11,9 @@ function Block({ title, plain, children }: { title: string; plain: string; child
     return (
         <section className="space-y-1.5">
             {/* sem caixa-alta: transformaria o1 em O1 */}
-            <h4 className="text-xs font-semibold text-neutral-700 dark:text-neutral-200">{title}</h4>
-            <p className="text-[11px] leading-snug text-neutral-500 dark:text-neutral-400">{plain}</p>
-            <div className="space-y-1 font-mono text-[11px] text-neutral-800 dark:text-neutral-100">{children}</div>
+            <h4 className="text-sm font-semibold text-neutral-700 dark:text-neutral-200">{title}</h4>
+            <p className="text-[13px] leading-snug text-neutral-500 dark:text-neutral-400">{plain}</p>
+            <div className="space-y-1 font-mono text-[13px] text-neutral-800 dark:text-neutral-100">{children}</div>
         </section>
     );
 }
@@ -42,11 +42,11 @@ export default function FormalismPanel({ structure, onClose }: { structure: Proj
     const oop = buildOopModel(classes, relations);
 
     return (
-        <aside className="nodrag nowheel absolute inset-y-0 right-0 z-30 flex w-[360px] max-w-full flex-col border-l border-neutral-200 dark:border-neutral-700 bg-white/97 dark:bg-neutral-900/97 backdrop-blur shadow-2xl">
+        <aside className="nodrag nowheel absolute inset-y-0 right-0 z-30 flex w-[max(360px,46vw)] max-w-full flex-col border-l border-neutral-200 dark:border-neutral-700 bg-white/97 dark:bg-neutral-900/97 backdrop-blur shadow-2xl">
             <header className="flex items-start justify-between gap-2 border-b border-neutral-200 dark:border-neutral-700 px-4 py-3">
                 <div>
-                    <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Formalização do modelo</h3>
-                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400">Teoria dos conjuntos aplicada à orientação a objetos, segundo {REFERENCE}</p>
+                    <h3 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">Formalização do modelo</h3>
+                    <p className="text-[13px] text-neutral-500 dark:text-neutral-400">Teoria dos conjuntos aplicada à orientação a objetos, segundo {REFERENCE}</p>
                 </div>
                 <button onClick={onClose} title="Fechar" className="rounded p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-neutral-200">
                     <X size={14} />
@@ -54,7 +54,7 @@ export default function FormalismPanel({ structure, onClose }: { structure: Proj
             </header>
 
             <div className="flex-1 space-y-5 overflow-y-auto px-4 py-4">
-                <p className="rounded-lg bg-violet-50 dark:bg-violet-950/30 p-2.5 text-[11px] leading-snug text-violet-900 dark:text-violet-200">
+                <p className="rounded-lg bg-violet-50 dark:bg-violet-950/30 p-2.5 text-[13px] leading-snug text-violet-900 dark:text-violet-200">
                     Cada parte do seu modelo é um <b>conjunto</b>, ou seja, um grupo de coisas. Um módulo agrupa pacotes,
                     um pacote agrupa classes e uma classe agrupa seus objetos. As chaves {'{ }'} listam o que está no grupo e
                     ∅ quer dizer grupo vazio.
@@ -78,7 +78,7 @@ export default function FormalismPanel({ structure, onClose }: { structure: Proj
                         <div key={c.id} className="rounded-md border border-neutral-200 dark:border-neutral-700 p-2">
                             <div className="flex items-center justify-between gap-2">
                                 <span className="font-semibold" style={{ color: '#7c3aed' }}>{setName(c.name)} = {'{D, F}'}</span>
-                                <span className="font-sans text-[9px] uppercase" style={{ color: (CLASS_TYPE_META[c.type] || CLASS_TYPE_META.concrete).color }}>
+                                <span className="font-sans text-[10px] uppercase" style={{ color: (CLASS_TYPE_META[c.type] || CLASS_TYPE_META.concrete).color }}>
                                     {(CLASS_TYPE_META[c.type] || CLASS_TYPE_META.concrete).label}
                                 </span>
                             </div>
@@ -95,27 +95,27 @@ export default function FormalismPanel({ structure, onClose }: { structure: Proj
                         return (
                             <div key={type} className="rounded-md border border-neutral-200 dark:border-neutral-700 p-2">
                                 <div className="mb-1 flex flex-wrap items-center gap-1 font-sans">
-                                    <span className="text-[11px] font-semibold" style={{ color: RELATION_META[type].color }}>{RELATION_META[type].title}</span>
+                                    <span className="text-[13px] font-semibold" style={{ color: RELATION_META[type].color }}>{RELATION_META[type].title}</span>
                                     {(Object.keys(PROPERTY_LABEL) as (keyof typeof PROPERTY_LABEL)[]).map(k => (
-                                        <span key={k} title={props[k].plain} className={`cursor-help rounded px-1 text-[9px] leading-4 ${props[k].value ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-neutral-100 text-neutral-400 line-through dark:bg-neutral-800'}`}>
+                                        <span key={k} title={props[k].plain} className={`cursor-help rounded px-1 text-[10px] leading-4 ${props[k].value ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-neutral-100 text-neutral-400 line-through dark:bg-neutral-800'}`}>
                                             {PROPERTY_LABEL[k]}
                                         </span>
                                     ))}
                                 </div>
                                 <Line label={RELATION_SYMBOL[type]} value={setOf(pairs)} />
                                 {type === 'inheritance' && derived.length > 0 && (
-                                    <div className="mt-1 font-sans text-[10px] leading-snug text-neutral-500 dark:text-neutral-400">
+                                    <div className="mt-1 font-sans text-[12px] leading-snug text-neutral-500 dark:text-neutral-400">
                                         Por ser transitiva, também valem, mesmo sem linha no desenho:{' '}
                                         <span className="font-mono text-neutral-700 dark:text-neutral-200">{derived.map(([a, b]) => `(${nm(a)}, ${nm(b)})`).join(', ')}</span>
                                     </div>
                                 )}
                                 {type === 'realization' && (
-                                    <div className="mt-1 font-sans text-[10px] leading-snug text-neutral-500 dark:text-neutral-400">
+                                    <div className="mt-1 font-sans text-[12px] leading-snug text-neutral-500 dark:text-neutral-400">
                                         Não está na tabela de {REFERENCE}; segue a realização da UML. Quem implementa uma interface também é um elemento dela: (Carro, Locavel) ∈ R_IM ⇒ Carro ⊂ Locavel.
                                     </div>
                                 )}
                                 {type === 'association' && pairs.length > 0 && (
-                                    <div className="mt-1 font-sans text-[10px] leading-snug text-neutral-500 dark:text-neutral-400">
+                                    <div className="mt-1 font-sans text-[12px] leading-snug text-neutral-500 dark:text-neutral-400">
                                         Por ser simétrica, os pares invertidos também valem:{' '}
                                         <span className="font-mono text-neutral-700 dark:text-neutral-200">
                                             {relations.filter(r => r.type === 'association').map(r => `(${nm(r.to)}, ${nm(r.from)})`).join(', ')}
@@ -138,14 +138,14 @@ export default function FormalismPanel({ structure, onClose }: { structure: Proj
                             <div key={c.id}>
                                 <Line label={setName(c.name)} value={all.length > 8 ? `{${all.slice(0, 8).join(', ')}, …}` : setOf(all)} color="#d97706" />
                                 {sub.length > 0 && (
-                                    <div className="pl-3 font-sans text-[10px] text-neutral-500 dark:text-neutral-400">
+                                    <div className="pl-3 font-sans text-[12px] text-neutral-500 dark:text-neutral-400">
                                         |{setName(c.name)}| = {own.length} próprios + {sub.length} de {a.subObjects.map(g => setName(g.className)).join(', ')}
                                     </div>
                                 )}
                             </div>
                         );
                     })}
-                    <div className="pt-1 font-sans text-[11px] text-neutral-600 dark:text-neutral-300">
+                    <div className="pt-1 font-sans text-[13px] text-neutral-600 dark:text-neutral-300">
                         Total de objetos distintos: <b className="font-mono">{totalObjects(structure)}</b>
                         <span className="text-neutral-400"> (cada objeto conta uma vez, na classe de onde foi criado)</span>
                         {counted.length === 0 && classes.length > 0 && <span className="text-neutral-400"> (contagem geral, sem separar por classe)</span>}

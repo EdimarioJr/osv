@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Sparkles, X, Send, Loader2, ClipboardCheck, History, RefreshCw, Maximize2, Minimize2, Lightbulb } from 'lucide-react';
+import { Sparkles, X, Send, Loader2, ClipboardCheck, History, RefreshCw, Maximize2, Minimize2, Lightbulb, ChevronDown } from 'lucide-react';
 import { askTutor, reviewProject, getTutorLogs } from '../api/tutor';
 import type { AskTutorResponse, ReviewFinding, ReviewProjectResponse, TutorLogEntry } from '../api/tutor';
 
@@ -43,6 +43,49 @@ interface TutorPanelProps {
     initialTab?: 'chat' | 'review' | 'history';
     /** Chamado antes de avaliar: salva as últimas edições, porque a avaliação lê o projeto salvo. */
     beforeReview?: () => Promise<void>;
+}
+
+/** Resultado de uma avaliação: resumo e apontamentos, cada um com a pista "Como avançar". */
+function ReviewResult({ review, className }: { review: ReviewProjectResponse; className: (id: string) => string }) {
+    return (
+        <div className="space-y-3">
+            <div className="text-sm text-neutral-700 dark:text-neutral-300 bg-neutral-100 dark:bg-neutral-800 rounded-lg p-3">
+                <Paragraphs text={review.summary} />
+            </div>
+
+            {review.findings.length === 0 ? (
+                <p className="text-sm text-emerald-600 dark:text-emerald-400">Nenhum problema identificado nesta revisão.</p>
+            ) : (
+                review.findings.map((finding: ReviewFinding, i: number) => (
+                    <div key={i} className="border border-neutral-200 dark:border-neutral-700 rounded-lg p-3 space-y-1.5">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300">
+                                {CATEGORY_LABEL[finding.category] || finding.category}
+                            </span>
+                            <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
+                                {FEEDBACK_TYPE_LABEL[finding.feedbackType] || finding.feedbackType}
+                            </span>
+                        </div>
+                        <p className="text-xs font-mono text-neutral-500 dark:text-neutral-400">
+                            {finding.affectedClassIds && finding.affectedClassIds.length > 0
+                                ? `Classes afetadas: ${finding.affectedClassIds.map(className).join(', ')}`
+                                : 'Estrutura geral do projeto'}
+                        </p>
+                        <div className="text-sm text-neutral-800 dark:text-neutral-200"><Paragraphs text={finding.description} /></div>
+                        {finding.hint && (
+                            <div className="flex gap-2 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 p-2.5 text-sm text-amber-900 dark:text-amber-200">
+                                <Lightbulb size={15} className="mt-0.5 shrink-0" />
+                                <div>
+                                    <span className="block text-[11px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">Como avançar</span>
+                                    <Paragraphs text={finding.hint} />
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                ))
+            )}
+        </div>
+    );
 }
 
 const SIZE_KEY = 'osv.tutorPanelSize';
@@ -107,6 +150,9 @@ export default function TutorPanel({ projectId, onClose, getStructure, initialTa
         mq.addEventListener('change', on);
         return () => mq.removeEventListener('change', on);
     }, []);
+    // Maximizado: conteúdo com no máximo 1200px de largura, centralizado (linhas longas cansam a leitura).
+    const centered = wide && panel.maximized ? 'px-[max(1rem,calc((100%-1200px)/2))]' : '';
+    const [openLogId, setOpenLogId] = useState<string | null>(null);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     // A caixa de texto cresce com o conteúdo, até um limite (depois rola).
     useEffect(() => {
@@ -246,7 +292,7 @@ export default function TutorPanel({ projectId, onClose, getStructure, initialTa
                     </div>
 
                     {tab === 'review' && (
-                        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                        <div className={`flex-1 overflow-y-auto p-4 space-y-4 ${centered}`}>
                             <button
                                 onClick={handleReview}
                                 disabled={reviewing}
@@ -260,51 +306,13 @@ export default function TutorPanel({ projectId, onClose, getStructure, initialTa
                                 <div className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 rounded-lg p-3">{reviewError}</div>
                             )}
 
-                            {review && (
-                                <div className="space-y-3">
-                                    <div className="text-sm text-neutral-700 dark:text-neutral-300 bg-neutral-100 dark:bg-neutral-800 rounded-lg p-3">
-                                        <Paragraphs text={review.summary} />
-                                    </div>
-
-                                    {review.findings.length === 0 ? (
-                                        <p className="text-sm text-emerald-600 dark:text-emerald-400">Nenhum problema identificado nesta revisão.</p>
-                                    ) : (
-                                        review.findings.map((finding: ReviewFinding, i: number) => (
-                                            <div key={i} className="border border-neutral-200 dark:border-neutral-700 rounded-lg p-3 space-y-1.5">
-                                                <div className="flex items-center gap-1.5 flex-wrap">
-                                                    <span className="text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300">
-                                                        {CATEGORY_LABEL[finding.category] || finding.category}
-                                                    </span>
-                                                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
-                                                        {FEEDBACK_TYPE_LABEL[finding.feedbackType] || finding.feedbackType}
-                                                    </span>
-                                                </div>
-                                                <p className="text-xs font-mono text-neutral-500 dark:text-neutral-400">
-                                                    {finding.affectedClassIds && finding.affectedClassIds.length > 0
-                                                        ? `Classes afetadas: ${finding.affectedClassIds.map(className).join(', ')}`
-                                                        : 'Estrutura geral do projeto'}
-                                                </p>
-                                                <div className="text-sm text-neutral-800 dark:text-neutral-200"><Paragraphs text={finding.description} /></div>
-                                                {finding.hint && (
-                                                    <div className="flex gap-2 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 p-2.5 text-sm text-amber-900 dark:text-amber-200">
-                                                        <Lightbulb size={15} className="mt-0.5 shrink-0" />
-                                                        <div>
-                                                            <span className="block text-[11px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">Como avançar</span>
-                                                            <Paragraphs text={finding.hint} />
-                                                        </div>
-                                                    </div>
-                                                )}
-                                            </div>
-                                        ))
-                                    )}
-                                </div>
-                            )}
+                            {review && <ReviewResult review={review} className={className} />}
                         </div>
                     )}
 
                     {tab === 'chat' && (
                         <>
-                            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                            <div className={`flex-1 overflow-y-auto p-4 space-y-3 ${centered}`}>
                                 {messages.length === 0 && (
                                     <p className="text-sm text-neutral-500 dark:text-neutral-400 text-center pt-8">
                                         Pergunte algo sobre a sua modelagem — por exemplo, "por que minha subclasse não pode acessar este atributo?".
@@ -333,7 +341,7 @@ export default function TutorPanel({ projectId, onClose, getStructure, initialTa
                                     <div className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 rounded-lg p-3">{askError}</div>
                                 )}
                             </div>
-                            <form onSubmit={handleAsk} className="p-3 border-t border-neutral-200 dark:border-neutral-700 space-y-1">
+                            <form onSubmit={handleAsk} className={`p-3 border-t border-neutral-200 dark:border-neutral-700 space-y-1 ${centered}`}>
                                 <div className="flex items-end gap-2">
                                     <textarea
                                         ref={textareaRef}
@@ -364,7 +372,7 @@ export default function TutorPanel({ projectId, onClose, getStructure, initialTa
                     )}
 
                     {tab === 'history' && (
-                        <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                        <div className={`flex-1 overflow-y-auto p-4 space-y-3 ${centered}`}>
                             <div className="flex items-center justify-between">
                                 <p className="text-xs text-neutral-500 dark:text-neutral-400">
                                     Registro de interações usado como instrumento de coleta do teste exploratório.
@@ -390,36 +398,68 @@ export default function TutorPanel({ projectId, onClose, getStructure, initialTa
                                 </div>
                             )}
 
-                            {logs.map((log) => (
-                                <div key={log.id} className="border border-neutral-200 dark:border-neutral-700 rounded-lg p-3 space-y-1.5">
-                                    <div className="flex items-center justify-between gap-2">
-                                        <span className={`text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full ${log.mode === 'REVIEW' ? 'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300' : 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'}`}>
-                                            {log.mode === 'REVIEW' ? 'Avaliação geral' : 'Pergunta pontual'}
-                                        </span>
-                                        <span className="text-[11px] text-neutral-400 dark:text-neutral-500">
-                                            {new Date(log.createdAt).toLocaleString('pt-BR')}
-                                        </span>
-                                    </div>
-                                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400">{log.user?.name || log.user?.email}</p>
-                                    {log.question && (
-                                        <p className="text-sm text-neutral-800 dark:text-neutral-200"><span className="font-medium">Pergunta:</span> {log.question}</p>
-                                    )}
-                                    {log.mode === 'ASK' ? (
-                                        <div className="text-sm text-neutral-700 dark:text-neutral-300">
-                                            <Paragraphs text={(log.response as AskTutorResponse).answer} />
-                                        </div>
-                                    ) : (
-                                        <>
-                                            <div className="text-sm text-neutral-700 dark:text-neutral-300">
-                                                <Paragraphs text={(log.response as ReviewProjectResponse).summary} />
+                            {logs.map((log) => {
+                                const isOpen = openLogId === log.id;
+                                const isReview = log.mode === 'REVIEW';
+                                const review = isReview ? log.response as ReviewProjectResponse : null;
+                                const ask = !isReview ? log.response as AskTutorResponse : null;
+                                // nomes das classes como estavam quando a avaliação foi feita
+                                const snapName = (cid: string) => {
+                                    const st = log.structureSnapshot as { modules?: { packages?: { classes?: { id: string; name: string }[] }[] }[] } | undefined;
+                                    for (const m of st?.modules ?? []) for (const p of m.packages ?? []) for (const c of p.classes ?? []) if (c.id === cid) return c.name;
+                                    return className(cid);
+                                };
+                                return (
+                                    <div key={log.id} className={`border rounded-lg transition ${isOpen ? 'border-blue-300 dark:border-blue-800' : 'border-neutral-200 dark:border-neutral-700'}`}>
+                                        <button
+                                            type="button"
+                                            onClick={() => setOpenLogId(isOpen ? null : log.id)}
+                                            className="w-full text-left p-3 space-y-1.5 cursor-pointer hover:bg-neutral-50 dark:hover:bg-neutral-800/60 rounded-lg"
+                                            title={isOpen ? 'Recolher' : isReview ? 'Ver a avaliação completa, com as sugestões' : 'Ver a resposta completa'}
+                                        >
+                                            <div className="flex items-center justify-between gap-2">
+                                                <span className={`text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full ${isReview ? 'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300' : 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'}`}>
+                                                    {isReview ? 'Avaliação geral' : 'Pergunta pontual'}
+                                                </span>
+                                                <span className="flex items-center gap-1 text-[11px] text-neutral-400 dark:text-neutral-500">
+                                                    {new Date(log.createdAt).toLocaleString('pt-BR')}
+                                                    <ChevronDown size={14} className={`transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                                                </span>
                                             </div>
-                                            <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                                                {(log.response as ReviewProjectResponse).findings.length} achado(s)
-                                            </p>
-                                        </>
-                                    )}
-                                </div>
-                            ))}
+                                            <p className="text-[11px] text-neutral-500 dark:text-neutral-400">{log.user?.name || log.user?.email}</p>
+                                            {log.question && (
+                                                <p className={`text-sm text-neutral-800 dark:text-neutral-200 ${isOpen ? 'whitespace-pre-wrap' : 'line-clamp-2'}`}><span className="font-medium">Pergunta:</span> {log.question}</p>
+                                            )}
+                                            {!isOpen && (
+                                                <p className="text-sm text-neutral-600 dark:text-neutral-400 line-clamp-2">
+                                                    {isReview ? review?.summary : ask?.answer}
+                                                </p>
+                                            )}
+                                            {!isOpen && isReview && (
+                                                <p className="text-[11px] text-blue-600 dark:text-blue-400">
+                                                    {review?.findings.length ?? 0} apontamento(s) · clique para ver a avaliação completa
+                                                </p>
+                                            )}
+                                        </button>
+                                        {isOpen && (
+                                            <div className="px-3 pb-3">
+                                                {isReview && review ? (
+                                                    <ReviewResult review={review} className={snapName} />
+                                                ) : ask ? (
+                                                    <div className="rounded-lg bg-neutral-100 dark:bg-neutral-800 p-3 text-sm text-neutral-800 dark:text-neutral-100">
+                                                        {ask.feedbackType && (
+                                                            <span className="block text-[11px] font-semibold uppercase tracking-wide text-blue-600 dark:text-blue-400 mb-1">
+                                                                {FEEDBACK_TYPE_LABEL[ask.feedbackType] || ask.feedbackType}
+                                                            </span>
+                                                        )}
+                                                        <Paragraphs text={ask.answer} />
+                                                    </div>
+                                                ) : null}
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            })}
                         </div>
                     )}
                 </>

@@ -28,8 +28,8 @@ export default function FormalismToolbar({ view, onView, panelOpen, onTogglePane
     }, [aboutOpen]);
 
     return (
-        // com o painel aberto (360 px à direita), encosta à esquerda dele em vez de ficar por baixo
-        <div className={`absolute top-4 z-30 flex items-center gap-1.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white/95 dark:bg-neutral-800/95 p-1 shadow-lg backdrop-blur ${panelOpen ? 'right-[376px]' : 'left-1/2 -translate-x-1/2'}`}>
+        // com o painel aberto (quase metade da tela, à direita), encosta à esquerda dele em vez de ficar por baixo
+        <div className={`absolute top-4 z-30 flex items-center gap-1.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white/95 dark:bg-neutral-800/95 p-1 shadow-lg backdrop-blur ${panelOpen ? 'right-[calc(max(360px,46vw)+16px)]' : 'left-1/2 -translate-x-1/2'}`}>
             <div className="flex items-center gap-0.5" role="group" aria-label="Forma de ver o modelo">
                 <button className={`${SEG} ${view === 'diagram' ? ON : OFF}`} onClick={() => onView('diagram')} title="Diagrama de classes (onde você edita)">
                     <LayoutGrid size={13} /> Diagrama

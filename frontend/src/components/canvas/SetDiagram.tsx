@@ -126,7 +126,7 @@ export default function SetDiagram({ structure, panelOpen = false }: { structure
     }));
 
     return (
-        <div className={`nowheel absolute inset-0 z-20 overflow-auto bg-neutral-50 dark:bg-neutral-900 ${panelOpen ? 'pr-[360px]' : ''}`}>
+        <div className={`nowheel absolute inset-0 z-20 overflow-auto bg-neutral-50 dark:bg-neutral-900 ${panelOpen ? 'pr-[max(360px,46vw)]' : ''}`}>
             <div className="mx-auto max-w-6xl space-y-5 px-6 pb-28 pt-20">
                 <div className="rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 p-3 text-[12px] leading-snug text-neutral-600 dark:text-neutral-300">
                     <b className="text-neutral-800 dark:text-neutral-100">Como ler:</b> cada contorno é um <b>conjunto</b> (um grupo). O que está dentro
