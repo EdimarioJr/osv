@@ -15,6 +15,7 @@ export const REFERENCE = 'Poornima e Suma (2013)';
 /** Símbolo de cada relação, igual ao da aba "Notação de Conjuntos". */
 export const RELATION_SYMBOL: Record<RelationKind, string> = {
     inheritance: 'R_I',
+    realization: 'R_IM',
     association: 'R_AS',
     aggregation: 'R_AG',
 };
@@ -26,6 +27,11 @@ export const RELATION_PROPERTIES: Record<RelationKind, { reflexive: Prop; symmet
         reflexive: { value: false, plain: 'Uma classe não herda de si mesma.' },
         symmetric: { value: false, plain: 'Se Carro herda de Veiculo, Veiculo não herda de Carro.' },
         transitive: { value: true, plain: 'Se Carro herda de Veiculo e Veiculo de Objeto, Carro também é um Objeto.' },
+    },
+    realization: {
+        reflexive: { value: false, plain: 'Uma interface não implementa a si mesma.' },
+        symmetric: { value: false, plain: 'Se Carro implementa Locavel, Locavel não implementa Carro (só classe implementa interface).' },
+        transitive: { value: false, plain: 'Implementação liga classe a interface, então não encadeia. (Subclasses de Carro também são Locavel, mas isso vem da herança.)' },
     },
     association: {
         reflexive: { value: false, plain: 'Uma classe não se associa a si mesma.' },
@@ -77,12 +83,27 @@ export function derivedInheritancePairs(s: ProjectStructure): [string, string][]
     return pairs;
 }
 
-/** Objetos de uma classe no nível dinâmico. Indefinido = o estudante ainda não contou. */
-export const objectCount = (c: ClassModel) => (typeof c.objects === 'number' ? c.objects : undefined);
+/** Objetos criados diretamente da classe. Indefinido = o estudante ainda não contou. */
+export const objectCount = (c: ClassModel) =>
+    Array.isArray(c.instances) ? c.instances.length : typeof c.objects === 'number' ? c.objects : undefined;
 
-/** Total de objetos: soma por classe quando o estudante contou por classe; senão a contagem geral antiga. */
+/** Nomes dos objetos criados diretamente da classe (projetos antigos só tinham a contagem: o1, o2, ...). */
+export function objectNames(c: ClassModel): string[] {
+    if (Array.isArray(c.instances)) return c.instances.map((o, i) => setName(o.name || `o${i + 1}`));
+    const n = typeof c.objects === 'number' ? c.objects : 0;
+    return Array.from({ length: n }, (_, i) => `o${i + 1}`);
+}
+
+/** Total de objetos distintos: cada objeto é contado só na classe de onde foi criado. */
 export function totalObjects(s: ProjectStructure): number {
     const classes = allClasses(s);
-    if (classes.some(c => typeof c.objects === 'number')) return classes.reduce((a, c) => a + (c.objects ?? 0), 0);
+    if (classes.some(c => objectCount(c) !== undefined)) return classes.reduce((a, c) => a + (objectCount(c) ?? 0), 0);
     return s.objects ?? 0;
+}
+
+/** Interfaces implementadas diretamente por cada classe (realização: from = classe, to = interface). */
+export function interfacesMap(s: ProjectStructure): Map<string, string[]> {
+    const map = new Map<string, string[]>();
+    (s.relations || []).forEach(r => { if (r.type === 'realization') map.set(r.from, [...(map.get(r.from) || []), r.to]); });
+    return map;
 }

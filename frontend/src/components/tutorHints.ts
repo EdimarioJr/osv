@@ -1,5 +1,7 @@
 import type { ProjectStructure } from './canvas/types';
 import { parseAttribute, parseMethod } from './canvas/members';
+import { buildOopModel } from './canvas/oop';
+import { objectCount } from './canvas/formalism';
 
 /**
  * Dicas sutis do bot durante a modelagem. São regras locais (sem chamar o LLM): custam nada, respondem
@@ -73,8 +75,49 @@ export function computeHints(structure: ProjectStructure): Hint[] {
 
     // 7. Contagem de objetos
     if (classes.length >= 3 && (structure.objects ?? 0) === 0) {
-        hints.push({ id: 'objetos', text: 'Já pensou em quantos objetos existiriam na situação descrita no enunciado?' });
+        hints.push({ id: 'objetos', text: 'Já pensou em quais objetos existiriam na situação descrita no enunciado?' });
     }
+
+    // 8 a 14. Herança, interfaces, sobrescrita e instanciação (análise de orientação a objetos)
+    const byId = new Map(classes.map(c => [c.id, c]));
+    const oop = buildOopModel(classes, relations);
+    relations.forEach(r => {
+        const from = byId.get(r.from), to = byId.get(r.to);
+        if (!from || !to) return;
+        if (r.type === 'inheritance' && from.type !== 'interface' && to.type === 'interface') {
+            hints.push({ id: `herda-interface:${r.id}`, text: `${from.name} está herdando de ${to.name}, que é uma interface. Uma classe herda de interface ou implementa uma interface?` });
+        }
+        if (r.type === 'realization' && to.type !== 'interface') {
+            hints.push({ id: `implementa-classe:${r.id}`, text: `${from.name} "implementa" ${to.name}, mas ${to.name} não é interface. Que relação existe de fato entre elas?` });
+        }
+    });
+    classes.forEach(c => {
+        const a = oop.analyze(c.id);
+        if (a.missing.length) {
+            const m = a.missing[0];
+            hints.push({ id: `falta-implementar:${c.id}:${m.signature}`, text: `${c.name} é concreta e recebe ${m.signature} de ${m.fromName} sem corpo. O que aconteceria se alguém criasse um objeto ${c.name} e chamasse esse método?` });
+        }
+        a.methodNotes.forEach((note, i) => {
+            const name = parseMethod(c.methods[i] || '').name;
+            if (note?.kind === 'overload' && note.fromName !== c.name) {
+                hints.push({ id: `sobrecarga:${c.id}:${name}`, text: `${c.name} tem um ${name}(...) com parâmetros diferentes do ${note.target} herdado de ${note.fromName}. A ideia era substituir o comportamento herdado ou ter as duas versões?` });
+            }
+            if (note?.kind === 'abstract-in-concrete') {
+                hints.push({ id: `abstrato-concreta:${c.id}:${name}`, text: `O método ${name} está marcado como abstrato, mas ${c.name} é concreta. Quem daria o comportamento desse método?` });
+            }
+            if (note?.kind === 'private-clash') {
+                hints.push({ id: `privado-sobrescrita:${c.id}:${name}`, text: `${c.name} declara ${name}(...), igual a um método privado de ${note.fromName}. A subclasse enxerga um método privado da superclasse?` });
+            }
+        });
+        a.attributeHides.forEach((from, i) => {
+            if (!from) return;
+            const name = parseAttribute(c.attributes[i] || '').name;
+            hints.push({ id: `esconde:${c.id}:${name}`, text: `${c.name} declara de novo o atributo "${name}", que já vem de ${from}. Um objeto ${c.name} precisa guardar esse dado duas vezes?` });
+        });
+        if (c.type !== 'concrete' && (objectCount(c) ?? 0) > 0) {
+            hints.push({ id: `instancia-abstrata:${c.id}`, text: `Há objetos criados direto de ${c.name}, que é ${c.type === 'interface' ? 'uma interface' : 'abstrata'}. Dá para fazer "new ${c.name}()"? De qual classe esses objetos deveriam ser?` });
+        }
+    });
 
     return hints;
 }

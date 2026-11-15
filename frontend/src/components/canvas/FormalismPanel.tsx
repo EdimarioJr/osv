@@ -1,9 +1,10 @@
 import { X } from 'lucide-react';
 import type { ProjectStructure, RelationKind } from './types';
 import { RELATION_META, CLASS_TYPE_META } from './types';
+import { buildOopModel } from './oop';
 import {
     REFERENCE, RELATION_SYMBOL, RELATION_PROPERTIES, PROPERTY_LABEL,
-    allClasses, attributeNames, methodNames, setName, setOf, derivedInheritancePairs, objectCount, totalObjects,
+    allClasses, attributeNames, methodNames, setName, setOf, derivedInheritancePairs, objectCount, objectNames, totalObjects,
 } from './formalism';
 
 function Block({ title, plain, children }: { title: string; plain: string; children: React.ReactNode }) {
@@ -38,6 +39,7 @@ export default function FormalismPanel({ structure, onClose }: { structure: Proj
     const relations = structure.relations || [];
     const derived = derivedInheritancePairs(structure);
     const counted = classes.filter(c => objectCount(c) !== undefined);
+    const oop = buildOopModel(classes, relations);
 
     return (
         <aside className="nodrag nowheel absolute inset-y-0 right-0 z-30 flex w-[360px] max-w-full flex-col border-l border-neutral-200 dark:border-neutral-700 bg-white/97 dark:bg-neutral-900/97 backdrop-blur shadow-2xl">
@@ -107,6 +109,11 @@ export default function FormalismPanel({ structure, onClose }: { structure: Proj
                                         <span className="font-mono text-neutral-700 dark:text-neutral-200">{derived.map(([a, b]) => `(${nm(a)}, ${nm(b)})`).join(', ')}</span>
                                     </div>
                                 )}
+                                {type === 'realization' && (
+                                    <div className="mt-1 font-sans text-[10px] leading-snug text-neutral-500 dark:text-neutral-400">
+                                        Não está na tabela de {REFERENCE}; segue a realização da UML. Quem implementa uma interface também é um elemento dela: (Carro, Locavel) ∈ R_IM ⇒ Carro ⊂ Locavel.
+                                    </div>
+                                )}
                                 {type === 'association' && pairs.length > 0 && (
                                     <div className="mt-1 font-sans text-[10px] leading-snug text-neutral-500 dark:text-neutral-400">
                                         Por ser simétrica, os pares invertidos também valem:{' '}
@@ -120,14 +127,27 @@ export default function FormalismPanel({ structure, onClose }: { structure: Proj
                     })}
                 </Block>
 
-                <Block title="Classes, nível dinâmico: C = {o1, o2, …}" plain="Quando o programa roda, cada classe vira o conjunto dos objetos criados a partir dela. Conte os objetos no rodapé de cada classe, no canvas.">
+                <Block title="Classes, nível dinâmico: C = {o1, o2, …}" plain="Quando o programa roda, cada classe vira o conjunto dos seus objetos. Os objetos de uma subclasse também são elementos da superclasse (e de cada interface que ela implementa). Crie os objetos no rodapé de cada classe, no canvas.">
                     {classes.map(c => {
-                        const n = objectCount(c);
-                        const objs = n === undefined ? null : n > 6 ? `{o1, o2, …, o${n}}` : setOf(Array.from({ length: n }, (_, i) => `o${i + 1}`));
-                        return <Line key={c.id} label={setName(c.name)} value={objs ?? '(ainda não contado)'} color="#d97706" />;
+                        const a = oop.analyze(c.id);
+                        const own = objectNames(c);
+                        const sub = a.subObjects.flatMap(g => g.objects.map(o => setName(o.name)));
+                        if (objectCount(c) === undefined && !sub.length) return <Line key={c.id} label={setName(c.name)} value="(ainda não contado)" color="#d97706" />;
+                        const all = [...own, ...sub];
+                        return (
+                            <div key={c.id}>
+                                <Line label={setName(c.name)} value={all.length > 8 ? `{${all.slice(0, 8).join(', ')}, …}` : setOf(all)} color="#d97706" />
+                                {sub.length > 0 && (
+                                    <div className="pl-3 font-sans text-[10px] text-neutral-500 dark:text-neutral-400">
+                                        |{setName(c.name)}| = {own.length} próprios + {sub.length} de {a.subObjects.map(g => setName(g.className)).join(', ')}
+                                    </div>
+                                )}
+                            </div>
+                        );
                     })}
                     <div className="pt-1 font-sans text-[11px] text-neutral-600 dark:text-neutral-300">
-                        Total de objetos: <b className="font-mono">{totalObjects(structure)}</b>
+                        Total de objetos distintos: <b className="font-mono">{totalObjects(structure)}</b>
+                        <span className="text-neutral-400"> (cada objeto conta uma vez, na classe de onde foi criado)</span>
                         {counted.length === 0 && classes.length > 0 && <span className="text-neutral-400"> (contagem geral, sem separar por classe)</span>}
                     </div>
                 </Block>

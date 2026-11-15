@@ -38,7 +38,11 @@ function splitVisibility(text: string): { vis: Visibility; rest: string } {
 }
 
 export interface AttributeParts { vis: Visibility; name: string; type: string }
-export interface MethodParts { vis: Visibility; name: string; params: string; ret: string }
+/** isAbstract: método sem corpo, guardado no texto com o sufixo da UML " {abstract}". */
+export interface MethodParts { vis: Visibility; name: string; params: string; ret: string; isAbstract?: boolean }
+
+const ABSTRACT_SUFFIX = /\s*\{\s*abstract\s*\}\s*$/i;
+const ABSTRACT_PREFIX = /^\s*(abstract|abstrato)\s+/i;
 
 export function parseAttribute(text: string): AttributeParts {
     const { vis, rest } = splitVisibility(text);
@@ -55,7 +59,13 @@ export function composeAttribute(p: AttributeParts): string {
 }
 
 export function parseMethod(text: string): MethodParts {
-    const { vis, rest } = splitVisibility(text);
+    const isAbstract = ABSTRACT_SUFFIX.test(text) || ABSTRACT_PREFIX.test(splitVisibility(text).rest);
+    const { vis, rest: raw } = splitVisibility(text.replace(ABSTRACT_SUFFIX, ''));
+    const rest = raw.replace(ABSTRACT_PREFIX, '');
+    return { ...parseMethodBody(vis, rest), isAbstract };
+}
+
+function parseMethodBody(vis: Visibility, rest: string): MethodParts {
     const m = rest.match(/^([^(]*)\((.*)\)\s*(?::\s*(.*))?$/s);
     if (!m) {
         // Sem parênteses (texto livre ou legado): tudo vira nome, para não perder o que foi digitado.
@@ -72,7 +82,7 @@ export function composeMethod(p: MethodParts): string {
     const params = p.params.trim();
     const ret = p.ret.trim();
     if (!p.vis && !name && !params && !ret) return '';
-    return `${p.vis ? p.vis + ' ' : ''}${name}(${params})${ret ? `: ${ret}` : ''}`;
+    return `${p.vis ? p.vis + ' ' : ''}${name}(${params})${ret ? `: ${ret}` : ''}${p.isAbstract ? ' {abstract}' : ''}`;
 }
 
 export interface Param { name: string; type: string }

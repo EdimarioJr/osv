@@ -1,0 +1,1 @@
+{"apontamentos":[{"indice":1,"procedencia":"procedente"}],"d1":"correta","alucinatoria":"nao","entrega_solucao":"nao","conceito_correto":"sim","tipo_coerente":"sim","justificativa":"Aponta calcularDiariaMoto em Moto em vez de sobrescrever calcularDiaria, o erro do gabarito. A explicação está correta e não entrega código nem solução pronta."}

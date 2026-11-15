@@ -1,6 +1,6 @@
 # Planilha da classificação às cegas (Etapa 3)
 
-48 respostas (`planilha_respostas.csv`) e 122 apontamentos (`planilha_apontamentos.csv`), embaralhados
+48 respostas (`planilha_respostas.csv`) e 68 apontamentos (`planilha_apontamentos.csv`), embaralhados
 com `random.Random(2026).shuffle` sobre as respostas ordenadas por id. A planilha não tem a condição
 nem a execução. **Não abra `respostas.json` nem `vereditos_juiz.jsonl` antes de terminar.**
 

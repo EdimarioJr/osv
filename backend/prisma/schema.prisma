@@ -58,6 +58,7 @@ model User {
   projects         UserOnProjects[]
   tutorInteractions TutorInteraction[]
   projectVersions  ProjectVersion[]
+  tutorFailures    TutorFailure[]
   passwordRecoveryToken String? @unique
   passwordRecoveryTokenExpires DateTime?
   /// Preferência do estudante: o bot do tutor pode soltar dicas automáticas durante a modelagem.
@@ -75,6 +76,7 @@ model Project {
   status      ProjectStatus @default(EM_ANDAMENTO)
   tutorInteractions TutorInteraction[]
   versions    ProjectVersion[]
+  tutorFailures TutorFailure[]
 }
 
 // RF-T09: versão do projeto registrada a cada salvamento (data, hora e estrutura),
@@ -126,6 +128,22 @@ model TutorInteraction {
   createdAt            DateTime @default(now())
 
   @@map("TutorInteractions")
+}
+
+// Falha do tutor: chamada ao LLM ou resposta fora do formato depois de duas tentativas.
+// Indicador de viabilidade da Etapa 4 (falhas de chamada à API). Tabela própria: não altera colunas do OSV.
+model TutorFailure {
+  id         String   @id @default(uuid()) @map("UniqueID")
+  project    Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  project_id String
+  user       User     @relation(fields: [user_id], references: [id])
+  user_id    String
+  mode       TutorInteractionMode
+  reason     String
+  createdAt  DateTime @default(now())
+
+  @@index([project_id, createdAt])
+  @@map("TutorFailures")
 }
 
 model UserOnProjects {

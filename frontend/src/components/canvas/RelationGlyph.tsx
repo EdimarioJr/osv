@@ -12,6 +12,12 @@ export default function RelationGlyph({ type, width = 44 }: { type: RelationKind
                     <path d="M42,8 L30,2 L30,14 Z" fill="white" stroke={color} strokeWidth="1.8" strokeLinejoin="round" />
                 </>
             )}
+            {type === 'realization' && (
+                <>
+                    <line x1="2" y1="8" x2="30" y2="8" stroke={color} strokeWidth="2" strokeDasharray="4 3" />
+                    <path d="M42,8 L30,2 L30,14 Z" fill="white" stroke={color} strokeWidth="1.8" strokeLinejoin="round" />
+                </>
+            )}
             {type === 'aggregation' && (
                 <>
                     <line x1="2" y1="8" x2="26" y2="8" stroke={color} strokeWidth="2" />

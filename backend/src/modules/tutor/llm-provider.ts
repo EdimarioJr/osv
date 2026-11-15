@@ -1,7 +1,12 @@
 export interface LLMProvider {
-  generate(systemPrompt: string, userPrompt: string): Promise<string>;
+  /**
+   * `schema` (opcional): esquema JSON da resposta. No Gemini, ativa a saída estruturada
+   * (responseMimeType application/json + responseSchema). Provedores sem esse recurso o ignoram;
+   * em todos os casos a resposta é validada depois (validarAsk/validarReview).
+   */
+  generate(systemPrompt: string, userPrompt: string, schema?: object): Promise<string>;
   /** Identificação do provedor e dos parâmetros, para registrar nos resultados da Etapa 3. */
-  describe(): { provider: string; model: string; maxOutputTokens: number };
+  describe(): { provider: string; model: string; maxOutputTokens: number; structuredOutput?: boolean };
   /** Detalhes da última chamada (motivo de término e uso de tokens), quando o provedor informa. */
   ultimoDetalhe?(): Record<string, unknown> | null;
 }
@@ -22,7 +27,7 @@ class AnthropicProvider implements LLMProvider {
     this.model = model;
   }
 
-  async generate(systemPrompt: string, userPrompt: string): Promise<string> {
+  async generate(systemPrompt: string, userPrompt: string, _schema?: object): Promise<string> {
     const response = await this.client.messages.create({
       model: this.model,
       max_tokens: MAX_OUTPUT_TOKENS,
@@ -34,7 +39,7 @@ class AnthropicProvider implements LLMProvider {
   }
 
   describe() {
-    return { provider: 'anthropic', model: this.model, maxOutputTokens: MAX_OUTPUT_TOKENS };
+    return { provider: 'anthropic', model: this.model, maxOutputTokens: MAX_OUTPUT_TOKENS, structuredOutput: false };
   }
 }
 
@@ -49,11 +54,14 @@ class GeminiProvider implements LLMProvider {
     this.modelName = modelName;
   }
 
-  async generate(systemPrompt: string, userPrompt: string): Promise<string> {
+  async generate(systemPrompt: string, userPrompt: string, schema?: object): Promise<string> {
     const model = this.client.getGenerativeModel({
       model: this.modelName,
       systemInstruction: systemPrompt,
-      generationConfig: { maxOutputTokens: GEMINI_MAX_OUTPUT_TOKENS },
+      generationConfig: {
+        maxOutputTokens: GEMINI_MAX_OUTPUT_TOKENS,
+        ...(schema ? { responseMimeType: 'application/json', responseSchema: schema as any } : {}),
+      },
     });
     const result = await model.generateContent(userPrompt);
     this.detalhe = {
@@ -68,7 +76,7 @@ class GeminiProvider implements LLMProvider {
   }
 
   describe() {
-    return { provider: 'gemini', model: this.modelName, maxOutputTokens: GEMINI_MAX_OUTPUT_TOKENS };
+    return { provider: 'gemini', model: this.modelName, maxOutputTokens: GEMINI_MAX_OUTPUT_TOKENS, structuredOutput: true };
   }
 }
 

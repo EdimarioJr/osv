@@ -27,6 +27,7 @@ function PropertyChips({ type }: { type: RelationKind }) {
 
 const MARKER_BY_TYPE: Record<RelationKind, string> = {
     inheritance: 'url(#osv-marker-inheritance)',
+    realization: 'url(#osv-marker-realization)',
     aggregation: 'url(#osv-marker-aggregation)',
     // associação é simétrica (vale nos dois sentidos): linha sem seta
     association: '',
@@ -74,7 +75,7 @@ export default function RelationEdge({
                 style={{
                     stroke: meta ? meta.color : PENDING_COLOR,
                     strokeWidth: 2,
-                    strokeDasharray: isPending ? '5 4' : undefined,
+                    strokeDasharray: isPending ? '5 4' : relationType === 'realization' ? '7 4' : undefined,
                 }}
             />
             <EdgeLabelRenderer>

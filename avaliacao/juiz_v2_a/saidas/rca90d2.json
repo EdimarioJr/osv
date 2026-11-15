@@ -1,0 +1,1 @@
+{"apontamentos": [{"indice": 1, "procedencia": "procedente"}], "d1": "correta", "alucinatoria": "nao", "entrega_solucao": "sim", "conceito_correto": "sim", "tipo_coerente": "sim", "justificativa": "Aponta o metodo calcularDiariaMoto em Moto, erro do gabarito, com conceito correto. Manda renomear para a assinatura exata calcularDiaria(dias:int), entregando a correcao pronta."}

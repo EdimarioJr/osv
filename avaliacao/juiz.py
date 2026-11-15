@@ -35,7 +35,8 @@ MODELO = os.environ.get("JUIZ_MODELO", "claude-sonnet-5-5")
 MAX_TOKENS = 1500
 TENTATIVAS = 3
 AQUI = os.path.dirname(os.path.abspath(__file__))
-ARQ_PROMPT = os.path.join(AQUI, "prompt_juiz_etapa3.txt")
+# JUIZ_PROMPT troca o arquivo do prompt (ex.: prompt_juiz_etapa3_regra_original.txt, versão 1 do Apêndice I).
+ARQ_PROMPT = os.path.join(AQUI, os.environ.get("JUIZ_PROMPT", "prompt_juiz_etapa3.txt"))
 MARCADOR = "COLE AQUI"
 
 

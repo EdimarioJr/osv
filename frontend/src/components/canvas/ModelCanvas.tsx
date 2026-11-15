@@ -46,7 +46,24 @@ import {
     type RelationEdgeData,
 } from './adapter';
 import type { CanvasActions } from './actions';
-import type { ProjectStructure } from './types';
+import type { ClassKind, ProjectStructure, RelationKind } from './types';
+import { buildOopModel, type OopClass } from './oop';
+
+/** Herança e implementação têm regras de tipo: classe herda de classe, interface estende interface, classe implementa interface. */
+function relationProblem(type: RelationKind, source?: Node, target?: Node): string | null {
+    const st = source?.data.classType as ClassKind | undefined;
+    const tt = target?.data.classType as ClassKind | undefined;
+    if (!st || !tt) return null;
+    if (type === 'inheritance') {
+        if (st === 'interface' && tt !== 'interface') return 'Uma interface só pode estender outra interface.';
+        if (st !== 'interface' && tt === 'interface') return 'Classe não herda de interface: use "Implementa".';
+    }
+    if (type === 'realization') {
+        if (tt !== 'interface') return 'Só dá para implementar uma interface. Para herdar de uma classe, use "Herança".';
+        if (st === 'interface') return 'Interface não implementa outra: use "Herança" (uma interface estende a outra).';
+    }
+    return null;
+}
 
 function isPointInsideNode(point: { x: number; y: number }, node: Node, nodesById?: Map<string, Node>): boolean {
     const abs = nodesById ? getAbsolutePosition(node, nodesById) : node.position;
@@ -212,6 +229,8 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
                     ((e.source === id && e.target === superId) || (e.source === superId && e.target === id))
                     && !((e.data as RelationEdgeData | undefined)?.relationType === 'inheritance' && e.source === id));
                 if (clash) { showHint('Essas classes já têm outra relação. Remova-a antes de definir a herança.'); return; }
+                const problem = relationProblem('inheritance', nodesRef.current.find(n => n.id === id), nodesRef.current.find(n => n.id === superId));
+                if (problem) { showHint(problem); return; }
             }
             setEdges(eds => {
                 const rest = eds.filter(e => !(e.source === id && (e.data as RelationEdgeData | undefined)?.relationType === 'inheritance'));
@@ -256,10 +275,33 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
         setClassType: (id, type) => setNodes(nds => nds.map(n => n.id === id ? { ...n, data: { ...n.data, classType: type } } : n)),
         setAttributes: (id, attributes) => setNodes(nds => nds.map(n => n.id === id ? { ...n, data: { ...n.data, attributes } } : n)),
         setMethods: (id, methods) => setNodes(nds => nds.map(n => n.id === id ? { ...n, data: { ...n.data, methods } } : n)),
-        setObjects: (id, objects) => setNodes(nds => nds.map(n => n.id === id ? { ...n, data: { ...n.data, objects: objects ?? undefined } } : n)),
+        setInstances: (id, instances) => setNodes(nds => nds.map(n => n.id === id ? { ...n, data: { ...n.data, instances } } : n)),
+
+        addInterface: (id, interfaceId) => {
+            if (id === interfaceId) return;
+            const clash = edgesRef.current.find(e => (e.source === id && e.target === interfaceId) || (e.source === interfaceId && e.target === id));
+            if (clash) { showHint('Essas classes já têm uma relação. Clique no rótulo dela para trocar o tipo.'); return; }
+            const problem = relationProblem('realization', nodesRef.current.find(n => n.id === id), nodesRef.current.find(n => n.id === interfaceId));
+            if (problem) { showHint(problem); return; }
+            setEdges(eds => [...eds, {
+                id: `r${Date.now()}`,
+                type: 'relationEdge',
+                source: id,
+                target: interfaceId,
+                sourceHandle: 't',
+                targetHandle: 'b',
+                data: { relationType: 'realization' } as RelationEdgeData,
+            }]);
+        },
+        removeInterface: (id, interfaceId) => setEdges(eds => eds.filter(e =>
+            !(e.source === id && e.target === interfaceId && (e.data as RelationEdgeData | undefined)?.relationType === 'realization'))),
 
         setRelationType: (id, type) => {
             const edge = edgesRef.current.find(e => e.id === id);
+            if (edge) {
+                const problem = relationProblem(type, nodesRef.current.find(n => n.id === edge.source), nodesRef.current.find(n => n.id === edge.target));
+                if (problem) { showHint(problem); return false; }
+            }
             if (edge && type === 'inheritance') {
                 const others = edgesRef.current.filter(e => e.id !== id && (e.data as RelationEdgeData | undefined)?.relationType === 'inheritance');
                 if (others.some(e => e.source === edge.source)) {
@@ -283,48 +325,47 @@ function ModelCanvasInner({ structure, onChange }: ModelCanvasProps) {
 
     const nodesWithActions = useMemo(() => {
         const classNodes = nodes.filter(n => n.type === 'classNode');
-        const byId = new Map(classNodes.map(n => [n.id, n]));
-        const nameOf = (id: string) => String(byId.get(id)?.data.name || '');
+        const nameOf = (id: string) => String(classNodes.find(c => c.id === id)?.data.name || '');
         // Nomes das classes: oferecidos como tipo nas listas de atributo/retorno
         const classNames = classNodes.map(n => String(n.data.name || '')).filter(Boolean);
-        // Herança: source = subclasse, target = superclasse
-        const superOf = new Map<string, string>();
-        edges.forEach(e => {
-            if ((e.data as RelationEdgeData | undefined)?.relationType === 'inheritance' && byId.has(e.source) && byId.has(e.target)) superOf.set(e.source, e.target);
-        });
-        const ancestors = (id: string) => {
-            const out: string[] = [];
-            const seen = new Set([id]);
-            let cur = superOf.get(id);
-            while (cur && !seen.has(cur)) { out.push(cur); seen.add(cur); cur = superOf.get(cur); }
-            return out;
-        };
+        const oop = buildOopModel(
+            classNodes.map(n => ({
+                id: n.id,
+                name: String(n.data.name || ''),
+                type: (n.data.classType as ClassKind) || 'concrete',
+                attributes: (n.data.attributes as string[]) || [],
+                methods: (n.data.methods as string[]) || [],
+                instances: n.data.instances as OopClass['instances'],
+            })),
+            edges.map(e => ({ type: (e.data as RelationEdgeData | undefined)?.relationType, from: e.source, to: e.target })),
+        );
         // Notação de conjuntos dos contêineres: M = {pacotes}, P = {classes}
         const childNames = (id: string) => nodes.filter(k => k.parentId === id).map(k => setName(String(k.data.name || '')));
         return nodes.map(n => {
             if (n.type === 'moduleNode') return { ...n, data: { ...n.data, actions, showSets, formula: `M = ${setOf(childNames(n.id))}` } };
             if (n.type === 'packageNode') return { ...n, data: { ...n.data, actions, showSets, formula: `P = ${setOf(childNames(n.id))}` } };
             if (n.type !== 'classNode') return { ...n, data: { ...n.data, actions } };
-            const anc = ancestors(n.id);
-            const superId = superOf.get(n.id);
+            const analysis = oop.analyze(n.id);
+            const isInterface = n.data.classType === 'interface';
+            const option = (c: Node) => ({ id: c.id, name: String(c.data.name || '(sem nome)') });
             return {
                 ...n,
                 data: {
                     ...n.data,
                     actions,
                     showSets,
-                    ancestors: anc.map(nameOf),
+                    analysis,
+                    ancestors: analysis.ancestorIds.map(nameOf),
                     classNames,
-                    superclass: superId ? { id: superId, name: nameOf(superId) } : null,
-                    // não oferece a si mesma nem as descendentes (evita ciclo)
+                    superclass: analysis.superId ? { id: analysis.superId, name: nameOf(analysis.superId) } : null,
+                    // classe estende classe e interface estende interface; não oferece a si mesma nem as descendentes (evita ciclo)
                     superOptions: classNodes
-                        .filter(c => c.id !== n.id && !ancestors(c.id).includes(n.id))
-                        .map(c => ({ id: c.id, name: String(c.data.name || '(sem nome)') })),
-                    inherited: anc.map(a => ({
-                        from: nameOf(a),
-                        attributes: ((byId.get(a)!.data.attributes as string[]) || []).filter(x => x.trim()),
-                        methods: ((byId.get(a)!.data.methods as string[]) || []).filter(x => x.trim()),
-                    })),
+                        .filter(c => c.id !== n.id && (c.data.classType === 'interface') === isInterface && !oop.ancestorsOf(c.id).includes(n.id))
+                        .map(option),
+                    interfaces: analysis.interfaceIds.map(i => ({ id: i, name: nameOf(i) })),
+                    interfaceOptions: isInterface ? [] : classNodes
+                        .filter(c => c.data.classType === 'interface' && !analysis.interfaceIds.includes(c.id))
+                        .map(option),
                 },
             };
         });

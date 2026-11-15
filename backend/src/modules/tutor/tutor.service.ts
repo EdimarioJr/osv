@@ -4,7 +4,7 @@ import { TUTOR_SYSTEM_KNOWLEDGE } from './knowledge-base';
 import { TutorRepository } from './tutor.repository';
 import {
   buildAskPrompt, buildReviewPrompt, safeParseJson, topicFromQuestionCategory, structureFingerprint, isStructureLike,
-  normalizeRequestedHelpType,
+  normalizeRequestedHelpType, ASK_SCHEMA, REVIEW_SCHEMA, validarAsk, validarReview, semDadosPessoais,
 } from './tutor.prompts';
 import type { AskResponseDTO, ReviewResponseDTO } from './tutor.types';
 
@@ -30,12 +30,10 @@ export class TutorService {
     const fromClient = isStructureLike(clientStructure);
     const structure = fromClient ? clientStructure : saved;
     const unsavedChanges = fromClient ? structureFingerprint(clientStructure) !== structureFingerprint(saved) : false;
-    const provider = getLLMProvider();
-
-    const userPrompt = buildAskPrompt(structure, question);
-
-    const raw = await provider.generate(TUTOR_SYSTEM_KNOWLEDGE, userPrompt);
-    const result = safeParseJson<AskResponseDTO>(raw);
+    // Guardrail de entrada: e-mail, CPF e telefone saem da pergunta antes de ir ao provedor (RNF-T03).
+    const userPrompt = buildAskPrompt(structure, semDadosPessoais(question));
+    const { resposta: result } = await this.gerarValidado<AskResponseDTO>(
+      projectId, userId, 'ASK', userPrompt, ASK_SCHEMA, (r) => validarAsk(r, structure));
 
     await this.logSafely({
       projectId,
@@ -59,12 +57,9 @@ export class TutorService {
 
   async review(projectId: string, userId: string): Promise<ReviewResponseDTO> {
     const structure = await this.getProjectStructure(projectId);
-    const provider = getLLMProvider();
-
     const userPrompt = buildReviewPrompt(structure);
-
-    const raw = await provider.generate(TUTOR_SYSTEM_KNOWLEDGE, userPrompt);
-    const result = safeParseJson<ReviewResponseDTO>(raw);
+    const { resposta: result } = await this.gerarValidado<ReviewResponseDTO>(
+      projectId, userId, 'REVIEW', userPrompt, REVIEW_SCHEMA, (r) => validarReview(r, structure));
 
     // Agregar todos os IDs de classes afetadas dos findings
     const allAffectedIds = Array.from(new Set(
@@ -82,6 +77,32 @@ export class TutorService {
     });
 
     return result;
+  }
+
+  /**
+   * Guardrail de saída: chama o LLM com o esquema de resposta, interpreta o JSON e valida as regras.
+   * Se a resposta vier fora do formato ou das regras, tenta mais uma vez; se falhar de novo, registra a
+   * falha (para os indicadores de viabilidade da Etapa 4) e lança erro (o controller responde 502).
+   */
+  private async gerarValidado<T>(
+    projectId: string, userId: string, mode: 'ASK' | 'REVIEW', userPrompt: string, schema: object,
+    validar: (r: unknown) => { resposta: any; idsRemovidos: string[] },
+  ): Promise<{ resposta: T; idsRemovidos: string[] }> {
+    const provider = getLLMProvider();
+    let ultimoErro = '';
+    for (let tentativa = 1; tentativa <= 2; tentativa++) {
+      try {
+        const raw = await provider.generate(TUTOR_SYSTEM_KNOWLEDGE, userPrompt, schema);
+        const v = validar(safeParseJson<unknown>(raw));
+        if (v.idsRemovidos.length) console.warn('[tutor] ids de classe inexistentes retirados:', v.idsRemovidos);
+        return v as { resposta: T; idsRemovidos: string[] };
+      } catch (error: any) {
+        ultimoErro = String(error?.message ?? error);
+      }
+    }
+    await this.tutorRepository.logFailure({ projectId, userId, mode, reason: ultimoErro.slice(0, 500) })
+      .catch((e) => console.error('[tutor] Falha ao registrar falha:', e));
+    throw new Error('Resposta do tutor fora do formato após duas tentativas: ' + ultimoErro);
   }
 
   async listLogs(projectId: string) {

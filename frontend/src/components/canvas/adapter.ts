@@ -7,7 +7,9 @@ import type {
     RelationModel,
     ClassKind,
     RelationKind,
+    ObjectModel,
 } from './types';
+import { suggestObjectName } from './oop';
 
 export interface ModuleNodeData extends Record<string, unknown> {
     kind: 'module';
@@ -23,7 +25,8 @@ export interface ClassNodeData extends Record<string, unknown> {
     classType: ClassKind;
     attributes: string[];
     methods: string[];
-    objects?: number;
+    /** Objetos criados desta classe. Indefinido = ainda não contou. */
+    instances?: ObjectModel[];
 }
 export interface RelationEdgeData extends Record<string, unknown> {
     /** Indefinido = relação recém-criada, aguardando o usuário escolher o tipo. */
@@ -142,9 +145,19 @@ export function fitContainers(nodes: Node[]): Node[] | null {
 
 const RELATION_LABELS: Record<RelationKind, string> = {
     inheritance: 'Herança',
+    realization: 'Implementa',
     association: 'Associação',
     aggregation: 'Agregação',
 };
+
+/** Objetos da classe; projetos antigos só guardavam a contagem, então cria objetos sem estado com nomes sugeridos. */
+function instancesOf(cls: ClassModel): ObjectModel[] | undefined {
+    if (Array.isArray(cls.instances)) return cls.instances;
+    if (typeof cls.objects !== 'number') return undefined;
+    const out: ObjectModel[] = [];
+    for (let i = 0; i < cls.objects; i++) out.push({ id: `${cls.id}-o${i + 1}`, name: suggestObjectName(cls.name, out), values: {} });
+    return out;
+}
 
 export function structureToFlow(structure: ProjectStructure): { nodes: Node[]; edges: Edge[] } {
     const nodes: Node[] = [];
@@ -189,7 +202,7 @@ export function structureToFlow(structure: ProjectStructure): { nodes: Node[]; e
                         classType: cls.type,
                         attributes: cls.attributes || [],
                         methods: cls.methods || [],
-                        objects: cls.objects,
+                        instances: instancesOf(cls),
                     } as ClassNodeData,
                 });
             });
@@ -226,7 +239,7 @@ export function flowToStructure(nodes: Node[], edges: Edge[], previous: ProjectS
             methods: data.methods,
             position: node.position,
             size: { width: Number(node.width ?? CLASS_WIDTH) },
-            ...(typeof data.objects === 'number' ? { objects: data.objects } : {}),
+            ...(Array.isArray(data.instances) ? { instances: data.instances, objects: data.instances.length } : {}),
         });
         classesByPackage.set(node.parentId || '', list);
     });

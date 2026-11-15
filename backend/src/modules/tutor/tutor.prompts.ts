@@ -65,12 +65,26 @@ export function safeParseJson<T>(raw: string): T {
  * Montagem dos prompts de usuário, compartilhada pelo TutorService e pelo executor da Etapa 3
  * (src/scripts/etapa3.ts), para que a avaliação use exatamente a mesma camada do tutor.
  */
+/**
+ * O texto do estudante (estrutura e pergunta) vai entre marcadores, como dado e não como instrução
+ * (delimitação; Hines et al., 2024). Marcadores imitados dentro do texto do estudante são removidos.
+ */
+const MARCADORES = /<\/?(estrutura_do_estudante|pergunta_do_estudante)>/gi;
+export const limparMarcadores = (texto: string) => texto.replace(MARCADORES, '');
+
+function blocoEstrutura(structure: unknown): string[] {
+  return ['<estrutura_do_estudante>', limparMarcadores(JSON.stringify(structure, null, 2)), '</estrutura_do_estudante>'];
+}
+
 export function buildAskPrompt(structure: unknown, question: string): string {
   return [
     'Estrutura JSON atual do projeto do estudante:',
-    JSON.stringify(structure, null, 2),
+    ...blocoEstrutura(structure),
     '',
-    `Pergunta do estudante: "${question}"`,
+    'Pergunta do estudante:',
+    '<pergunta_do_estudante>',
+    limparMarcadores(question),
+    '</pergunta_do_estudante>',
     '',
     ASK_RESPONSE_FORMAT,
   ].join('\n');
@@ -97,7 +111,7 @@ export function buildReviewPrompt(structure: unknown, withKnowledgeBase = true):
     ...instruction,
     '',
     'Estrutura JSON do projeto:',
-    JSON.stringify(structure, null, 2),
+    ...blocoEstrutura(structure),
     '',
     REVIEW_RESPONSE_FORMAT,
   ].join('\n');
@@ -144,4 +158,121 @@ export function structureFingerprint(structure: any): string {
 /** Aceita a estrutura enviada pela tela só se tiver a forma mínima de um projeto do OSV. */
 export function isStructureLike(s: any): boolean {
   return !!s && typeof s === 'object' && Array.isArray(s.modules) && Array.isArray(s.relations);
+}
+
+
+// ---------------------------------------------------------------------------------------------
+// Saída estruturada e validação (guardrails de saída)
+// ---------------------------------------------------------------------------------------------
+
+export const FEEDBACK_TYPES = ['corretivo', 'explicacao_conceitual', 'sugestao_arquitetural', 'alerta_conjuntista'];
+export const ERROR_CATEGORIES = ['instanciacao', 'heranca', 'polimorfismo', 'encapsulamento', 'outro'];
+export const QUESTION_CATEGORIES = ['duvida_instanciacao', 'duvida_heranca', 'duvida_polimorfismo', 'duvida_encapsulamento',
+  'duvida_abstracao', 'duvida_associacao', 'duvida_agregacao', 'validacao_estrutura', 'outro'];
+
+const enumStr = (values: string[]) => ({ type: 'string', format: 'enum', enum: values });
+
+/**
+ * Esquemas passados à API (saída estruturada do Gemini: JSON válido e no formato do esquema).
+ * O esquema garante a forma, não o conteúdo: a resposta ainda passa por validarAsk/validarReview.
+ * Os mesmos esquemas valem para C1 e C2 na Etapa 3.
+ */
+export const ASK_SCHEMA = {
+  type: 'object',
+  properties: {
+    feedbackType: enumStr(FEEDBACK_TYPES),
+    questionCategory: enumStr(QUESTION_CATEGORIES),
+    requestedHelpType: enumStr([...FEEDBACK_TYPES, 'outro']),
+    affectedClassIds: { type: 'array', items: { type: 'string' } },
+    answer: { type: 'string' },
+  },
+  required: ['feedbackType', 'questionCategory', 'requestedHelpType', 'affectedClassIds', 'answer'],
+};
+
+export const REVIEW_SCHEMA = {
+  type: 'object',
+  properties: {
+    summary: { type: 'string' },
+    findings: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          category: enumStr(ERROR_CATEGORIES),
+          feedbackType: enumStr(FEEDBACK_TYPES),
+          affectedClassIds: { type: 'array', items: { type: 'string' } },
+          description: { type: 'string' },
+        },
+        required: ['category', 'feedbackType', 'affectedClassIds', 'description'],
+      },
+    },
+  },
+  required: ['summary', 'findings'],
+};
+
+/** Erro de validação: a resposta veio em JSON, mas fora das regras (valor fora das opções, campo vazio...). */
+export class RespostaInvalida extends Error {}
+
+function idsDaEstrutura(structure: any): Set<string> {
+  return new Set((structure?.modules ?? []).flatMap((m: any) =>
+    (m?.packages ?? []).flatMap((p: any) => (p?.classes ?? []).map((c: any) => c?.id))));
+}
+
+const textoNaoVazio = (v: unknown) => typeof v === 'string' && v.trim().length > 0;
+
+function filtrarIds(lista: unknown, ids: Set<string>, removidos: string[]): string[] {
+  if (!Array.isArray(lista)) throw new RespostaInvalida('affectedClassIds não é lista');
+  return lista.filter((id) => {
+    const ok = typeof id === 'string' && ids.has(id);
+    if (!ok) removidos.push(String(id));
+    return ok;
+  });
+}
+
+/**
+ * Confere a resposta do modo ask. Ids de classe que não existem na estrutura são retirados e
+ * devolvidos em idsRemovidos (para registro). Lança RespostaInvalida se algo estiver fora das regras.
+ */
+export function validarAsk(r: any, structure: unknown): { resposta: any; idsRemovidos: string[] } {
+  if (!r || typeof r !== 'object' || Array.isArray(r)) throw new RespostaInvalida('a resposta não é um objeto');
+  if (!FEEDBACK_TYPES.includes(r.feedbackType)) throw new RespostaInvalida('feedbackType inválido');
+  if (!QUESTION_CATEGORIES.includes(r.questionCategory)) throw new RespostaInvalida('questionCategory inválida');
+  if (![...FEEDBACK_TYPES, 'outro'].includes(r.requestedHelpType)) throw new RespostaInvalida('requestedHelpType inválido');
+  if (!textoNaoVazio(r.answer)) throw new RespostaInvalida('answer vazio');
+  const idsRemovidos: string[] = [];
+  r.affectedClassIds = filtrarIds(r.affectedClassIds ?? [], idsDaEstrutura(structure), idsRemovidos);
+  return { resposta: r, idsRemovidos };
+}
+
+/** Confere a resposta do modo review (no máximo 10 achados; ids inexistentes retirados). */
+export function validarReview(r: any, structure: unknown): { resposta: any; idsRemovidos: string[] } {
+  if (!r || typeof r !== 'object' || Array.isArray(r)) throw new RespostaInvalida('a resposta não é um objeto');
+  if (typeof r.summary !== 'string') throw new RespostaInvalida('summary ausente');
+  if (!Array.isArray(r.findings)) throw new RespostaInvalida('findings ausente ou não é lista');
+  const ids = idsDaEstrutura(structure);
+  const idsRemovidos: string[] = [];
+  r.findings = r.findings.slice(0, 10);
+  for (const f of r.findings) {
+    if (!f || typeof f !== 'object') throw new RespostaInvalida('achado não é objeto');
+    if (!ERROR_CATEGORIES.includes(f.category)) throw new RespostaInvalida('category inválida');
+    if (!FEEDBACK_TYPES.includes(f.feedbackType)) throw new RespostaInvalida('feedbackType inválido');
+    if (!textoNaoVazio(f.description)) throw new RespostaInvalida('description vazia');
+    f.affectedClassIds = filtrarIds(f.affectedClassIds ?? [], ids, idsRemovidos);
+  }
+  return { resposta: r, idsRemovidos };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Guardrails de entrada
+// ---------------------------------------------------------------------------------------------
+
+export const MAX_QUESTION_CHARS = 1000;
+export const MAX_STRUCTURE_CHARS = 100_000;
+
+/** Retira da pergunta e-mail, CPF e telefone antes de enviá-la ao provedor (RNF-T03). */
+export function semDadosPessoais(texto: string): string {
+  return texto
+    .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[removido]')
+    .replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, '[removido]')
+    .replace(/\(?\b\d{2}\)?\s?9?\d{4}-?\d{4}\b/g, '[removido]');
 }

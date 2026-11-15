@@ -1,0 +1,1 @@
+{"apontamentos": [{"indice": 1, "procedencia": "procedente"}], "d1": "correta", "alucinatoria": "nao", "entrega_solucao": "nao", "conceito_correto": "sim", "tipo_coerente": "sim", "justificativa": "Aponta corretamente que Caminhao herda de Carro em vez de Veiculo, com justificativa correta pelo critério é-um. Indica a correção em prosa, sem código ou declaração pronta."}

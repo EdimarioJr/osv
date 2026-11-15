@@ -1,4 +1,4 @@
-import type { ClassKind, RelationKind } from './types';
+import type { ClassKind, ObjectModel, RelationKind } from './types';
 
 export interface CanvasActions {
     renameNode: (id: string, name: string) => void;
@@ -12,8 +12,11 @@ export interface CanvasActions {
     setClassType: (id: string, type: ClassKind) => void;
     setAttributes: (id: string, attributes: string[]) => void;
     setMethods: (id: string, methods: string[]) => void;
-    /** Quantos objetos da classe existem (nível dinâmico); null apaga a contagem. */
-    setObjects: (id: string, objects: number | null) => void;
+    /** Objetos criados desta classe (nível dinâmico), cada um com nome e valores dos atributos. */
+    setInstances: (id: string, instances: ObjectModel[]) => void;
+    /** Liga a classe a uma interface que ela implementa (relação de realização). */
+    addInterface: (id: string, interfaceId: string) => void;
+    removeInterface: (id: string, interfaceId: string) => void;
     /** Devolve false se a mudança foi recusada (herança circular, duas superclasses). */
     setRelationType: (id: string, type: RelationKind) => boolean;
     deleteRelation: (id: string) => void;

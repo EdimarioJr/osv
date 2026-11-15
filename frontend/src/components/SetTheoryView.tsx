@@ -32,57 +32,10 @@ export const Formula: React.FC<FormulaProps> = ({ label, formula, labelColor, fo
 };
 
 
-// Tipos importados de ProjectCreate.tsx
-interface ClassModel {
-    id: string;
-    name: string;
-    type: 'concrete' | 'abstract' | 'interface';
-    attributes: string[];
-    methods: string[];
-    objects?: number;
-}
-interface PackageModel {
-    id: string;
-    name: string;
-    classes: ClassModel[];
-}
-interface ModuleModel {
-    id: string;
-    name: string;
-    packages: PackageModel[];
-}
-interface RelationModel {
-    id: string;
-    type: 'inheritance' | 'association' | 'aggregation';
-    from: string;
-    to: string;
-    label: string;
-}
-interface Member {
-    id: string;
-    name?: string;
-    email: string;
-    role: 'OWNER' | 'MEMBER';
-}
+import type { ModuleModel, ProjectModel, RelationKind } from './canvas/types';
+import { objectCount, objectNames } from './canvas/formalism';
 
-interface ProjectModel {
-    id?: string;
-    title: string;
-    description?: string;
-    createdAt?: string;
-    updatedAt?: string;
-    structure: {
-        name: string;
-        modules: ModuleModel[];
-        relations: RelationModel[];
-        objects?: number;
-    };
-    status: 'EM_ANDAMENTO' | 'CONCLUIDO';
-    role?: 'OWNER' | 'MEMBER';
-    members?: Member[];
-}
-
-type RelationTypeKey = 'inheritance' | 'association' | 'aggregation';
+type RelationTypeKey = RelationKind;
 
 const relationMeta: Record<RelationTypeKey, { title: string, formula: string, desc: string, color: string, icon?: React.ElementType }> = {
     inheritance: {
@@ -90,6 +43,12 @@ const relationMeta: Record<RelationTypeKey, { title: string, formula: string, de
         formula: '(x, y) ∈ R_I ∧ (y, z) ∈ R_I ⇒ (x, z) ∈ R_I',
         color: 'blue',
         desc: 'Relação transitiva — se uma classe herda de outra, herda também de suas ancestrais.',
+    },
+    realization: {
+        title: 'Implementação (R_IM)',
+        formula: '(c, i) ∈ R_IM ⇒ i é interface',
+        color: 'cyan',
+        desc: 'Classe implementa interface — uma classe pode implementar várias.',
     },
     association: {
         title: 'Associação (R_AS)',
@@ -153,7 +112,7 @@ const SetTheoryView: React.FC<SetTheoryViewProps> = ({ project, onUpdate }) => {
     );
 
     // Contagem por classe (feita no canvas): o total é a soma e não se edita aqui.
-    const perClass = allClasses.filter(c => typeof c.objects === 'number');
+    const perClass = allClasses.filter(c => objectCount(c) !== undefined);
     const countedPerClass = perClass.length > 0;
 
     const classTypeMeta: Record<'concrete' | 'abstract' | 'interface', { label: string, color: string }> = {
@@ -168,6 +127,7 @@ const SetTheoryView: React.FC<SetTheoryViewProps> = ({ project, onUpdate }) => {
 
     const RelationTypesForView = [
         { value: 'inheritance', label: 'Herança (R)', color: 'blue' },
+        { value: 'realization', label: 'Implementação (R)', color: 'cyan' },
         { value: 'association', label: 'Associação (R)', color: 'emerald' },
         { value: 'aggregation', label: 'Agregação (R)', color: 'orange' },
     ];
@@ -266,7 +226,7 @@ const SetTheoryView: React.FC<SetTheoryViewProps> = ({ project, onUpdate }) => {
                         {countedPerClass && (
                             <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 font-mono text-xs text-neutral-600 dark:text-neutral-400">
                                 {perClass.map(c => (
-                                    <span key={c.id}>|{c.name.replace(/\s/g, '_')}| = {c.objects}</span>
+                                    <span key={c.id}>|{c.name.replace(/\s/g, '_')}| = {objectCount(c)}</span>
                                 ))}
                             </div>
                         )}
@@ -330,6 +290,20 @@ const SetTheoryView: React.FC<SetTheoryViewProps> = ({ project, onUpdate }) => {
                                     </div>
                                 </div>
                             </div>
+                            {objectCount(cls) !== undefined && (
+                                <div className="ml-2 p-3 bg-amber-50 dark:bg-amber-950/30 rounded-lg border border-amber-200 dark:border-amber-900 space-y-1">
+                                    <p className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Objetos (nível dinâmico) = <span className="font-mono">{'{'}{objectNames(cls).join(', ') || '∅'}{'}'}</span></p>
+                                    {(cls.instances ?? []).map(o => {
+                                        const vals = Object.entries(o.values || {}).filter(([, v]) => v.trim());
+                                        return (
+                                            <div key={o.id} className="font-mono text-xs text-neutral-700 dark:text-neutral-300">
+                                                <span className="underline">{o.name}: {cls.name}</span>
+                                                {vals.length > 0 && <span className="text-neutral-500"> {'{'}{vals.map(([k, v]) => `${k} = ${v}`).join(', ')}{'}'}</span>}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
                         </div>
                     ))}
                 </div>
@@ -337,7 +311,7 @@ const SetTheoryView: React.FC<SetTheoryViewProps> = ({ project, onUpdate }) => {
             {(project.structure?.relations?.length ?? 0) > 0 && (
                 <Section title="Relações (R)">
                     <div className="space-y-6">
-                        {(['inheritance', 'association', 'aggregation'] as RelationTypeKey[]).map(typeKey => {
+                        {(['inheritance', 'realization', 'association', 'aggregation'] as RelationTypeKey[]).map(typeKey => {
                             const rels = project.structure.relations.filter(r => r.type === typeKey);
                             if (rels.length === 0) return null;
                             const meta = relationMeta[typeKey];
@@ -345,6 +319,7 @@ const SetTheoryView: React.FC<SetTheoryViewProps> = ({ project, onUpdate }) => {
                                 blue: { text: 'text-blue-600', text700: 'text-blue-700', bg100: 'bg-blue-100' },
                                 emerald: { text: 'text-emerald-600', text700: 'text-emerald-700', bg100: 'bg-emerald-100' },
                                 orange: { text: 'text-orange-600', text700: 'text-orange-700', bg100: 'bg-orange-100' },
+                                cyan: { text: 'text-cyan-600', text700: 'text-cyan-700', bg100: 'bg-cyan-100' },
                             };
                             const colorSet = dynamicColorClasses[meta.color as keyof typeof dynamicColorClasses] || dynamicColorClasses.blue;
                             const textColor = colorSet.text;

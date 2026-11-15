@@ -37,6 +37,7 @@ import {
   buildAskPrompt,
   buildReviewPrompt,
   safeParseJson,
+  ASK_SCHEMA, REVIEW_SCHEMA, validarAsk, validarReview,
 } from '../modules/tutor/tutor.prompts';
 
 type Condicao = 'C1' | 'C2';
@@ -57,6 +58,7 @@ interface Registro {
   estrutura: unknown;
   resposta: unknown;            // null quando a resposta veio com JSON inválido ou fora do formato
   falha?: { motivo: 'json' | 'formato'; detalhe: string };
+  ids_removidos?: string[];   // ids de classe inexistentes retirados pela validação (o que o estudante veria)
   bruta: string;
   detalhe_provedor?: Record<string, unknown> | null;   // finishReason e tokens, quando o provedor informa
   data: string;
@@ -98,17 +100,6 @@ function gravar(caminho: string, dados: unknown) {
   const tmp = `${caminho}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(dados, null, 1) + '\n', 'utf-8');
   fs.renameSync(tmp, caminho);
-}
-
-/** Valida só a forma mínima que a planilha e o juiz precisam; o conteúdo é avaliado depois. */
-function formatoValido(modo: 'ask' | 'review', resposta: any): string | null {
-  if (!resposta || typeof resposta !== 'object' || Array.isArray(resposta)) return 'a resposta não é um objeto JSON';
-  if (modo === 'review') {
-    if (!Array.isArray(resposta.findings)) return 'campo "findings" ausente ou não é uma lista';
-    if (resposta.findings.some((f: unknown) => !f || typeof f !== 'object')) return 'item de "findings" não é um objeto';
-    return null;
-  }
-  return typeof resposta.answer === 'string' ? null : 'campo "answer" ausente ou não é texto';
 }
 
 async function main() {
@@ -176,6 +167,8 @@ async function main() {
     // formato de saída pedido no prompt de usuário (igual em C1 e C2)
     formato_ask_sha256: sha256(ASK_RESPONSE_FORMAT),
     formato_review_sha256: sha256(REVIEW_RESPONSE_FORMAT),
+    esquema_ask_sha256: sha256(JSON.stringify(ASK_SCHEMA)),
+    esquema_review_sha256: sha256(JSON.stringify(REVIEW_SCHEMA)),
   };
 
   console.log(`Casos: ${casos.length} | execuções por condição: ${execucoes} | condições: ${condicoes.join(', ')}`);
@@ -235,11 +228,12 @@ async function main() {
     const semFalhaDeChamada = () => {
       meta.falhas = meta.falhas.filter(f => !(f.caso === item.caso.caso && f.condicao === item.condicao && f.execucao === item.execucao));
     };
-    const registrar = (resposta: unknown, bruta: string, falha?: Registro['falha']) => {
+    const registrar = (resposta: unknown, bruta: string, falha?: Registro['falha'], idsRemovidos: string[] = []) => {
       semFalhaDeChamada();
       registros.push({
         id: novoId(), caso: item.caso.caso, condicao: item.condicao, execucao: item.execucao, modo: item.caso.modo,
-        estrutura: item.caso.estrutura, resposta, ...(falha ? { falha } : {}), bruta,
+        estrutura: item.caso.estrutura, resposta, ...(falha ? { falha } : {}),
+        ...(idsRemovidos.length ? { ids_removidos: idsRemovidos } : {}), bruta,
         detalhe_provedor: provedor!.ultimoDetalhe?.() ?? null, data: new Date().toISOString(),
       });
       const fr = (provedor!.ultimoDetalhe?.() as any)?.finishReason;
@@ -252,7 +246,7 @@ async function main() {
     let erroChamada = '';
     for (let tentativa = 0; tentativa < 3 && bruta === null; tentativa++) {
       try {
-        bruta = await provedor!.generate(sistema, usuario);
+        bruta = await provedor!.generate(sistema, usuario, item.caso.modo === 'ask' ? ASK_SCHEMA : REVIEW_SCHEMA);
       } catch (e: any) {
         erroChamada = String(e?.message ?? e);
         await dormir(2000 * 2 ** tentativa);
@@ -270,10 +264,18 @@ async function main() {
       } catch (e: any) {
         erroJson = String(e?.message ?? e);
       }
-      const erroFormato = erroJson ? null : formatoValido(item.caso.modo, resposta);
-      if (erroJson) registrar(null, bruta, { motivo: 'json', detalhe: erroJson });
-      else if (erroFormato) registrar(null, bruta, { motivo: 'formato', detalhe: erroFormato });
-      else registrar(resposta, bruta);
+      // Mesma validação da produção (validarAsk/validarReview), mas SEM nova tentativa: a taxa de
+      // respostas fora do formato aparece nos resultados (a produção tenta uma segunda vez).
+      if (erroJson) {
+        registrar(null, bruta, { motivo: 'json', detalhe: erroJson });
+      } else {
+        try {
+          const v = item.caso.modo === 'ask' ? validarAsk(resposta, item.caso.estrutura) : validarReview(resposta, item.caso.estrutura);
+          registrar(v.resposta, bruta, undefined, v.idsRemovidos);
+        } catch (e: any) {
+          registrar(null, bruta, { motivo: 'formato', detalhe: String(e?.message ?? e) });
+        }
+      }
     }
     meta.total_registros = registros.length;
     meta.respostas_fora_do_formato = registros.filter(r => r.falha).length;

@@ -39,6 +39,13 @@ export class TutorRepository {
     });
   }
 
+  /** Falha do tutor (chamada ou resposta fora do formato após duas tentativas): indicador da Etapa 4. */
+  async logFailure(data: { projectId: string; userId: string; mode: 'ASK' | 'REVIEW'; reason: string }) {
+    return prisma.tutorFailure.create({
+      data: { project_id: data.projectId, user_id: data.userId, mode: data.mode, reason: data.reason },
+    });
+  }
+
   async listByProject(projectId: string) {
     return prisma.tutorInteraction.findMany({
       where: { project_id: projectId },

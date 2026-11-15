@@ -1,19 +1,22 @@
 import type { ClassModel, PackageModel, ProjectStructure } from './types';
 import { RELATION_META, CLASS_TYPE_META } from './types';
 import { NODE_ICON } from './nodeIcons';
-import { REFERENCE, RELATION_SYMBOL, allClasses, setName, setOf, superclassMap, objectCount } from './formalism';
+import { REFERENCE, RELATION_SYMBOL, allClasses, setName, setOf, superclassMap, interfacesMap, objectCount, objectNames } from './formalism';
 
 const MAX_DOTS = 12;
 
-/** Objetos da classe como pontos dentro do conjunto (o1 ∈ C, o2 ∈ C, ...). */
-function ObjectDots({ count }: { count?: number }) {
+/** Objetos da classe como pontos dentro do conjunto (fusca ∈ Carro, ...). */
+function ObjectDots({ cls }: { cls: ClassModel }) {
+    const count = objectCount(cls);
+    if (count === undefined && cls.type !== 'concrete') return <span className="text-[9px] italic text-neutral-400" title="Classe abstrata e interface não têm objetos próprios">sem objetos próprios</span>;
     if (count === undefined) return <span className="text-[9px] italic text-neutral-400">objetos não contados</span>;
-    if (count === 0) return <span className="font-mono text-[10px] text-neutral-400" title="Nenhum objeto: conjunto vazio">∅</span>;
+    if (count === 0) return <span className="font-mono text-[10px] text-neutral-400" title="Nenhum objeto criado direto desta classe: conjunto vazio">∅</span>;
+    const names = objectNames(cls);
     return (
         <span className="flex flex-wrap justify-center gap-1">
-            {Array.from({ length: Math.min(count, MAX_DOTS) }, (_, i) => (
-                <span key={i} title={`o${i + 1} ∈ conjunto`} className="flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-300/80 dark:bg-amber-600/60 px-1 font-mono text-[8px] text-amber-900 dark:text-amber-100">
-                    o{i + 1}
+            {names.slice(0, MAX_DOTS).map((n, i) => (
+                <span key={i} title={`${n} ∈ ${setName(cls.name)}`} className="flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-300/80 dark:bg-amber-600/60 px-1 font-mono text-[8px] text-amber-900 dark:text-amber-100">
+                    {n}
                 </span>
             ))}
             {count > MAX_DOTS && <span className="font-mono text-[9px] text-amber-700 dark:text-amber-300">+{count - MAX_DOTS}</span>}
@@ -25,10 +28,12 @@ interface ClassSetProps {
     cls: ClassModel;
     childrenOf: Map<string, ClassModel[]>;
     outsideSuper: Map<string, { name: string; pkg: string }>;
+    /** Interfaces que a classe implementa (nomes): a classe também está contida nelas. */
+    ifacesOf: Map<string, string[]>;
 }
 
 /** Uma classe é um conjunto (contorno oval); as subclasses ficam DENTRO dela: Sub ⊂ Super. */
-function ClassSet({ cls, childrenOf, outsideSuper }: ClassSetProps) {
+function ClassSet({ cls, childrenOf, outsideSuper, ifacesOf }: ClassSetProps) {
     const subs = childrenOf.get(cls.id) || [];
     const meta = CLASS_TYPE_META[cls.type] || CLASS_TYPE_META.concrete;
     const ext = outsideSuper.get(cls.id);
@@ -43,7 +48,12 @@ function ClassSet({ cls, childrenOf, outsideSuper }: ClassSetProps) {
                 {setName(cls.name)}
             </span>
             {cls.type !== 'concrete' && <span className="text-[8px] uppercase tracking-wide" style={{ color: meta.color }}>{meta.label}</span>}
-            <ObjectDots count={objectCount(cls)} />
+            <ObjectDots cls={cls} />
+            {(ifacesOf.get(cls.id) || []).map(i => (
+                <span key={i} className="font-mono text-[9px] text-cyan-700 dark:text-cyan-300" title={`${cls.name} implementa a interface ${i}: todo objeto ${cls.name} também é um ${i}.`}>
+                    ⊂ {setName(i)} <span className="font-sans text-neutral-400">(interface)</span>
+                </span>
+            ))}
             {ext && (
                 <span className="font-mono text-[9px] text-blue-700 dark:text-blue-300" title={`A superclasse ${ext.name} está em outro pacote (${ext.pkg}), por isso não aparece em volta desta classe.`}>
                     ⊂ {setName(ext.name)} <span className="font-sans text-neutral-400">({ext.pkg})</span>
@@ -51,15 +61,16 @@ function ClassSet({ cls, childrenOf, outsideSuper }: ClassSetProps) {
             )}
             {subs.length > 0 && (
                 <div className="flex flex-wrap items-center justify-center gap-2">
-                    {subs.map(s => <ClassSet key={s.id} cls={s} childrenOf={childrenOf} outsideSuper={outsideSuper} />)}
+                    {subs.map(s => <ClassSet key={s.id} cls={s} childrenOf={childrenOf} outsideSuper={outsideSuper} ifacesOf={ifacesOf} />)}
                 </div>
             )}
         </div>
     );
 }
 
-function PackageSet({ pkg, superOf, pkgOfClass, classById }: {
+function PackageSet({ pkg, superOf, pkgOfClass, classById, ifacesOf }: {
     pkg: PackageModel;
+    ifacesOf: Map<string, string[]>;
     superOf: Map<string, string>;
     /** classe -> pacote em que ela está */
     pkgOfClass: Map<string, PackageModel>;
@@ -90,7 +101,7 @@ function PackageSet({ pkg, superOf, pkgOfClass, classById }: {
             </span>
             {roots.length === 0
                 ? <span className="font-mono text-[11px] text-neutral-400" title="Conjunto vazio">∅</span>
-                : <div className="flex flex-wrap items-center gap-3">{roots.map(c => <ClassSet key={c.id} cls={c} childrenOf={childrenOf} outsideSuper={outsideSuper} />)}</div>}
+                : <div className="flex flex-wrap items-center gap-3">{roots.map(c => <ClassSet key={c.id} cls={c} childrenOf={childrenOf} outsideSuper={outsideSuper} ifacesOf={ifacesOf} />)}</div>}
         </div>
     );
 }
@@ -107,6 +118,8 @@ export default function SetDiagram({ structure, panelOpen = false }: { structure
     const pkgOfClass = new Map<string, PackageModel>();
     (structure.modules || []).forEach(m => (m.packages || []).forEach(p => (p.classes || []).forEach(c => pkgOfClass.set(c.id, p))));
     const nm = (id: string) => setName(classById.get(id)?.name);
+    const ifacesOf = new Map<string, string[]>();
+    interfacesMap(structure).forEach((ids, cid) => ifacesOf.set(cid, ids.filter(i => classById.has(i)).map(i => classById.get(i)!.name)));
     const others = (['association', 'aggregation'] as const).map(type => ({
         type,
         pairs: (structure.relations || []).filter(r => r.type === type).map(r => `(${nm(r.from)}, ${nm(r.to)})`),
@@ -117,9 +130,10 @@ export default function SetDiagram({ structure, panelOpen = false }: { structure
             <div className="mx-auto max-w-6xl space-y-5 px-6 pb-28 pt-20">
                 <div className="rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 p-3 text-[12px] leading-snug text-neutral-600 dark:text-neutral-300">
                     <b className="text-neutral-800 dark:text-neutral-100">Como ler:</b> cada contorno é um <b>conjunto</b> (um grupo). O que está dentro
-                    faz parte dele. O módulo contém pacotes, o pacote contém classes e a classe contém seus objetos (as bolinhas o1, o2…).
+                    faz parte dele. O módulo contém pacotes, o pacote contém classes e a classe contém seus objetos (as bolinhas com o nome de cada objeto).
                     Uma subclasse aparece <b>dentro</b> da superclasse porque todo objeto dela também é um objeto da superclasse
-                    (Carro ⊂ Veiculo: “todo carro é um veículo”). Contorno tracejado é classe abstrata e pontilhado é interface.
+                    (Carro ⊂ Veiculo: “todo carro é um veículo”). Por isso os objetos de Carro também são elementos de Veiculo.
+                    Quem implementa uma interface também está contido nela (⊂ Locavel). Contorno tracejado é classe abstrata e pontilhado é interface.
                     <span className="block pt-1 text-[11px] text-neutral-400">Representação baseada em {REFERENCE}. Para editar, volte ao Diagrama.</span>
                 </div>
 
@@ -138,7 +152,7 @@ export default function SetDiagram({ structure, panelOpen = false }: { structure
                             {(m.packages || []).length === 0
                                 ? <span className="font-mono text-[11px] text-neutral-400">∅</span>
                                 : <div className="flex flex-wrap items-start gap-4">
-                                    {(m.packages || []).map(p => <PackageSet key={p.id} pkg={p} superOf={superOf} pkgOfClass={pkgOfClass} classById={classById} />)}
+                                    {(m.packages || []).map(p => <PackageSet key={p.id} pkg={p} superOf={superOf} pkgOfClass={pkgOfClass} classById={classById} ifacesOf={ifacesOf} />)}
                                 </div>}
                         </div>
                     ))}

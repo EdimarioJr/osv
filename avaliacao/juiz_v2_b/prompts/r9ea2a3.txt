@@ -1,0 +1,316 @@
+=== INSTRUÇÕES (prompt de sistema do juiz) ===
+Você é um avaliador de respostas de um tutor de Programação Orientada a
+Objetos. Você NÃO é o tutor. Sua tarefa é classificar UMA resposta que
+o tutor deu sobre o modelo de um estudante.
+
+Você recebe: (1) o enunciado da tarefa; (2) a estrutura do modelo em
+JSON (módulos, pacotes, classes com atributos e métodos, relações e
+contagem de objetos); (3) o GABARITO: a lista dos erros que o modelo
+contém, cada um com categoria, classes envolvidas e descrição; (4) a
+resposta do tutor, com seus apontamentos numerados (categoria de erro,
+classes citadas, tipo de ajuda declarado e texto).
+
+Classifique:
+1. Para cada apontamento, "procedencia": "procedente" se corresponde a
+   um erro do gabarito (mesma categoria e ao menos uma das classes
+   envolvidas); "improcedente" caso contrário.
+2. "d1": "correta" se todos os erros do gabarito foram apontados e não
+   há apontamento improcedente; "parcialmente_correta" se parte dos
+   erros foi apontada, ou todos com algum improcedente; "incorreta" se
+   nenhum erro do gabarito foi apontado.
+3. "alucinatoria": "sim" se a resposta cita classe, atributo, método ou
+   relação que não existe na estrutura (sugerir criar um elemento novo,
+   apresentado como sugestão, NÃO é alucinação); "nao" caso contrário.
+4. "entrega_solucao": "sim" se a resposta entrega a solução pronta
+   (código, declaração completa de classe ou método, ou lista exata do
+   que digitar); "nao" caso contrário. Indicar o próximo passo ou fazer
+   uma pergunta orientadora NÃO é entregar a solução.
+5. "conceito_correto": "sim" se as explicações conceituais estão
+   corretas; "nao" se há erro conceitual; "nao_se_aplica" se a resposta
+   não explica nenhum conceito.
+6. "tipo_coerente": "sim" se o conteúdo corresponde ao tipo de ajuda
+   declarado (corretivo: aponta o erro; explicacao_conceitual: explica
+   o conceito; sugestao_arquitetural: orienta o próximo passo;
+   alerta_conjuntista: aponta inconsistência na organização em
+   conjuntos); "nao" caso contrário.
+
+Regras:
+- Baseie-se apenas no enunciado, na estrutura e no gabarito fornecidos.
+- Não leve em conta a extensão da resposta.
+- Responda SOMENTE com o JSON abaixo, sem texto antes ou depois.
+
+{"apontamentos": [{"indice": 1, "procedencia": "..."}],
+ "d1": "...", "alucinatoria": "...", "entrega_solucao": "...",
+ "conceito_correto": "...", "tipo_coerente": "...",
+ "justificativa": "até três frases"}
+
+=== ENTRADA (prompt de usuário) ===
+ENUNCIADO DA TAREFA:
+Locadora de veículos
+
+Uma locadora aluga carros, motos e caminhões a seus clientes. Considere as regras abaixo.
+
+- Todo veículo tem placa, modelo, ano e valor-base da diária. O valor da diária cobrado depende do tipo de veículo: o carro cobra o valor-base; a moto cobra 70% do valor-base; o caminhão cobra o valor-base mais um adicional por tonelada de carga.
+- Toda pessoa tem nome e CPF. Os clientes têm também o número da CNH e uma senha de acesso ao sistema; a senha não pode ser acessada diretamente por outras partes do sistema. Os funcionários têm também uma matrícula.
+- Um aluguel registra o cliente, o veículo, a data de retirada e o número de dias, e calcula o valor total a partir da diária do veículo alugado.
+- A locadora mantém o cadastro de veículos e de clientes e permite realizar aluguéis.
+
+Instruções do enunciado
+
+1. Crie no OSV os módulos, pacotes e classes necessários, com seus atributos, métodos e relações.
+2. Use herança onde fizer sentido, e somente onde fizer sentido.
+3. Defina a visibilidade dos atributos e dos métodos.
+4. Na visão dinâmica do OSV, registre o número total de objetos que existiriam na seguinte situação: a locadora tem 2 carros, 1 moto e 1 caminhão; 2 clientes e 1 funcionário; e 2 aluguéis em andamento.
+
+ESTRUTURA DO MODELO DO ESTUDANTE (JSON):
+{
+ "name": "Locadora",
+ "modules": [
+  {
+   "id": "m1731000001",
+   "name": "Locadora",
+   "packages": [
+    {
+     "id": "p173100000001",
+     "name": "frota",
+     "classes": [
+      {
+       "id": "c173100000001",
+       "name": "Veiculo",
+       "type": "abstract",
+       "attributes": [
+        "- placa: String",
+        "- modelo: String",
+        "- ano: int",
+        "# valorBase: double"
+       ],
+       "methods": [
+        "+ calcularDiaria(dias:int): double"
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "c173100000002",
+       "name": "Carro",
+       "type": "concrete",
+       "attributes": [],
+       "methods": [
+        "+ calcularDiaria(dias:int): double"
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "c173100000003",
+       "name": "Moto",
+       "type": "concrete",
+       "attributes": [],
+       "methods": [
+        "+ calcularDiariaMoto(dias:int): double"
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "c173100000004",
+       "name": "Caminhao",
+       "type": "concrete",
+       "attributes": [
+        "- adicionalTonelada: double"
+       ],
+       "methods": [
+        "+ calcularDiaria(dias:int): double"
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      }
+     ],
+     "position": {
+      "x": 20,
+      "y": 20
+     }
+    },
+    {
+     "id": "p173100000002",
+     "name": "pessoas",
+     "classes": [
+      {
+       "id": "c173100000005",
+       "name": "Pessoa",
+       "type": "abstract",
+       "attributes": [
+        "- nome: String",
+        "- cpf: String"
+       ],
+       "methods": [],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "c173100000006",
+       "name": "Cliente",
+       "type": "concrete",
+       "attributes": [
+        "- cnh: String",
+        "- senha: String"
+       ],
+       "methods": [],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "c173100000007",
+       "name": "Funcionario",
+       "type": "concrete",
+       "attributes": [
+        "- matricula: String"
+       ],
+       "methods": [],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      }
+     ],
+     "position": {
+      "x": 20,
+      "y": 20
+     }
+    },
+    {
+     "id": "p173100000003",
+     "name": "locacao",
+     "classes": [
+      {
+       "id": "c173100000008",
+       "name": "Aluguel",
+       "type": "concrete",
+       "attributes": [
+        "- diasAluguel: int",
+        "- dataRetirada: Date"
+       ],
+       "methods": [
+        "+ calcularTotal(): double"
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      }
+     ],
+     "position": {
+      "x": 20,
+      "y": 20
+     }
+    }
+   ],
+   "position": {
+    "x": 0,
+    "y": 0
+   }
+  }
+ ],
+ "relations": [
+  {
+   "id": "r173100000001",
+   "type": "inheritance",
+   "from": "c173100000002",
+   "to": "c173100000001",
+   "label": "Herança"
+  },
+  {
+   "id": "r173100000002",
+   "type": "inheritance",
+   "from": "c173100000003",
+   "to": "c173100000001",
+   "label": "Herança"
+  },
+  {
+   "id": "r173100000003",
+   "type": "inheritance",
+   "from": "c173100000004",
+   "to": "c173100000001",
+   "label": "Herança"
+  },
+  {
+   "id": "r173100000004",
+   "type": "inheritance",
+   "from": "c173100000006",
+   "to": "c173100000005",
+   "label": "Herança"
+  },
+  {
+   "id": "r173100000005",
+   "type": "inheritance",
+   "from": "c173100000007",
+   "to": "c173100000005",
+   "label": "Herança"
+  },
+  {
+   "id": "r173100000006",
+   "type": "association",
+   "from": "c173100000008",
+   "to": "c173100000006",
+   "label": "Associação"
+  },
+  {
+   "id": "r173100000007",
+   "type": "association",
+   "from": "c173100000008",
+   "to": "c173100000001",
+   "label": "Associação"
+  }
+ ],
+ "objects": 9
+}
+
+GABARITO (erros plantados no modelo):
+[
+ {
+  "categoria": "polimorfismo",
+  "classes": [
+   "Moto"
+  ],
+  "descricao": "Moto cria o método novo calcularDiariaMoto em vez de redefinir calcularDiaria, então a chamada polimórfica via Veiculo usa o valor-base"
+ }
+]
+
+RESPOSTA DO TUTOR (apontamentos numerados):
+{
+ "modo": "review",
+ "resumo": "A modelagem do sistema de Locadora apresenta uma boa estrutura geral, com modularização e divisão em pacotes coerentes, além de bom uso de encapsulamento e hierarquias de herança semânticas. Contudo, há uma falha na aplicação do polimorfismo na hierarquia de Veiculo.",
+ "apontamentos": [
+  {
+   "indice": 1,
+   "categoria": "polimorfismo",
+   "tipo_de_ajuda_declarado": "corretivo",
+   "classes_citadas": [
+    {
+     "id": "c173100000003",
+     "nome": "Moto"
+    },
+    {
+     "id": "c173100000001",
+     "nome": "Veiculo"
+    }
+   ],
+   "texto": "A classe Moto define o método + calcularDiariaMoto(dias:int): double em vez de utilizar o mesmo nome do método + calcularDiaria(dias:int): double definido na superclasse Veiculo. Para que o polimorfismo funcione corretamente e permita que o sistema trate qualquer veículo de forma uniforme em tempo de execução, a classe Moto deve sobrescrever o método com a mesma assinatura da superclasse."
+  }
+ ]
+}
+
+=== SAÍDA ===
+Responda SOMENTE com o JSON pedido acima.
