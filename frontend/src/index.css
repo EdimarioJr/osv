@@ -1,11 +1,15 @@
 @import "tailwindcss";
 
+/* Tema ESCURO sempre: a variante dark: do Tailwind fica sempre ativa (não depende
+   do sistema/navegador). Mantemos class="dark" no <html> por segurança. */
+@custom-variant dark (&);
+
 :root {
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
 
-  color-scheme: light dark;
+  color-scheme: dark;
   color: rgba(255, 255, 255, 0.87);
   background-color: #242424;
 
@@ -34,19 +38,6 @@ button:hover {
 button:focus,
 button:focus-visible {
   outline: 4px auto -webkit-focus-ring-color;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-
-  a:hover {
-    color: #747bff;
-  }
-
-
 }
 
 /* Tudo que é clicável mostra a mãozinha */
@@ -84,16 +75,14 @@ button:disabled,
   fill: currentColor !important;
 }
 
-@media (prefers-color-scheme: dark) {
-  .react-flow .react-flow__controls-button {
-    background: #262626 !important;
-    color: #e5e5e5 !important;
-    border-bottom-color: #404040 !important;
-  }
+.react-flow .react-flow__controls-button {
+  background: #262626 !important;
+  color: #e5e5e5 !important;
+  border-bottom-color: #404040 !important;
+}
 
-  .react-flow .react-flow__controls-button:hover {
-    background: #404040 !important;
-  }
+.react-flow .react-flow__controls-button:hover {
+  background: #404040 !important;
 }
 
 /* Rótulos das relações ficam acima dos nós (senão o seletor de tipo some atrás das classes) */
@@ -113,13 +102,11 @@ button:disabled,
   fill: rgba(100, 116, 139, 0.18) !important;
 }
 
-@media (prefers-color-scheme: dark) {
-  .react-flow .react-flow__minimap {
-    background: #1f1f1f !important;
-    border-color: #404040;
-  }
+.react-flow .react-flow__minimap {
+  background: #1f1f1f !important;
+  border-color: #404040;
+}
 
-  .react-flow .react-flow__minimap-mask {
-    fill: rgba(0, 0, 0, 0.55) !important;
-  }
+.react-flow .react-flow__minimap-mask {
+  fill: rgba(0, 0, 0, 0.55) !important;
 }
