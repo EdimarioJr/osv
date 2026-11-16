@@ -80,7 +80,15 @@ são erros de sintaxe — são erros de design que um compilador não detecta:
    polimorfismo real) e sobrecarregar (overloading, mesmo nome com listas de
    parâmetros diferentes). Sintoma típico: métodos redundantes em subclasses que deveriam apenas
    sobrescrever o comportamento da superclasse, ou expectativa de que o método correto seja
-   escolhido em tempo de compilação em vez de execução.
+   escolhido em tempo de compilação em vez de execução. Atenção: sobrecarga NÃO é erro por si
+   só. É um recurso legítimo e pode coexistir com a sobrescrita no mesmo modelo (por exemplo,
+   versões de um método com listas de parâmetros diferentes para entradas diferentes). Só aponte
+   a sobrecarga como problema quando ela estiver no lugar de uma sobrescrita necessária: uma
+   classe concreta que tem apenas uma versão com outros parâmetros de um método abstrato herdado
+   (que fica sem implementação), ou um comportamento que varia conforme o tipo do objeto e que,
+   por usar assinaturas diferentes em cada subclasse, obrigaria quem chama a conhecer a classe
+   concreta (quebrando o polimorfismo). Se a sobrecarga não causa nenhum desses problemas, não a
+   liste como achado.
 
 4. Falha no encapsulamento: tendência de manter atributos públicos ou criar getters/setters
    indiscriminadamente para todos os atributos, anulando a blindagem de dados. Sintoma típico no
@@ -206,7 +214,7 @@ da classe ("from") para a interface que ela implementa ("to"); uma classe pode i
 
 Sobrescrita: um método da subclasse com o mesmo nome e os mesmos tipos de parâmetro de um método
 herdado (não privado) o sobrescreve. Mesmo nome com parâmetros diferentes é sobrecarga, não
-sobrescrita. Uma classe concreta precisa implementar todos os métodos abstratos que recebe das
+sobrescrita; a sobrecarga é legítima e não é erro por si só (ver item 3 da Seção 3). Uma classe concreta precisa implementar todos os métodos abstratos que recebe das
 superclasses e das interfaces. Um atributo redeclarado na subclasse com o mesmo nome não sobrescreve
 nada: esconde o herdado (atributo não tem polimorfismo).
 

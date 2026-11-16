@@ -2,7 +2,7 @@
  * Análise de orientação a objetos do modelo (funções puras, usadas pelo canvas, pelas dicas e pelo painel):
  *   - herança (uma superclasse) e implementação de interfaces (várias);
  *   - sobrescrita (mesma assinatura que um método herdado), implementação de método abstrato e sobrecarga
- *     (mesmo nome, parâmetros diferentes);
+ *     (mesmo nome, parâmetros diferentes; legítima, só vira alerta se deixa um abstrato herdado sem corpo);
  *   - atributo redeclarado na subclasse (esconde o da superclasse: atributo não se sobrescreve);
  *   - métodos abstratos que uma classe concreta ainda não implementou;
  *   - objetos: os de uma superclasse/interface incluem os das subclasses (Sub ⊂ Super).
@@ -59,6 +59,11 @@ export interface MethodNote {
     fromName?: string;
     /** Assinatura do método relacionado (ex.: calcular(int)). */
     target?: string;
+    /**
+     * Sobrecarga de um método abstrato herdado que esta classe concreta ainda não implementou:
+     * aí sim há problema (provavelmente era para ser sobrescrita). Sobrecarga sozinha é legítima.
+     */
+    leavesUnimplemented?: boolean;
 }
 
 export interface InheritedMethod {
@@ -83,7 +88,7 @@ export interface InheritedGroup {
     methods: InheritedMethod[];
 }
 
-export interface MissingMethod { fromName: string; text: string; signature: string }
+export interface MissingMethod { fromName: string; text: string; signature: string; name: string }
 
 export interface ClassAnalysis {
     superId?: string;
@@ -270,11 +275,17 @@ export function buildOopModel(classes: OopClass[], relations: OopRelation[]): Oo
             const check = (m: ParsedMethod, path: string[], fromName: string) => {
                 if (seen.some(s => sameSignature(s, m))) return;
                 seen.push(m);
-                if (!concreteImpl(path, m)) missing.push({ fromName, text: m.text, signature: signatureLabel(m) });
+                if (!concreteImpl(path, m)) missing.push({ fromName, text: m.text, signature: signatureLabel(m), name: m.name });
             };
             ancestors.forEach((aid, idx) => methodsOf(aid).forEach(m => m?.isAbstract && check(m, pathBelow(idx), nameOf(aid))));
             interfaces.forEach(iid => methodsOf(iid).forEach(m => m && check(m, fullPath, nameOf(iid))));
         }
+
+        // Sobrecarga que deixa um abstrato herdado sem corpo: provável confusão com sobrescrita
+        methodNotes.forEach((note, i) => {
+            const m = own[i];
+            if (note?.kind === 'overload' && m && note.fromName !== cls.name && missing.some(x => x.name === m.name)) note.leavesUnimplemented = true;
+        });
 
         // Objetos
         const ownObjects = cls.instances || [];

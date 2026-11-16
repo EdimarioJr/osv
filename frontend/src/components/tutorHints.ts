@@ -93,14 +93,17 @@ export function computeHints(structure: ProjectStructure): Hint[] {
     });
     classes.forEach(c => {
         const a = oop.analyze(c.id);
-        if (a.missing.length) {
-            const m = a.missing[0];
+        const overloaded = new Set(a.methodNotes.map((n, i) => (n?.leavesUnimplemented ? parseMethod(c.methods[i] || '').name : '')).filter(Boolean));
+        const firstMissing = a.missing.find(m => !overloaded.has(m.name));
+        if (firstMissing) {
+            const m = firstMissing;
             hints.push({ id: `falta-implementar:${c.id}:${m.signature}`, text: `${c.name} é concreta e recebe ${m.signature} de ${m.fromName} sem corpo. O que aconteceria se alguém criasse um objeto ${c.name} e chamasse esse método?` });
         }
         a.methodNotes.forEach((note, i) => {
             const name = parseMethod(c.methods[i] || '').name;
-            if (note?.kind === 'overload' && note.fromName !== c.name) {
-                hints.push({ id: `sobrecarga:${c.id}:${name}`, text: `${c.name} tem um ${name}(...) com parâmetros diferentes do ${note.target} herdado de ${note.fromName}. A ideia era substituir o comportamento herdado ou ter as duas versões?` });
+            // Sobrecarga é legítima; só pergunta quando ela deixa um método abstrato herdado sem implementação.
+            if (note?.kind === 'overload' && note.leavesUnimplemented) {
+                hints.push({ id: `sobrecarga-abstrato:${c.id}:${name}`, text: `${c.name} tem ${name}(...) com parâmetros diferentes do ${note.target} abstrato de ${note.fromName}. Esse método dá corpo ao ${note.target} ou é outro método com o mesmo nome?` });
             }
             if (note?.kind === 'abstract-in-concrete') {
                 hints.push({ id: `abstrato-concreta:${c.id}:${name}`, text: `O método ${name} está marcado como abstrato, mas ${c.name} é concreta. Quem daria o comportamento desse método?` });

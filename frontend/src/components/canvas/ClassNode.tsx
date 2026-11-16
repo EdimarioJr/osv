@@ -111,6 +111,7 @@ const TONES = {
     emerald: 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300',
     amber: 'border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300',
     red: 'border-red-300 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300',
+    slate: 'border-neutral-300 bg-neutral-50 text-neutral-600 dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-300',
     violet: 'border-violet-300 bg-violet-50 text-violet-700 dark:border-violet-800 dark:bg-violet-950/40 dark:text-violet-300',
 } as const;
 
@@ -132,7 +133,10 @@ function MethodNoteBadge({ note, className }: { note: MethodNote; className: str
         case 'implements':
             return <Badge tone="emerald" text={`✓ implementa ${target}`} title={`Implementação: ${note.fromName} só declara o método (abstrato, sem corpo) e ${className} dá o comportamento. É também uma sobrescrita.`} />;
         case 'overload':
-            return <Badge tone="amber" text={`≠ sobrecarga de ${target}`} title={`Sobrecarga: mesmo nome, parâmetros diferentes. Não substitui ${target}: os dois métodos convivem e o compilador escolhe pelo tipo dos argumentos. Para sobrescrever, use exatamente os mesmos parâmetros.`} />;
+            if (note.leavesUnimplemented) {
+                return <Badge tone="amber" text={`sobrecarga: ${target} continua sem corpo`} title={`Este método tem o mesmo nome de ${target}, mas outros parâmetros: é sobrecarga, então não implementa o método abstrato de ${note.fromName}. ${className} é concreta e ainda precisa de uma versão com exatamente os mesmos parâmetros (sobrescrita). A sobrecarga pode continuar existindo junto.`} />;
+            }
+            return <Badge tone="slate" text={`⇄ sobrecarga de ${target}`} title={`Sobrecarga: mesmo nome, parâmetros diferentes. É legítima: este método convive com ${target}${note.fromName !== className ? ` (herdado de ${note.fromName})` : ''}, e o compilador escolhe qual chamar pelos argumentos. Ela não substitui ${target}; para mudar o comportamento herdado (polimorfismo), a versão tem de ter exatamente os mesmos parâmetros.`} />;
         case 'private-clash':
             return <Badge tone="amber" text={`não sobrescreve: ${target} é privado`} title={`Método privado não é visível na subclasse, então não pode ser sobrescrito. Este é um método novo de ${className}, sem ligação com o de ${note.fromName}.`} />;
         case 'abstract-in-concrete':
