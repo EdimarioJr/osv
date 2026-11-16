@@ -16,6 +16,29 @@ import { LayoutGrid, Sigma, Check, Loader2, AlertCircle } from 'lucide-react';
 
 type UserRole = 'OWNER' | 'MEMBER';
 
+/** Espera depois da última mudança na modelagem antes de salvar (junta várias edições num salvamento). */
+const AUTOSAVE_DELAY_MS = 5000;
+
+/**
+ * Assinatura do que conta como "mudança na modelagem": título, descrição, status e a estrutura
+ * SEM posição e tamanho dos elementos. Arrastar ou redimensionar no canvas não dispara o salvamento
+ * automático (o layout vai junto no próximo salvamento de verdade).
+ */
+function modelSignature(title: string, description: string, status: string, structure: Partial<ProjectStructure> | undefined): string {
+    const strip = (value: unknown): unknown => {
+        if (Array.isArray(value)) return value.map(strip);
+        if (value && typeof value === 'object') {
+            const out: Record<string, unknown> = {};
+            for (const [k, v] of Object.entries(value)) if (k !== 'position' && k !== 'size') out[k] = strip(v);
+            return out;
+        }
+        return value;
+    };
+    return JSON.stringify([title, description, status, strip({
+        name: structure?.name ?? '', modules: structure?.modules ?? [], relations: structure?.relations ?? [], objects: structure?.objects ?? 0,
+    })]);
+}
+
 /** Situação do salvamento automático, ao lado do botão Salvar. */
 function SaveIndicator({ state, savedAt, hasProject, onRetry }: {
     state: 'idle' | 'pending' | 'saving' | 'saved' | 'error' | 'blocked';
@@ -100,9 +123,7 @@ const OOSetModelingTool = () => {
                         members: data.members || [],
                     });
                     // ponto de partida do salvamento automático: o que veio do servidor
-                    savedSigRef.current = JSON.stringify([data.title || '', data.description || '', data.status, {
-                        name: data.structure?.name, modules: data.structure?.modules, relations: data.structure?.relations, objects: data.structure?.objects ?? 0,
-                    }]);
+                    savedSigRef.current = modelSignature(data.title || '', data.description || '', data.status, data.structure);
                     interactedRef.current = false;
                 })
                 .catch(() => setError('Erro ao carregar projeto'))
@@ -110,7 +131,7 @@ const OOSetModelingTool = () => {
         }
     }, [id]);
 
-    // ---- Salvamento automático: cada edição é salva sozinha (com uma pequena espera para juntar digitação) ----
+    // ---- Salvamento automático: só quando a modelagem muda (não por mover/redimensionar), com debounce de 5 s ----
     type SaveState = 'idle' | 'pending' | 'saving' | 'saved' | 'error' | 'blocked';
     const [saveState, setSaveState] = useState<SaveState>('idle');
     const [savedAt, setSavedAt] = useState<Date | null>(null);
@@ -129,7 +150,7 @@ const OOSetModelingTool = () => {
             relations: p.structure.relations,
             objects: p.structure.objects ?? 0,
         };
-        return { title: t, description: d, status: p.status, structure, sig: JSON.stringify([t, d, p.status, structure]) };
+        return { title: t, description: d, status: p.status, structure, sig: modelSignature(t, d, p.status, structure) };
     };
 
     useEffect(() => {
@@ -164,7 +185,6 @@ const OOSetModelingTool = () => {
         inFlightRef.current = run;
         await run;
         inFlightRef.current = null;
-         
     }, []);
 
     useEffect(() => {
@@ -172,14 +192,13 @@ const OOSetModelingTool = () => {
         if (snapshot().sig === savedSigRef.current) return;
         setSaveState('pending');
         if (timerRef.current) clearTimeout(timerRef.current);
-        timerRef.current = setTimeout(() => { flushSave(); }, 1200);
-         
+        timerRef.current = setTimeout(() => { flushSave(); }, AUTOSAVE_DELAY_MS);
     }, [project.structure, project.status, title, description, projectId, initialLoading, flushSave]);
 
     // Pendência que voltou durante um salvamento: salva de novo
     useEffect(() => {
         if (saveState !== 'pending' || timerRef.current || inFlightRef.current) return;
-        timerRef.current = setTimeout(() => { flushSave(); }, 1200);
+        timerRef.current = setTimeout(() => { flushSave(); }, AUTOSAVE_DELAY_MS);
     }, [saveState, flushSave]);
 
     // Avisa antes de sair com alteração ainda não salva
@@ -210,7 +229,7 @@ const OOSetModelingTool = () => {
             if (!projectId) {
                 // Criação
                 const res = await createProject({ title, description, status: 'EM_ANDAMENTO', structure });
-                savedSigRef.current = JSON.stringify([title, description, 'EM_ANDAMENTO', structure]);
+                savedSigRef.current = modelSignature(title, description, 'EM_ANDAMENTO', structure);
                 setProjectId(res.id);
                 setSavedAt(new Date());
                 setSaveState('saved');
@@ -220,7 +239,7 @@ const OOSetModelingTool = () => {
                 // Atualização
                 await flushSave();
                 const res = await updateProject({ id: projectId, title, description, status: project.status, structure });
-                savedSigRef.current = JSON.stringify([title, description, project.status, structure]);
+                savedSigRef.current = modelSignature(title, description, project.status, structure);
                 setProject(prev => ({ ...prev, updatedAt: res.updatedAt }));
                 setSavedAt(new Date());
                 setSaveState('saved');
