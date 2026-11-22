@@ -11,10 +11,10 @@ export interface LLMProvider {
   ultimoDetalhe?(): Record<string, unknown> | null;
 }
 
-// Anthropic: 2048. Gemini: 8192, porque o modelo gasta parte do limite com raciocínio interno e, com 2048,
-// as respostas saíam cortadas no meio (JSON inválido). GEMINI_MAX_OUTPUT_TOKENS troca o valor; o valor
-// efetivo é gravado no meta da Etapa 3 e deve constar na Tabela 11 do TCC.
-const MAX_OUTPUT_TOKENS = 2048;
+// Limite de tokens de saída: 8192 nos dois provedores. O Gemini gasta parte do limite com raciocínio interno
+// e, com 2048, as respostas saíam cortadas (JSON inválido). GEMINI_MAX_OUTPUT_TOKENS troca o valor do Gemini;
+// o valor efetivo é gravado no meta da Etapa 3 e consta na tabela de parâmetros do TCC.
+const MAX_OUTPUT_TOKENS = 8192;
 const GEMINI_MAX_OUTPUT_TOKENS = Number(process.env.GEMINI_MAX_OUTPUT_TOKENS) || 8192;
 
 class AnthropicProvider implements LLMProvider {

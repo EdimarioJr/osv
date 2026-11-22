@@ -1,0 +1,137 @@
+{
+ "sus": {
+  "n": 10,
+  "media": 75.5,
+  "dp": 12.6,
+  "mediana": 76.25,
+  "ic95_media_bootstrap": [
+   68.2,
+   82.8
+  ],
+  "alfa_cronbach": 0.8,
+  "wilcoxon_vs68": {
+   "W": 12.0,
+   "p": 0.121
+  },
+  "acima_68": 8,
+  "escores": [
+   52.5,
+   62.5,
+   70.0,
+   72.5,
+   72.5,
+   80.0,
+   80.0,
+   80.0,
+   87.5,
+   97.5
+  ]
+ },
+ "proporcoes": {
+  "procedentes_corrigidos": [
+   26,
+   51,
+   [
+    37.7,
+    64.1
+   ]
+  ],
+  "corrigidos_entre_com_versao": [
+   26,
+   43,
+   [
+    45.6,
+    73.6
+   ]
+  ],
+  "entrega_solucao": [
+   13,
+   70,
+   [
+    11.2,
+    29.2
+   ]
+  ],
+  "entrega_solucao_ask": [
+   13,
+   59,
+   [
+    13.4,
+    34.1
+   ]
+  ],
+  "improcedentes": [
+   0,
+   51,
+   [
+    0.0,
+    7.0
+   ]
+  ],
+  "alucinatorias": [
+   0,
+   70,
+   [
+    0.0,
+    5.2
+   ]
+  ],
+  "coerencia_pedido": [
+   45,
+   59,
+   [
+    64.0,
+    85.3
+   ]
+  ]
+ },
+ "fisher_corrigido_ask_vs_review": {
+  "tabela": [
+   [
+    15,
+    11
+   ],
+   [
+    11,
+    6
+   ]
+  ],
+  "p": 0.755
+ },
+ "spearman": {
+  "interacoes_x_classes_ref": {
+   "rho": -0.29,
+   "p": 0.418
+  },
+  "interacoes_x_versoes": {
+   "rho": -0.21,
+   "p": 0.556
+  },
+  "interacoes_x_procedentes": {
+   "rho": 0.84,
+   "p": 0.002
+  }
+ },
+ "min_ate_primeira_interacao": {
+  "count": 10.0,
+  "mean": 4.9,
+  "std": 6.8,
+  "min": 0.5,
+  "25%": 1.1,
+  "50%": 1.8,
+  "75%": 3.8,
+  "max": 17.9
+ },
+ "palavras": {
+  "ask": [
+   114.5,
+   134.0,
+   151.5
+  ],
+  "review": [
+   130.5,
+   159.0,
+   190.0
+  ]
+ }
+}
