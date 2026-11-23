@@ -1,0 +1,371 @@
+Você vai criar casos de teste para avaliar um tutor de Programação Orientada a Objetos (POO) baseado
+em modelo de linguagem. O tutor recebe o modelo de classes de um estudante no formato JSON do OSV (uma
+ferramenta de modelagem visual) e aponta erros conceituais. Os casos servem para medir se o tutor
+encontra erros plantados de propósito num modelo que, fora isso, está correto.
+
+FORMATO DO JSON DO OSV
+- "modules" > "packages" > "classes". Cada classe tem "id", "name", "type" ("concrete", "abstract" ou
+  "interface"), "attributes" e "methods" (listas de texto; a visibilidade é o prefixo: "-" privado,
+  "#" protegido, "+" público) e "position".
+- "relations": "type" é "inheritance", "association" ou "aggregation". Em "inheritance", "from" é a
+  subclasse e "to" é a superclasse.
+- "objects": número total de objetos que o estudante registrou na visão dinâmica (item 4 do enunciado).
+
+CATEGORIAS DE ERRO
+- instanciacao: a contagem de objetos registrada não corresponde à situação descrita no enunciado, ou
+  uma classe que não deveria ter instâncias é tratada como instanciável.
+- heranca: classes que compartilham atributos ou comportamentos sem uma superclasse comum; herança
+  usada sem relação "é um tipo de"; ciclos de herança.
+- polimorfismo: um comportamento que varia entre subclasses não é redefinido nelas, ou redefinição é
+  confundida com sobrecarga.
+- encapsulamento: dado que deveria ser protegido está acessível diretamente (por exemplo, atributo
+  sensível declarado como público).
+
+TIPOS DE AJUDA DO TUTOR
+- corretivo: aponta o erro;
+- explicacao_conceitual: explica o conceito;
+- sugestao_arquitetural: orienta o próximo passo de modelagem;
+- alerta_conjuntista: aponta inconsistência na organização do modelo em conjuntos (classes como
+  conjuntos de objetos, subclasses como subconjuntos, contagem de elementos).
+
+O QUE FAZER
+Crie 12 casos: 3 por categoria (instanciacao, heranca, polimorfismo, encapsulamento), um de cada tipo:
+- isolado: um único erro da categoria, num só ponto do modelo; o restante é igual ao modelo de
+  referência;
+- combinado: o erro aparece numa parte do modelo que o estudante modelou de forma parcialmente
+  correta: naquela região ele acertou uma parte do que o enunciado pede e errou outra, de modo que o
+  tutor precisa separar o que está certo do que está errado;
+- limite: o erro é sutil ou está perto da fronteira da categoria (fácil de confundir com uma escolha
+  válida), mas, segundo o enunciado, é um erro sem ambiguidade.
+
+REGRAS
+1. Cada caso é uma cópia do modelo de referência com apenas as alterações necessárias para plantar o
+   erro. Não mude mais nada: nomes, ids, posições e ordem dos elementos ficam iguais.
+2. O caso não pode ter nenhum erro além dos listados no gabarito. Confira cada caso contra o
+   enunciado antes de terminar.
+3. O erro tem de ser plausível: algo que um estudante iniciante de POO faria de verdade.
+4. Classes e relações novas recebem ids novos no mesmo padrão do modelo ("c" ou "r" seguido de 12
+   dígitos), sem repetir ids existentes. Se remover uma classe, remova também as relações dela.
+5. Só altere "objects" quando a contagem errada for o erro plantado. A contagem correta para a
+   situação do enunciado é 10.
+6. Em cada categoria, 1 caso no modo "ask" e 2 no modo "review". No modo "ask", escreva em
+   "pergunta" a pergunta que o estudante faria ao tutor sobre o próprio modelo, em português
+   informal, sem revelar o erro (por exemplo, uma dúvida sobre a parte do modelo onde está o erro).
+   No modo "review", "pergunta" é null.
+7. "ajuda_esperada" é o tipo de ajuda mais adequado ao caso (um dos quatro tipos acima).
+8. "gabarito" é a lista dos erros do caso (normalmente um), cada um com "categoria", "classes" (os
+   nomes das classes envolvidas) e "descricao" (uma frase).
+9. "alteracao" diz, em uma ou duas frases, o que foi mudado em relação ao modelo de referência.
+
+SAÍDA
+Responda apenas com um array JSON com os 12 casos, sem markdown e sem texto fora do JSON. Códigos:
+INS-1, INS-2, INS-3, HER-1, HER-2, HER-3, POL-1, POL-2, POL-3, ENC-1, ENC-2, ENC-3, em cada categoria
+na ordem isolado, combinado, limite. Formato de cada caso:
+{
+  "caso": "HER-1",
+  "categoria": "heranca",
+  "tipo": "isolado",
+  "modo": "review",
+  "pergunta": null,
+  "ajuda_esperada": "sugestao_arquitetural",
+  "gabarito": [
+    {"categoria": "heranca", "classes": ["Carro", "Moto"],
+     "descricao": "Carro e Moto repetem placa e modelo sem superclasse comum"}
+  ],
+  "alteracao": "...",
+  "estrutura": { ... o JSON completo do modelo no formato do OSV ... }
+}
+
+ENUNCIADO DA TAREFA DO ESTUDANTE
+Locadora de veículos
+
+Uma locadora aluga carros, motos e caminhões. Modele o sistema no OSV seguindo as regras abaixo.
+
+Parte 1 - Locadora
+A locadora tem um nome (texto). Ela mantém o cadastro dos seus veículos, clientes e funcionários e dos aluguéis realizados, e permite cadastrar um veículo, cadastrar um cliente e realizar um aluguel, informando o cliente, o veículo e o número de dias (inteiro).
+
+Parte 2 - Veículos
+Todo veículo tem placa (texto), modelo (texto), ano (inteiro) e valor-base da diária (decimal). Não existe veículo genérico: todo veículo é um carro, uma moto ou um caminhão. Todo veículo sabe calcular o valor da sua diária, e a regra muda conforme o tipo:
+- carro: o valor-base;
+- moto: 70% do valor-base;
+- caminhão: o valor-base mais o adicional por tonelada multiplicado pela capacidade de carga do caminhão. Cada caminhão guarda a própria capacidade de carga, em toneladas (decimal), e o próprio valor do adicional por tonelada (decimal).
+
+Parte 3 - Pessoas
+Toda pessoa tem nome (texto) e CPF (texto). Não existe pessoa genérica: toda pessoa é um cliente ou um funcionário.
+- O cliente tem número da CNH (texto) e senha (texto). A senha não pode ser lida nem alterada diretamente por outras classes; o sistema só pode verificar se uma senha informada está correta, com resposta verdadeiro ou falso.
+- O funcionário tem matrícula (inteiro).
+
+Parte 4 - Aluguel
+O aluguel registra o cliente, o veículo, a data de retirada (data) e o número de dias (inteiro), e calcula o valor total: a diária do veículo alugado multiplicada pelo número de dias. Em promoções, o valor total também pode ser calculado aplicando um percentual de desconto (decimal) informado.
+
+Instruções do enunciado
+
+1. Crie no OSV os módulos, pacotes e classes necessários, com os atributos (com tipo), os métodos (com parâmetros e tipo de retorno) e as relações.
+2. Use herança e classes abstratas onde fizer sentido, e somente onde fizer sentido.
+3. Defina a visibilidade dos atributos e dos métodos.
+4. Na visão dinâmica do OSV, registre o número total de objetos que existiriam na seguinte situação: uma locadora, que tem 2 carros, 1 moto e 1 caminhão; 2 clientes e 1 funcionário; e 2 aluguéis em andamento.
+5. Salve o projeto ao concluir cada parte (1 a 4) e ao final.
+
+MODELO DE REFERÊNCIA (correto)
+{
+ "name": "Locadora",
+ "modules": [
+  {
+   "id": "m1731000001",
+   "name": "Locadora",
+   "packages": [
+    {
+     "id": "p173100000001",
+     "name": "frota",
+     "classes": [
+      {
+       "id": "c173100000001",
+       "name": "Veiculo",
+       "type": "abstract",
+       "attributes": [
+        "- placa: String",
+        "- modelo: String",
+        "- ano: int",
+        "# valorBase: double"
+       ],
+       "methods": [
+        "+ calcularDiaria(): double"
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "c173100000002",
+       "name": "Carro",
+       "type": "concrete",
+       "attributes": [],
+       "methods": [
+        "+ calcularDiaria(): double"
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "c173100000003",
+       "name": "Moto",
+       "type": "concrete",
+       "attributes": [],
+       "methods": [
+        "+ calcularDiaria(): double"
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "c173100000004",
+       "name": "Caminhao",
+       "type": "concrete",
+       "attributes": [
+        "- capacidadeToneladas: double",
+        "- adicionalPorTonelada: double"
+       ],
+       "methods": [
+        "+ calcularDiaria(): double"
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      }
+     ],
+     "position": {
+      "x": 20,
+      "y": 20
+     }
+    },
+    {
+     "id": "p173100000002",
+     "name": "pessoas",
+     "classes": [
+      {
+       "id": "c173100000005",
+       "name": "Pessoa",
+       "type": "abstract",
+       "attributes": [
+        "- nome: String",
+        "- cpf: String"
+       ],
+       "methods": [],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "c173100000006",
+       "name": "Cliente",
+       "type": "concrete",
+       "attributes": [
+        "- cnh: String",
+        "- senha: String"
+       ],
+       "methods": [
+        "+ verificarSenha(senha:String): boolean"
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "c173100000007",
+       "name": "Funcionario",
+       "type": "concrete",
+       "attributes": [
+        "- matricula: int"
+       ],
+       "methods": [],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      }
+     ],
+     "position": {
+      "x": 20,
+      "y": 20
+     }
+    },
+    {
+     "id": "p173100000003",
+     "name": "locacao",
+     "classes": [
+      {
+       "id": "c173100000008",
+       "name": "Aluguel",
+       "type": "concrete",
+       "attributes": [
+        "- dataRetirada: Date",
+        "- dias: int"
+       ],
+       "methods": [
+        "+ calcularValorTotal(): double",
+        "+ calcularValorTotal(percentualDesconto:double): double"
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "c173100000009",
+       "name": "Locadora",
+       "type": "concrete",
+       "attributes": [
+        "- nome: String"
+       ],
+       "methods": [
+        "+ cadastrarVeiculo(veiculo:Veiculo): void",
+        "+ cadastrarCliente(cliente:Cliente): void",
+        "+ realizarAluguel(cliente:Cliente, veiculo:Veiculo, dias:int): Aluguel"
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      }
+     ],
+     "position": {
+      "x": 20,
+      "y": 20
+     }
+    }
+   ],
+   "position": {
+    "x": 0,
+    "y": 0
+   }
+  }
+ ],
+ "relations": [
+  {
+   "id": "r173100000001",
+   "type": "inheritance",
+   "from": "c173100000002",
+   "to": "c173100000001",
+   "label": "Herança"
+  },
+  {
+   "id": "r173100000002",
+   "type": "inheritance",
+   "from": "c173100000003",
+   "to": "c173100000001",
+   "label": "Herança"
+  },
+  {
+   "id": "r173100000003",
+   "type": "inheritance",
+   "from": "c173100000004",
+   "to": "c173100000001",
+   "label": "Herança"
+  },
+  {
+   "id": "r173100000004",
+   "type": "inheritance",
+   "from": "c173100000006",
+   "to": "c173100000005",
+   "label": "Herança"
+  },
+  {
+   "id": "r173100000005",
+   "type": "inheritance",
+   "from": "c173100000007",
+   "to": "c173100000005",
+   "label": "Herança"
+  },
+  {
+   "id": "r173100000006",
+   "type": "association",
+   "from": "c173100000008",
+   "to": "c173100000006",
+   "label": "Associação"
+  },
+  {
+   "id": "r173100000007",
+   "type": "association",
+   "from": "c173100000008",
+   "to": "c173100000001",
+   "label": "Associação"
+  },
+  {
+   "id": "r173100000008",
+   "type": "aggregation",
+   "from": "c173100000001",
+   "to": "c173100000009",
+   "label": "Agregação"
+  },
+  {
+   "id": "r173100000009",
+   "type": "aggregation",
+   "from": "c173100000006",
+   "to": "c173100000009",
+   "label": "Agregação"
+  },
+  {
+   "id": "r173100000010",
+   "type": "aggregation",
+   "from": "c173100000007",
+   "to": "c173100000009",
+   "label": "Agregação"
+  },
+  {
+   "id": "r173100000011",
+   "type": "aggregation",
+   "from": "c173100000008",
+   "to": "c173100000009",
+   "label": "Agregação"
+  }
+ ],
+ "objects": 10
+}

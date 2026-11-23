@@ -23,6 +23,9 @@ Uso:
   python juiz.py respostas.json casos.json enunciado.txt --limite 3           # primeiro teste
   python juiz.py respostas.json casos.json enunciado.txt                      # todas
   (--saida vereditos_juiz.jsonl é o padrão)
+Opções: --prompt <arquivo> (troca o prompt de sistema; tem precedência sobre JUIZ_PROMPT; o nome e o SHA-256
+        vão em cada linha da saída) | --max-tokens N (padrão 1500; use 4000 só para refazer saídas cortadas:
+        as respostas sem veredito no arquivo de saída são as únicas que voltam à fila).
 """
 import json
 import os
@@ -129,7 +132,12 @@ def main():
     limite = int(opcao("--limite", "0"))
     saida = opcao("--saida", os.path.join(AQUI, "vereditos_juiz.jsonl"))
 
-    sistema = open(ARQ_PROMPT, encoding="utf-8").read()
+    global MAX_TOKENS
+    MAX_TOKENS = int(opcao("--max-tokens", str(MAX_TOKENS)))
+    arq_prompt = opcao("--prompt", ARQ_PROMPT)
+    if not os.path.exists(arq_prompt) and os.path.exists(os.path.join(AQUI, arq_prompt)):
+        arq_prompt = os.path.join(AQUI, arq_prompt)
+    sistema = open(arq_prompt, encoding="utf-8").read()
     if MARCADOR in sistema and not dry:
         sys.exit("prompt_juiz_etapa3.txt ainda não tem o prompt do Apêndice I. Copie-o do PDF do TCC "
                  "(versão da Etapa 3), sem alterar, no lugar do marcador.")
@@ -146,7 +154,8 @@ def main():
     fora = [r["id"] for r in registros if r.get("falha")]
     if limite:
         fila = fila[:limite]
-    print("Modelo do juiz: %s | prompt SHA-256: %s" % (MODELO, sha256_texto(sistema)), file=sys.stderr)
+    print("Modelo do juiz: %s | max_tokens: %d | prompt: %s | SHA-256: %s"
+          % (MODELO, MAX_TOKENS, os.path.basename(arq_prompt), sha256_texto(sistema)), file=sys.stderr)
     print("Respostas: %d | já julgadas: %d | fora do formato (não vão ao juiz): %d | a julgar agora: %d"
           % (len(registros), len(feitos), len(fora), len(fila)), file=sys.stderr)
 
@@ -165,7 +174,9 @@ def main():
             caso = casos[r["caso"]]
             v, erro, tentativas = julgar(cliente, sistema, prompt_usuario(enunciado, caso, r), len(apontamentos(r)))
             out.write(json.dumps({"id": r["id"], "caso": r["caso"], "modelo_juiz": MODELO,
-                                  "prompt_sha256": sha256_texto(sistema), "gabarito_sha256": sha256_gabarito(caso),
+                                  "prompt_arquivo": os.path.basename(arq_prompt),
+                                  "prompt_sha256": sha256_texto(sistema), "max_tokens": MAX_TOKENS,
+                                  "gabarito_sha256": sha256_gabarito(caso),
                                   "veredito": v, "erro": erro, "tentativas": tentativas,
                                   "data": time.strftime("%Y-%m-%dT%H:%M:%S%z")}, ensure_ascii=False) + "\n")
             out.flush()

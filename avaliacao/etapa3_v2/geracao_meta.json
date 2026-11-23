@@ -1,0 +1,35 @@
+{
+  "modelo_pedido": "claude-opus-5-5",
+  "modelo_resposta": "claude-opus-5-5",
+  "id_resposta": "msg_011ChJt2EBMmXyQd73ipro3G",
+  "data_inicio": "2026-11-22T21:03:30-03:00",
+  "data_fim": "2026-11-22T21:07:00-03:00",
+  "stop_reason": "end_turn",
+  "max_tokens": 32000,
+  "streaming": true,
+  "prompt_sistema": null,
+  "sufixo_mensagem": "Responda somente com o JSON pedido.",
+  "prompt_geracao_sha256": "2263369ea609e9cae022ac57f2b6c9805957e8096bdb30b28e9a6e69ddf28f4a",
+  "mensagem_sha256": "5b101a0520e48abc713d92f8e7e5bd3396b64cc5f3671fc49a698e11c175d09c",
+  "uso": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 5138,
+    "output_tokens": 29188,
+    "output_tokens_details": {
+      "thinking_tokens": 8520
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+  },
+  "cercas_de_codigo_retiradas": false,
+  "json_valido": true,
+  "arquivo_bruto": "casos_gerados_bruto.json",
+  "arquivo_bruto_sha256": "8bc7ab66936f5ae035e4ffb404107529d143625a24966f63c8303625e59188a7",
+  "casos_json_sha256": "8bc7ab66936f5ae035e4ffb404107529d143625a24966f63c8303625e59188a7"
+}

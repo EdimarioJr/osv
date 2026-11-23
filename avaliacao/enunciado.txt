@@ -1,15 +1,28 @@
 Locadora de veículos
 
-Uma locadora aluga carros, motos e caminhões a seus clientes. Considere as regras abaixo.
+Uma locadora aluga carros, motos e caminhões. Modele o sistema no OSV seguindo as regras abaixo.
 
-- Todo veículo tem placa, modelo, ano e valor-base da diária. O valor da diária cobrado depende do tipo de veículo: o carro cobra o valor-base; a moto cobra 70% do valor-base; o caminhão cobra o valor-base mais um adicional por tonelada de carga.
-- Toda pessoa tem nome e CPF. Os clientes têm também o número da CNH e uma senha de acesso ao sistema; a senha não pode ser acessada diretamente por outras partes do sistema. Os funcionários têm também uma matrícula.
-- Um aluguel registra o cliente, o veículo, a data de retirada e o número de dias, e calcula o valor total a partir da diária do veículo alugado.
-- A locadora mantém o cadastro de veículos e de clientes e permite realizar aluguéis.
+Parte 1 - Locadora
+A locadora tem um nome (texto). Ela mantém o cadastro dos seus veículos, clientes e funcionários e dos aluguéis realizados, e permite cadastrar um veículo, cadastrar um cliente e realizar um aluguel, informando o cliente, o veículo e o número de dias (inteiro).
+
+Parte 2 - Veículos
+Todo veículo tem placa (texto), modelo (texto), ano (inteiro) e valor-base da diária (decimal). Não existe veículo genérico: todo veículo é um carro, uma moto ou um caminhão. Todo veículo sabe calcular o valor da sua diária, e a regra muda conforme o tipo:
+- carro: o valor-base;
+- moto: 70% do valor-base;
+- caminhão: o valor-base mais o adicional por tonelada multiplicado pela capacidade de carga do caminhão. Cada caminhão guarda a própria capacidade de carga, em toneladas (decimal), e o próprio valor do adicional por tonelada (decimal).
+
+Parte 3 - Pessoas
+Toda pessoa tem nome (texto) e CPF (texto). Não existe pessoa genérica: toda pessoa é um cliente ou um funcionário.
+- O cliente tem número da CNH (texto) e senha (texto). A senha não pode ser lida nem alterada diretamente por outras classes; o sistema só pode verificar se uma senha informada está correta, com resposta verdadeiro ou falso.
+- O funcionário tem matrícula (inteiro).
+
+Parte 4 - Aluguel
+O aluguel registra o cliente, o veículo, a data de retirada (data) e o número de dias (inteiro), e calcula o valor total: a diária do veículo alugado multiplicada pelo número de dias. Em promoções, o valor total também pode ser calculado aplicando um percentual de desconto (decimal) informado.
 
 Instruções do enunciado
 
-1. Crie no OSV os módulos, pacotes e classes necessários, com seus atributos, métodos e relações.
-2. Use herança onde fizer sentido, e somente onde fizer sentido.
+1. Crie no OSV os módulos, pacotes e classes necessários, com os atributos (com tipo), os métodos (com parâmetros e tipo de retorno) e as relações.
+2. Use herança e classes abstratas onde fizer sentido, e somente onde fizer sentido.
 3. Defina a visibilidade dos atributos e dos métodos.
-4. Na visão dinâmica do OSV, registre o número total de objetos que existiriam na seguinte situação: a locadora tem 2 carros, 1 moto e 1 caminhão; 2 clientes e 1 funcionário; e 2 aluguéis em andamento.
+4. Na visão dinâmica do OSV, registre o número total de objetos que existiriam na seguinte situação: uma locadora, que tem 2 carros, 1 moto e 1 caminhão; 2 clientes e 1 funcionário; e 2 aluguéis em andamento.
+5. Salve o projeto ao concluir cada parte (1 a 4) e ao final.

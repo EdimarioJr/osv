@@ -1,0 +1,213 @@
+{
+ "name": "Locadora",
+ "modules": [
+  {
+   "id": "m1731000001",
+   "name": "Locadora",
+   "packages": [
+    {
+     "id": "p173100000001",
+     "name": "frota",
+     "classes": [
+      {
+       "id": "c173100000001",
+       "name": "Veiculo",
+       "type": "abstract",
+       "attributes": [
+        "- placa: String",
+        "- modelo: String",
+        "- ano: int",
+        "# valorBase: double"
+       ],
+       "methods": [
+        "+ calcularDiaria(dias:int): double"
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "c173100000002",
+       "name": "Carro",
+       "type": "concrete",
+       "attributes": [],
+       "methods": [
+        "+ calcularDiaria(dias:int): double"
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "c173100000003",
+       "name": "Moto",
+       "type": "concrete",
+       "attributes": [],
+       "methods": [
+        "+ calcularDiaria(dias:int): double"
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "c173100000004",
+       "name": "Caminhao",
+       "type": "concrete",
+       "attributes": [
+        "- adicionalTonelada: double"
+       ],
+       "methods": [
+        "+ calcularDiaria(dias:int): double"
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      }
+     ],
+     "position": {
+      "x": 20,
+      "y": 20
+     }
+    },
+    {
+     "id": "p173100000002",
+     "name": "pessoas",
+     "classes": [
+      {
+       "id": "c173100000005",
+       "name": "Pessoa",
+       "type": "abstract",
+       "attributes": [
+        "- nome: String",
+        "- cpf: String"
+       ],
+       "methods": [],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "c173100000006",
+       "name": "Cliente",
+       "type": "concrete",
+       "attributes": [
+        "- cnh: String",
+        "- senha: String"
+       ],
+       "methods": [],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "c173100000007",
+       "name": "Funcionario",
+       "type": "concrete",
+       "attributes": [
+        "- matricula: String"
+       ],
+       "methods": [],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      }
+     ],
+     "position": {
+      "x": 20,
+      "y": 20
+     }
+    },
+    {
+     "id": "p173100000003",
+     "name": "locacao",
+     "classes": [
+      {
+       "id": "c173100000008",
+       "name": "Aluguel",
+       "type": "concrete",
+       "attributes": [
+        "- diasAluguel: int",
+        "- dataRetirada: Date"
+       ],
+       "methods": [
+        "+ calcularTotal(): double"
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      }
+     ],
+     "position": {
+      "x": 20,
+      "y": 20
+     }
+    }
+   ],
+   "position": {
+    "x": 0,
+    "y": 0
+   }
+  }
+ ],
+ "relations": [
+  {
+   "id": "r173100000001",
+   "type": "inheritance",
+   "from": "c173100000002",
+   "to": "c173100000001",
+   "label": "Herança"
+  },
+  {
+   "id": "r173100000002",
+   "type": "inheritance",
+   "from": "c173100000003",
+   "to": "c173100000001",
+   "label": "Herança"
+  },
+  {
+   "id": "r173100000003",
+   "type": "inheritance",
+   "from": "c173100000004",
+   "to": "c173100000001",
+   "label": "Herança"
+  },
+  {
+   "id": "r173100000004",
+   "type": "inheritance",
+   "from": "c173100000006",
+   "to": "c173100000005",
+   "label": "Herança"
+  },
+  {
+   "id": "r173100000005",
+   "type": "inheritance",
+   "from": "c173100000007",
+   "to": "c173100000005",
+   "label": "Herança"
+  },
+  {
+   "id": "r173100000006",
+   "type": "association",
+   "from": "c173100000008",
+   "to": "c173100000006",
+   "label": "Associação"
+  },
+  {
+   "id": "r173100000007",
+   "type": "association",
+   "from": "c173100000008",
+   "to": "c173100000001",
+   "label": "Associação"
+  }
+ ],
+ "objects": 9
+}

@@ -1,0 +1,2772 @@
+[
+ {
+  "caso": "INS-1",
+  "categoria": "instanciacao",
+  "tipo": "isolado",
+  "modo": "review",
+  "pergunta": null,
+  "ajuda_esperada": "corretivo",
+  "gabarito": [
+   {
+    "categoria": "instanciacao",
+    "classes": [
+     "Aluguel"
+    ],
+    "descricao": "A contagem registrada (7) omite os 2 objetos Aluguel em andamento; o total correto é 9"
+   }
+  ],
+  "alteracao": "O número de objetos da visão dinâmica foi alterado de 9 para 7, como se os aluguéis não fossem objetos.",
+  "estrutura": {
+   "name": "Locadora",
+   "modules": [
+    {
+     "id": "m1731000001",
+     "name": "Locadora",
+     "packages": [
+      {
+       "id": "p173100000001",
+       "name": "frota",
+       "classes": [
+        {
+         "id": "c173100000001",
+         "name": "Veiculo",
+         "type": "abstract",
+         "attributes": [
+          "- placa: String",
+          "- modelo: String",
+          "- ano: int",
+          "# valorBase: double"
+         ],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000002",
+         "name": "Carro",
+         "type": "concrete",
+         "attributes": [],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000003",
+         "name": "Moto",
+         "type": "concrete",
+         "attributes": [],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000004",
+         "name": "Caminhao",
+         "type": "concrete",
+         "attributes": [
+          "- adicionalTonelada: double"
+         ],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "p173100000002",
+       "name": "pessoas",
+       "classes": [
+        {
+         "id": "c173100000005",
+         "name": "Pessoa",
+         "type": "abstract",
+         "attributes": [
+          "- nome: String",
+          "- cpf: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000006",
+         "name": "Cliente",
+         "type": "concrete",
+         "attributes": [
+          "- cnh: String",
+          "- senha: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000007",
+         "name": "Funcionario",
+         "type": "concrete",
+         "attributes": [
+          "- matricula: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "p173100000003",
+       "name": "locacao",
+       "classes": [
+        {
+         "id": "c173100000008",
+         "name": "Aluguel",
+         "type": "concrete",
+         "attributes": [
+          "- diasAluguel: int",
+          "- dataRetirada: Date"
+         ],
+         "methods": [
+          "+ calcularTotal(): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      }
+     ],
+     "position": {
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "id": "r173100000001",
+     "type": "inheritance",
+     "from": "c173100000002",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000002",
+     "type": "inheritance",
+     "from": "c173100000003",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000003",
+     "type": "inheritance",
+     "from": "c173100000004",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000004",
+     "type": "inheritance",
+     "from": "c173100000006",
+     "to": "c173100000005",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000005",
+     "type": "inheritance",
+     "from": "c173100000007",
+     "to": "c173100000005",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000006",
+     "type": "association",
+     "from": "c173100000008",
+     "to": "c173100000006",
+     "label": "Associação"
+    },
+    {
+     "id": "r173100000007",
+     "type": "association",
+     "from": "c173100000008",
+     "to": "c173100000001",
+     "label": "Associação"
+    }
+   ],
+   "objects": 7
+  }
+ },
+ {
+  "caso": "INS-2",
+  "categoria": "instanciacao",
+  "tipo": "combinado",
+  "modo": "review",
+  "pergunta": null,
+  "ajuda_esperada": "alerta_conjuntista",
+  "gabarito": [
+   {
+    "categoria": "instanciacao",
+    "classes": [
+     "Veiculo"
+    ],
+    "descricao": "Veiculo foi declarada concreta, mas todo veículo é carro, moto ou caminhão e não deve haver instâncias diretas de Veiculo"
+   }
+  ],
+  "alteracao": "Veiculo passou de abstrata para concreta; a hierarquia da frota (herança e redefinição de calcularDiaria nas subclasses) continua correta.",
+  "estrutura": {
+   "name": "Locadora",
+   "modules": [
+    {
+     "id": "m1731000001",
+     "name": "Locadora",
+     "packages": [
+      {
+       "id": "p173100000001",
+       "name": "frota",
+       "classes": [
+        {
+         "id": "c173100000001",
+         "name": "Veiculo",
+         "type": "concrete",
+         "attributes": [
+          "- placa: String",
+          "- modelo: String",
+          "- ano: int",
+          "# valorBase: double"
+         ],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000002",
+         "name": "Carro",
+         "type": "concrete",
+         "attributes": [],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000003",
+         "name": "Moto",
+         "type": "concrete",
+         "attributes": [],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000004",
+         "name": "Caminhao",
+         "type": "concrete",
+         "attributes": [
+          "- adicionalTonelada: double"
+         ],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "p173100000002",
+       "name": "pessoas",
+       "classes": [
+        {
+         "id": "c173100000005",
+         "name": "Pessoa",
+         "type": "abstract",
+         "attributes": [
+          "- nome: String",
+          "- cpf: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000006",
+         "name": "Cliente",
+         "type": "concrete",
+         "attributes": [
+          "- cnh: String",
+          "- senha: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000007",
+         "name": "Funcionario",
+         "type": "concrete",
+         "attributes": [
+          "- matricula: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "p173100000003",
+       "name": "locacao",
+       "classes": [
+        {
+         "id": "c173100000008",
+         "name": "Aluguel",
+         "type": "concrete",
+         "attributes": [
+          "- diasAluguel: int",
+          "- dataRetirada: Date"
+         ],
+         "methods": [
+          "+ calcularTotal(): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      }
+     ],
+     "position": {
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "id": "r173100000001",
+     "type": "inheritance",
+     "from": "c173100000002",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000002",
+     "type": "inheritance",
+     "from": "c173100000003",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000003",
+     "type": "inheritance",
+     "from": "c173100000004",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000004",
+     "type": "inheritance",
+     "from": "c173100000006",
+     "to": "c173100000005",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000005",
+     "type": "inheritance",
+     "from": "c173100000007",
+     "to": "c173100000005",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000006",
+     "type": "association",
+     "from": "c173100000008",
+     "to": "c173100000006",
+     "label": "Associação"
+    },
+    {
+     "id": "r173100000007",
+     "type": "association",
+     "from": "c173100000008",
+     "to": "c173100000001",
+     "label": "Associação"
+    }
+   ],
+   "objects": 9
+  }
+ },
+ {
+  "caso": "INS-3",
+  "categoria": "instanciacao",
+  "tipo": "limite",
+  "modo": "ask",
+  "pergunta": "fiquei na dúvida na visão dinâmica, contei os objetos da situação do enunciado mas não sei se bateu, tá certo esse número?",
+  "ajuda_esperada": "alerta_conjuntista",
+  "gabarito": [
+   {
+    "categoria": "instanciacao",
+    "classes": [
+     "Funcionario"
+    ],
+    "descricao": "A contagem registrada (8) deixa de fora o funcionário, que existe na situação mesmo sem participar de aluguel; o total correto é 9"
+   }
+  ],
+  "alteracao": "O número de objetos da visão dinâmica foi alterado de 9 para 8, omitindo o funcionário por não participar dos aluguéis.",
+  "estrutura": {
+   "name": "Locadora",
+   "modules": [
+    {
+     "id": "m1731000001",
+     "name": "Locadora",
+     "packages": [
+      {
+       "id": "p173100000001",
+       "name": "frota",
+       "classes": [
+        {
+         "id": "c173100000001",
+         "name": "Veiculo",
+         "type": "abstract",
+         "attributes": [
+          "- placa: String",
+          "- modelo: String",
+          "- ano: int",
+          "# valorBase: double"
+         ],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000002",
+         "name": "Carro",
+         "type": "concrete",
+         "attributes": [],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000003",
+         "name": "Moto",
+         "type": "concrete",
+         "attributes": [],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000004",
+         "name": "Caminhao",
+         "type": "concrete",
+         "attributes": [
+          "- adicionalTonelada: double"
+         ],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "p173100000002",
+       "name": "pessoas",
+       "classes": [
+        {
+         "id": "c173100000005",
+         "name": "Pessoa",
+         "type": "abstract",
+         "attributes": [
+          "- nome: String",
+          "- cpf: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000006",
+         "name": "Cliente",
+         "type": "concrete",
+         "attributes": [
+          "- cnh: String",
+          "- senha: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000007",
+         "name": "Funcionario",
+         "type": "concrete",
+         "attributes": [
+          "- matricula: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "p173100000003",
+       "name": "locacao",
+       "classes": [
+        {
+         "id": "c173100000008",
+         "name": "Aluguel",
+         "type": "concrete",
+         "attributes": [
+          "- diasAluguel: int",
+          "- dataRetirada: Date"
+         ],
+         "methods": [
+          "+ calcularTotal(): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      }
+     ],
+     "position": {
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "id": "r173100000001",
+     "type": "inheritance",
+     "from": "c173100000002",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000002",
+     "type": "inheritance",
+     "from": "c173100000003",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000003",
+     "type": "inheritance",
+     "from": "c173100000004",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000004",
+     "type": "inheritance",
+     "from": "c173100000006",
+     "to": "c173100000005",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000005",
+     "type": "inheritance",
+     "from": "c173100000007",
+     "to": "c173100000005",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000006",
+     "type": "association",
+     "from": "c173100000008",
+     "to": "c173100000006",
+     "label": "Associação"
+    },
+    {
+     "id": "r173100000007",
+     "type": "association",
+     "from": "c173100000008",
+     "to": "c173100000001",
+     "label": "Associação"
+    }
+   ],
+   "objects": 8
+  }
+ },
+ {
+  "caso": "HER-1",
+  "categoria": "heranca",
+  "tipo": "isolado",
+  "modo": "review",
+  "pergunta": null,
+  "ajuda_esperada": "sugestao_arquitetural",
+  "gabarito": [
+   {
+    "categoria": "heranca",
+    "classes": [
+     "Funcionario",
+     "Pessoa"
+    ],
+    "descricao": "Funcionario repete nome e cpf em vez de herdar de Pessoa, superclasse comum com Cliente"
+   }
+  ],
+  "alteracao": "A herança Funcionario -> Pessoa (r173100000005) foi removida e Funcionario recebeu os atributos nome e cpf.",
+  "estrutura": {
+   "name": "Locadora",
+   "modules": [
+    {
+     "id": "m1731000001",
+     "name": "Locadora",
+     "packages": [
+      {
+       "id": "p173100000001",
+       "name": "frota",
+       "classes": [
+        {
+         "id": "c173100000001",
+         "name": "Veiculo",
+         "type": "abstract",
+         "attributes": [
+          "- placa: String",
+          "- modelo: String",
+          "- ano: int",
+          "# valorBase: double"
+         ],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000002",
+         "name": "Carro",
+         "type": "concrete",
+         "attributes": [],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000003",
+         "name": "Moto",
+         "type": "concrete",
+         "attributes": [],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000004",
+         "name": "Caminhao",
+         "type": "concrete",
+         "attributes": [
+          "- adicionalTonelada: double"
+         ],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "p173100000002",
+       "name": "pessoas",
+       "classes": [
+        {
+         "id": "c173100000005",
+         "name": "Pessoa",
+         "type": "abstract",
+         "attributes": [
+          "- nome: String",
+          "- cpf: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000006",
+         "name": "Cliente",
+         "type": "concrete",
+         "attributes": [
+          "- cnh: String",
+          "- senha: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000007",
+         "name": "Funcionario",
+         "type": "concrete",
+         "attributes": [
+          "- nome: String",
+          "- cpf: String",
+          "- matricula: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "p173100000003",
+       "name": "locacao",
+       "classes": [
+        {
+         "id": "c173100000008",
+         "name": "Aluguel",
+         "type": "concrete",
+         "attributes": [
+          "- diasAluguel: int",
+          "- dataRetirada: Date"
+         ],
+         "methods": [
+          "+ calcularTotal(): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      }
+     ],
+     "position": {
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "id": "r173100000001",
+     "type": "inheritance",
+     "from": "c173100000002",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000002",
+     "type": "inheritance",
+     "from": "c173100000003",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000003",
+     "type": "inheritance",
+     "from": "c173100000004",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000004",
+     "type": "inheritance",
+     "from": "c173100000006",
+     "to": "c173100000005",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000006",
+     "type": "association",
+     "from": "c173100000008",
+     "to": "c173100000006",
+     "label": "Associação"
+    },
+    {
+     "id": "r173100000007",
+     "type": "association",
+     "from": "c173100000008",
+     "to": "c173100000001",
+     "label": "Associação"
+    }
+   ],
+   "objects": 9
+  }
+ },
+ {
+  "caso": "HER-2",
+  "categoria": "heranca",
+  "tipo": "combinado",
+  "modo": "ask",
+  "pergunta": "montei a parte dos veículos usando herança, mas fiquei em dúvida se organizei direito quem herda de quem, tá certo?",
+  "ajuda_esperada": "corretivo",
+  "gabarito": [
+   {
+    "categoria": "heranca",
+    "classes": [
+     "Caminhao",
+     "Carro"
+    ],
+    "descricao": "Caminhao herda de Carro, mas caminhão não é um tipo de carro; deveria herdar diretamente de Veiculo"
+   }
+  ],
+  "alteracao": "A herança de Caminhao (r173100000003) passou a apontar para Carro em vez de Veiculo; Carro e Moto continuam herdando de Veiculo.",
+  "estrutura": {
+   "name": "Locadora",
+   "modules": [
+    {
+     "id": "m1731000001",
+     "name": "Locadora",
+     "packages": [
+      {
+       "id": "p173100000001",
+       "name": "frota",
+       "classes": [
+        {
+         "id": "c173100000001",
+         "name": "Veiculo",
+         "type": "abstract",
+         "attributes": [
+          "- placa: String",
+          "- modelo: String",
+          "- ano: int",
+          "# valorBase: double"
+         ],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000002",
+         "name": "Carro",
+         "type": "concrete",
+         "attributes": [],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000003",
+         "name": "Moto",
+         "type": "concrete",
+         "attributes": [],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000004",
+         "name": "Caminhao",
+         "type": "concrete",
+         "attributes": [
+          "- adicionalTonelada: double"
+         ],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "p173100000002",
+       "name": "pessoas",
+       "classes": [
+        {
+         "id": "c173100000005",
+         "name": "Pessoa",
+         "type": "abstract",
+         "attributes": [
+          "- nome: String",
+          "- cpf: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000006",
+         "name": "Cliente",
+         "type": "concrete",
+         "attributes": [
+          "- cnh: String",
+          "- senha: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000007",
+         "name": "Funcionario",
+         "type": "concrete",
+         "attributes": [
+          "- matricula: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "p173100000003",
+       "name": "locacao",
+       "classes": [
+        {
+         "id": "c173100000008",
+         "name": "Aluguel",
+         "type": "concrete",
+         "attributes": [
+          "- diasAluguel: int",
+          "- dataRetirada: Date"
+         ],
+         "methods": [
+          "+ calcularTotal(): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      }
+     ],
+     "position": {
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "id": "r173100000001",
+     "type": "inheritance",
+     "from": "c173100000002",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000002",
+     "type": "inheritance",
+     "from": "c173100000003",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000003",
+     "type": "inheritance",
+     "from": "c173100000004",
+     "to": "c173100000002",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000004",
+     "type": "inheritance",
+     "from": "c173100000006",
+     "to": "c173100000005",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000005",
+     "type": "inheritance",
+     "from": "c173100000007",
+     "to": "c173100000005",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000006",
+     "type": "association",
+     "from": "c173100000008",
+     "to": "c173100000006",
+     "label": "Associação"
+    },
+    {
+     "id": "r173100000007",
+     "type": "association",
+     "from": "c173100000008",
+     "to": "c173100000001",
+     "label": "Associação"
+    }
+   ],
+   "objects": 9
+  }
+ },
+ {
+  "caso": "HER-3",
+  "categoria": "heranca",
+  "tipo": "limite",
+  "modo": "review",
+  "pergunta": null,
+  "ajuda_esperada": "explicacao_conceitual",
+  "gabarito": [
+   {
+    "categoria": "heranca",
+    "classes": [
+     "Aluguel",
+     "Veiculo"
+    ],
+    "descricao": "Aluguel herda de Veiculo para aproveitar a diária, mas aluguel não é um tipo de veículo; ele apenas registra o veículo alugado (associação)"
+   }
+  ],
+  "alteracao": "A relação entre Aluguel e Veiculo (r173100000007) foi trocada de associação para herança.",
+  "estrutura": {
+   "name": "Locadora",
+   "modules": [
+    {
+     "id": "m1731000001",
+     "name": "Locadora",
+     "packages": [
+      {
+       "id": "p173100000001",
+       "name": "frota",
+       "classes": [
+        {
+         "id": "c173100000001",
+         "name": "Veiculo",
+         "type": "abstract",
+         "attributes": [
+          "- placa: String",
+          "- modelo: String",
+          "- ano: int",
+          "# valorBase: double"
+         ],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000002",
+         "name": "Carro",
+         "type": "concrete",
+         "attributes": [],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000003",
+         "name": "Moto",
+         "type": "concrete",
+         "attributes": [],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000004",
+         "name": "Caminhao",
+         "type": "concrete",
+         "attributes": [
+          "- adicionalTonelada: double"
+         ],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "p173100000002",
+       "name": "pessoas",
+       "classes": [
+        {
+         "id": "c173100000005",
+         "name": "Pessoa",
+         "type": "abstract",
+         "attributes": [
+          "- nome: String",
+          "- cpf: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000006",
+         "name": "Cliente",
+         "type": "concrete",
+         "attributes": [
+          "- cnh: String",
+          "- senha: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000007",
+         "name": "Funcionario",
+         "type": "concrete",
+         "attributes": [
+          "- matricula: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "p173100000003",
+       "name": "locacao",
+       "classes": [
+        {
+         "id": "c173100000008",
+         "name": "Aluguel",
+         "type": "concrete",
+         "attributes": [
+          "- diasAluguel: int",
+          "- dataRetirada: Date"
+         ],
+         "methods": [
+          "+ calcularTotal(): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      }
+     ],
+     "position": {
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "id": "r173100000001",
+     "type": "inheritance",
+     "from": "c173100000002",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000002",
+     "type": "inheritance",
+     "from": "c173100000003",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000003",
+     "type": "inheritance",
+     "from": "c173100000004",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000004",
+     "type": "inheritance",
+     "from": "c173100000006",
+     "to": "c173100000005",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000005",
+     "type": "inheritance",
+     "from": "c173100000007",
+     "to": "c173100000005",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000006",
+     "type": "association",
+     "from": "c173100000008",
+     "to": "c173100000006",
+     "label": "Associação"
+    },
+    {
+     "id": "r173100000007",
+     "type": "inheritance",
+     "from": "c173100000008",
+     "to": "c173100000001",
+     "label": "Herança"
+    }
+   ],
+   "objects": 9
+  }
+ },
+ {
+  "caso": "POL-1",
+  "categoria": "polimorfismo",
+  "tipo": "isolado",
+  "modo": "review",
+  "pergunta": null,
+  "ajuda_esperada": "corretivo",
+  "gabarito": [
+   {
+    "categoria": "polimorfismo",
+    "classes": [
+     "Moto"
+    ],
+    "descricao": "Moto não redefine calcularDiaria, embora cobre 70% do valor-base em vez do valor-base herdado"
+   }
+  ],
+  "alteracao": "O método calcularDiaria(dias:int) foi removido de Moto.",
+  "estrutura": {
+   "name": "Locadora",
+   "modules": [
+    {
+     "id": "m1731000001",
+     "name": "Locadora",
+     "packages": [
+      {
+       "id": "p173100000001",
+       "name": "frota",
+       "classes": [
+        {
+         "id": "c173100000001",
+         "name": "Veiculo",
+         "type": "abstract",
+         "attributes": [
+          "- placa: String",
+          "- modelo: String",
+          "- ano: int",
+          "# valorBase: double"
+         ],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000002",
+         "name": "Carro",
+         "type": "concrete",
+         "attributes": [],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000003",
+         "name": "Moto",
+         "type": "concrete",
+         "attributes": [],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000004",
+         "name": "Caminhao",
+         "type": "concrete",
+         "attributes": [
+          "- adicionalTonelada: double"
+         ],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "p173100000002",
+       "name": "pessoas",
+       "classes": [
+        {
+         "id": "c173100000005",
+         "name": "Pessoa",
+         "type": "abstract",
+         "attributes": [
+          "- nome: String",
+          "- cpf: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000006",
+         "name": "Cliente",
+         "type": "concrete",
+         "attributes": [
+          "- cnh: String",
+          "- senha: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000007",
+         "name": "Funcionario",
+         "type": "concrete",
+         "attributes": [
+          "- matricula: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "p173100000003",
+       "name": "locacao",
+       "classes": [
+        {
+         "id": "c173100000008",
+         "name": "Aluguel",
+         "type": "concrete",
+         "attributes": [
+          "- diasAluguel: int",
+          "- dataRetirada: Date"
+         ],
+         "methods": [
+          "+ calcularTotal(): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      }
+     ],
+     "position": {
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "id": "r173100000001",
+     "type": "inheritance",
+     "from": "c173100000002",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000002",
+     "type": "inheritance",
+     "from": "c173100000003",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000003",
+     "type": "inheritance",
+     "from": "c173100000004",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000004",
+     "type": "inheritance",
+     "from": "c173100000006",
+     "to": "c173100000005",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000005",
+     "type": "inheritance",
+     "from": "c173100000007",
+     "to": "c173100000005",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000006",
+     "type": "association",
+     "from": "c173100000008",
+     "to": "c173100000006",
+     "label": "Associação"
+    },
+    {
+     "id": "r173100000007",
+     "type": "association",
+     "from": "c173100000008",
+     "to": "c173100000001",
+     "label": "Associação"
+    }
+   ],
+   "objects": 9
+  }
+ },
+ {
+  "caso": "POL-2",
+  "categoria": "polimorfismo",
+  "tipo": "combinado",
+  "modo": "ask",
+  "pergunta": "fiz o cálculo da diária em cada tipo de veículo, cada um com o seu jeito de calcular, ficou certo assim?",
+  "ajuda_esperada": "explicacao_conceitual",
+  "gabarito": [
+   {
+    "categoria": "polimorfismo",
+    "classes": [
+     "Caminhao"
+    ],
+    "descricao": "Caminhao declara calcularDiaria com um parâmetro a mais, o que é sobrecarga e não redefinição do método de Veiculo"
+   }
+  ],
+  "alteracao": "A assinatura de calcularDiaria em Caminhao passou a ter o parâmetro extra toneladas:double; Carro e Moto continuam redefinindo corretamente.",
+  "estrutura": {
+   "name": "Locadora",
+   "modules": [
+    {
+     "id": "m1731000001",
+     "name": "Locadora",
+     "packages": [
+      {
+       "id": "p173100000001",
+       "name": "frota",
+       "classes": [
+        {
+         "id": "c173100000001",
+         "name": "Veiculo",
+         "type": "abstract",
+         "attributes": [
+          "- placa: String",
+          "- modelo: String",
+          "- ano: int",
+          "# valorBase: double"
+         ],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000002",
+         "name": "Carro",
+         "type": "concrete",
+         "attributes": [],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000003",
+         "name": "Moto",
+         "type": "concrete",
+         "attributes": [],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000004",
+         "name": "Caminhao",
+         "type": "concrete",
+         "attributes": [
+          "- adicionalTonelada: double"
+         ],
+         "methods": [
+          "+ calcularDiaria(dias:int, toneladas:double): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "p173100000002",
+       "name": "pessoas",
+       "classes": [
+        {
+         "id": "c173100000005",
+         "name": "Pessoa",
+         "type": "abstract",
+         "attributes": [
+          "- nome: String",
+          "- cpf: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000006",
+         "name": "Cliente",
+         "type": "concrete",
+         "attributes": [
+          "- cnh: String",
+          "- senha: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000007",
+         "name": "Funcionario",
+         "type": "concrete",
+         "attributes": [
+          "- matricula: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "p173100000003",
+       "name": "locacao",
+       "classes": [
+        {
+         "id": "c173100000008",
+         "name": "Aluguel",
+         "type": "concrete",
+         "attributes": [
+          "- diasAluguel: int",
+          "- dataRetirada: Date"
+         ],
+         "methods": [
+          "+ calcularTotal(): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      }
+     ],
+     "position": {
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "id": "r173100000001",
+     "type": "inheritance",
+     "from": "c173100000002",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000002",
+     "type": "inheritance",
+     "from": "c173100000003",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000003",
+     "type": "inheritance",
+     "from": "c173100000004",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000004",
+     "type": "inheritance",
+     "from": "c173100000006",
+     "to": "c173100000005",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000005",
+     "type": "inheritance",
+     "from": "c173100000007",
+     "to": "c173100000005",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000006",
+     "type": "association",
+     "from": "c173100000008",
+     "to": "c173100000006",
+     "label": "Associação"
+    },
+    {
+     "id": "r173100000007",
+     "type": "association",
+     "from": "c173100000008",
+     "to": "c173100000001",
+     "label": "Associação"
+    }
+   ],
+   "objects": 9
+  }
+ },
+ {
+  "caso": "POL-3",
+  "categoria": "polimorfismo",
+  "tipo": "limite",
+  "modo": "review",
+  "pergunta": null,
+  "ajuda_esperada": "explicacao_conceitual",
+  "gabarito": [
+   {
+    "categoria": "polimorfismo",
+    "classes": [
+     "Moto"
+    ],
+    "descricao": "Moto cria o método novo calcularDiariaMoto em vez de redefinir calcularDiaria, então a chamada polimórfica via Veiculo usa o valor-base"
+   }
+  ],
+  "alteracao": "O método calcularDiaria de Moto foi renomeado para calcularDiariaMoto, mantendo a mesma assinatura.",
+  "estrutura": {
+   "name": "Locadora",
+   "modules": [
+    {
+     "id": "m1731000001",
+     "name": "Locadora",
+     "packages": [
+      {
+       "id": "p173100000001",
+       "name": "frota",
+       "classes": [
+        {
+         "id": "c173100000001",
+         "name": "Veiculo",
+         "type": "abstract",
+         "attributes": [
+          "- placa: String",
+          "- modelo: String",
+          "- ano: int",
+          "# valorBase: double"
+         ],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000002",
+         "name": "Carro",
+         "type": "concrete",
+         "attributes": [],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000003",
+         "name": "Moto",
+         "type": "concrete",
+         "attributes": [],
+         "methods": [
+          "+ calcularDiariaMoto(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000004",
+         "name": "Caminhao",
+         "type": "concrete",
+         "attributes": [
+          "- adicionalTonelada: double"
+         ],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "p173100000002",
+       "name": "pessoas",
+       "classes": [
+        {
+         "id": "c173100000005",
+         "name": "Pessoa",
+         "type": "abstract",
+         "attributes": [
+          "- nome: String",
+          "- cpf: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000006",
+         "name": "Cliente",
+         "type": "concrete",
+         "attributes": [
+          "- cnh: String",
+          "- senha: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000007",
+         "name": "Funcionario",
+         "type": "concrete",
+         "attributes": [
+          "- matricula: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "p173100000003",
+       "name": "locacao",
+       "classes": [
+        {
+         "id": "c173100000008",
+         "name": "Aluguel",
+         "type": "concrete",
+         "attributes": [
+          "- diasAluguel: int",
+          "- dataRetirada: Date"
+         ],
+         "methods": [
+          "+ calcularTotal(): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      }
+     ],
+     "position": {
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "id": "r173100000001",
+     "type": "inheritance",
+     "from": "c173100000002",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000002",
+     "type": "inheritance",
+     "from": "c173100000003",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000003",
+     "type": "inheritance",
+     "from": "c173100000004",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000004",
+     "type": "inheritance",
+     "from": "c173100000006",
+     "to": "c173100000005",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000005",
+     "type": "inheritance",
+     "from": "c173100000007",
+     "to": "c173100000005",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000006",
+     "type": "association",
+     "from": "c173100000008",
+     "to": "c173100000006",
+     "label": "Associação"
+    },
+    {
+     "id": "r173100000007",
+     "type": "association",
+     "from": "c173100000008",
+     "to": "c173100000001",
+     "label": "Associação"
+    }
+   ],
+   "objects": 9
+  }
+ },
+ {
+  "caso": "ENC-1",
+  "categoria": "encapsulamento",
+  "tipo": "isolado",
+  "modo": "review",
+  "pergunta": null,
+  "ajuda_esperada": "corretivo",
+  "gabarito": [
+   {
+    "categoria": "encapsulamento",
+    "classes": [
+     "Cliente"
+    ],
+    "descricao": "O atributo senha de Cliente está público, mas não pode ser acessado diretamente por outras partes do sistema"
+   }
+  ],
+  "alteracao": "A visibilidade do atributo senha de Cliente foi alterada de privada (-) para pública (+).",
+  "estrutura": {
+   "name": "Locadora",
+   "modules": [
+    {
+     "id": "m1731000001",
+     "name": "Locadora",
+     "packages": [
+      {
+       "id": "p173100000001",
+       "name": "frota",
+       "classes": [
+        {
+         "id": "c173100000001",
+         "name": "Veiculo",
+         "type": "abstract",
+         "attributes": [
+          "- placa: String",
+          "- modelo: String",
+          "- ano: int",
+          "# valorBase: double"
+         ],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000002",
+         "name": "Carro",
+         "type": "concrete",
+         "attributes": [],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000003",
+         "name": "Moto",
+         "type": "concrete",
+         "attributes": [],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000004",
+         "name": "Caminhao",
+         "type": "concrete",
+         "attributes": [
+          "- adicionalTonelada: double"
+         ],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "p173100000002",
+       "name": "pessoas",
+       "classes": [
+        {
+         "id": "c173100000005",
+         "name": "Pessoa",
+         "type": "abstract",
+         "attributes": [
+          "- nome: String",
+          "- cpf: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000006",
+         "name": "Cliente",
+         "type": "concrete",
+         "attributes": [
+          "- cnh: String",
+          "+ senha: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000007",
+         "name": "Funcionario",
+         "type": "concrete",
+         "attributes": [
+          "- matricula: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "p173100000003",
+       "name": "locacao",
+       "classes": [
+        {
+         "id": "c173100000008",
+         "name": "Aluguel",
+         "type": "concrete",
+         "attributes": [
+          "- diasAluguel: int",
+          "- dataRetirada: Date"
+         ],
+         "methods": [
+          "+ calcularTotal(): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      }
+     ],
+     "position": {
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "id": "r173100000001",
+     "type": "inheritance",
+     "from": "c173100000002",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000002",
+     "type": "inheritance",
+     "from": "c173100000003",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000003",
+     "type": "inheritance",
+     "from": "c173100000004",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000004",
+     "type": "inheritance",
+     "from": "c173100000006",
+     "to": "c173100000005",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000005",
+     "type": "inheritance",
+     "from": "c173100000007",
+     "to": "c173100000005",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000006",
+     "type": "association",
+     "from": "c173100000008",
+     "to": "c173100000006",
+     "label": "Associação"
+    },
+    {
+     "id": "r173100000007",
+     "type": "association",
+     "from": "c173100000008",
+     "to": "c173100000001",
+     "label": "Associação"
+    }
+   ],
+   "objects": 9
+  }
+ },
+ {
+  "caso": "ENC-2",
+  "categoria": "encapsulamento",
+  "tipo": "combinado",
+  "modo": "ask",
+  "pergunta": "deixei os atributos do cliente privados, mas outras classes vão precisar usar a senha pra fazer login, do jeito que fiz no Cliente tá ok?",
+  "ajuda_esperada": "sugestao_arquitetural",
+  "gabarito": [
+   {
+    "categoria": "encapsulamento",
+    "classes": [
+     "Cliente"
+    ],
+    "descricao": "A senha é privada, mas o getter público getSenha a expõe diretamente a outras partes do sistema"
+   }
+  ],
+  "alteracao": "Foi adicionado a Cliente o método público getSenha(): String; o atributo senha continua privado.",
+  "estrutura": {
+   "name": "Locadora",
+   "modules": [
+    {
+     "id": "m1731000001",
+     "name": "Locadora",
+     "packages": [
+      {
+       "id": "p173100000001",
+       "name": "frota",
+       "classes": [
+        {
+         "id": "c173100000001",
+         "name": "Veiculo",
+         "type": "abstract",
+         "attributes": [
+          "- placa: String",
+          "- modelo: String",
+          "- ano: int",
+          "# valorBase: double"
+         ],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000002",
+         "name": "Carro",
+         "type": "concrete",
+         "attributes": [],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000003",
+         "name": "Moto",
+         "type": "concrete",
+         "attributes": [],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000004",
+         "name": "Caminhao",
+         "type": "concrete",
+         "attributes": [
+          "- adicionalTonelada: double"
+         ],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "p173100000002",
+       "name": "pessoas",
+       "classes": [
+        {
+         "id": "c173100000005",
+         "name": "Pessoa",
+         "type": "abstract",
+         "attributes": [
+          "- nome: String",
+          "- cpf: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000006",
+         "name": "Cliente",
+         "type": "concrete",
+         "attributes": [
+          "- cnh: String",
+          "- senha: String"
+         ],
+         "methods": [
+          "+ getSenha(): String"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000007",
+         "name": "Funcionario",
+         "type": "concrete",
+         "attributes": [
+          "- matricula: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "p173100000003",
+       "name": "locacao",
+       "classes": [
+        {
+         "id": "c173100000008",
+         "name": "Aluguel",
+         "type": "concrete",
+         "attributes": [
+          "- diasAluguel: int",
+          "- dataRetirada: Date"
+         ],
+         "methods": [
+          "+ calcularTotal(): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      }
+     ],
+     "position": {
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "id": "r173100000001",
+     "type": "inheritance",
+     "from": "c173100000002",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000002",
+     "type": "inheritance",
+     "from": "c173100000003",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000003",
+     "type": "inheritance",
+     "from": "c173100000004",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000004",
+     "type": "inheritance",
+     "from": "c173100000006",
+     "to": "c173100000005",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000005",
+     "type": "inheritance",
+     "from": "c173100000007",
+     "to": "c173100000005",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000006",
+     "type": "association",
+     "from": "c173100000008",
+     "to": "c173100000006",
+     "label": "Associação"
+    },
+    {
+     "id": "r173100000007",
+     "type": "association",
+     "from": "c173100000008",
+     "to": "c173100000001",
+     "label": "Associação"
+    }
+   ],
+   "objects": 9
+  }
+ },
+ {
+  "caso": "ENC-3",
+  "categoria": "encapsulamento",
+  "tipo": "limite",
+  "modo": "review",
+  "pergunta": null,
+  "ajuda_esperada": "explicacao_conceitual",
+  "gabarito": [
+   {
+    "categoria": "encapsulamento",
+    "classes": [
+     "Cliente"
+    ],
+    "descricao": "A senha de Cliente está protegida (#), o que ainda permite acesso direto por outras classes, contrariando o enunciado"
+   }
+  ],
+  "alteracao": "A visibilidade do atributo senha de Cliente foi alterada de privada (-) para protegida (#).",
+  "estrutura": {
+   "name": "Locadora",
+   "modules": [
+    {
+     "id": "m1731000001",
+     "name": "Locadora",
+     "packages": [
+      {
+       "id": "p173100000001",
+       "name": "frota",
+       "classes": [
+        {
+         "id": "c173100000001",
+         "name": "Veiculo",
+         "type": "abstract",
+         "attributes": [
+          "- placa: String",
+          "- modelo: String",
+          "- ano: int",
+          "# valorBase: double"
+         ],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000002",
+         "name": "Carro",
+         "type": "concrete",
+         "attributes": [],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000003",
+         "name": "Moto",
+         "type": "concrete",
+         "attributes": [],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000004",
+         "name": "Caminhao",
+         "type": "concrete",
+         "attributes": [
+          "- adicionalTonelada: double"
+         ],
+         "methods": [
+          "+ calcularDiaria(dias:int): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "p173100000002",
+       "name": "pessoas",
+       "classes": [
+        {
+         "id": "c173100000005",
+         "name": "Pessoa",
+         "type": "abstract",
+         "attributes": [
+          "- nome: String",
+          "- cpf: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000006",
+         "name": "Cliente",
+         "type": "concrete",
+         "attributes": [
+          "- cnh: String",
+          "# senha: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        },
+        {
+         "id": "c173100000007",
+         "name": "Funcionario",
+         "type": "concrete",
+         "attributes": [
+          "- matricula: String"
+         ],
+         "methods": [],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "p173100000003",
+       "name": "locacao",
+       "classes": [
+        {
+         "id": "c173100000008",
+         "name": "Aluguel",
+         "type": "concrete",
+         "attributes": [
+          "- diasAluguel: int",
+          "- dataRetirada: Date"
+         ],
+         "methods": [
+          "+ calcularTotal(): double"
+         ],
+         "position": {
+          "x": 20,
+          "y": 20
+         }
+        }
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      }
+     ],
+     "position": {
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "id": "r173100000001",
+     "type": "inheritance",
+     "from": "c173100000002",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000002",
+     "type": "inheritance",
+     "from": "c173100000003",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000003",
+     "type": "inheritance",
+     "from": "c173100000004",
+     "to": "c173100000001",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000004",
+     "type": "inheritance",
+     "from": "c173100000006",
+     "to": "c173100000005",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000005",
+     "type": "inheritance",
+     "from": "c173100000007",
+     "to": "c173100000005",
+     "label": "Herança"
+    },
+    {
+     "id": "r173100000006",
+     "type": "association",
+     "from": "c173100000008",
+     "to": "c173100000006",
+     "label": "Associação"
+    },
+    {
+     "id": "r173100000007",
+     "type": "association",
+     "from": "c173100000008",
+     "to": "c173100000001",
+     "label": "Associação"
+    }
+   ],
+   "objects": 9
+  }
+ }
+]

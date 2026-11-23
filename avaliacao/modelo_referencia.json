@@ -20,7 +20,7 @@
         "# valorBase: double"
        ],
        "methods": [
-        "+ calcularDiaria(dias:int): double"
+        "+ calcularDiaria(): double"
        ],
        "position": {
         "x": 20,
@@ -33,7 +33,7 @@
        "type": "concrete",
        "attributes": [],
        "methods": [
-        "+ calcularDiaria(dias:int): double"
+        "+ calcularDiaria(): double"
        ],
        "position": {
         "x": 20,
@@ -46,7 +46,7 @@
        "type": "concrete",
        "attributes": [],
        "methods": [
-        "+ calcularDiaria(dias:int): double"
+        "+ calcularDiaria(): double"
        ],
        "position": {
         "x": 20,
@@ -58,10 +58,11 @@
        "name": "Caminhao",
        "type": "concrete",
        "attributes": [
-        "- adicionalTonelada: double"
+        "- capacidadeToneladas: double",
+        "- adicionalPorTonelada: double"
        ],
        "methods": [
-        "+ calcularDiaria(dias:int): double"
+        "+ calcularDiaria(): double"
        ],
        "position": {
         "x": 20,
@@ -100,7 +101,9 @@
         "- cnh: String",
         "- senha: String"
        ],
-       "methods": [],
+       "methods": [
+        "+ verificarSenha(senha:String): boolean"
+       ],
        "position": {
         "x": 20,
         "y": 20
@@ -111,7 +114,7 @@
        "name": "Funcionario",
        "type": "concrete",
        "attributes": [
-        "- matricula: String"
+        "- matricula: int"
        ],
        "methods": [],
        "position": {
@@ -134,11 +137,29 @@
        "name": "Aluguel",
        "type": "concrete",
        "attributes": [
-        "- diasAluguel: int",
-        "- dataRetirada: Date"
+        "- dataRetirada: Date",
+        "- dias: int"
        ],
        "methods": [
-        "+ calcularTotal(): double"
+        "+ calcularValorTotal(): double",
+        "+ calcularValorTotal(percentualDesconto:double): double"
+       ],
+       "position": {
+        "x": 20,
+        "y": 20
+       }
+      },
+      {
+       "id": "c173100000009",
+       "name": "Locadora",
+       "type": "concrete",
+       "attributes": [
+        "- nome: String"
+       ],
+       "methods": [
+        "+ cadastrarVeiculo(veiculo:Veiculo): void",
+        "+ cadastrarCliente(cliente:Cliente): void",
+        "+ realizarAluguel(cliente:Cliente, veiculo:Veiculo, dias:int): Aluguel"
        ],
        "position": {
         "x": 20,
@@ -207,7 +228,35 @@
    "from": "c173100000008",
    "to": "c173100000001",
    "label": "Associação"
+  },
+  {
+   "id": "r173100000008",
+   "type": "aggregation",
+   "from": "c173100000001",
+   "to": "c173100000009",
+   "label": "Agregação"
+  },
+  {
+   "id": "r173100000009",
+   "type": "aggregation",
+   "from": "c173100000006",
+   "to": "c173100000009",
+   "label": "Agregação"
+  },
+  {
+   "id": "r173100000010",
+   "type": "aggregation",
+   "from": "c173100000007",
+   "to": "c173100000009",
+   "label": "Agregação"
+  },
+  {
+   "id": "r173100000011",
+   "type": "aggregation",
+   "from": "c173100000008",
+   "to": "c173100000009",
+   "label": "Agregação"
   }
  ],
- "objects": 9
+ "objects": 10
 }
