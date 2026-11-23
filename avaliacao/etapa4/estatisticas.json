@@ -1,4 +1,5 @@
 {
+ "execucao_juiz": "api_run1",
  "sus": {
   "n": 10,
   "media": 75.5,
@@ -29,51 +30,51 @@
  },
  "proporcoes": {
   "procedentes_corrigidos": [
-   26,
-   51,
+   18,
+   46,
    [
-    37.7,
-    64.1
+    26.4,
+    53.5
    ]
   ],
   "corrigidos_entre_com_versao": [
-   26,
-   43,
+   18,
+   36,
    [
-    45.6,
-    73.6
+    34.5,
+    65.5
    ]
   ],
   "entrega_solucao": [
-   13,
+   9,
    70,
    [
-    11.2,
-    29.2
+    6.9,
+    22.7
    ]
   ],
   "entrega_solucao_ask": [
-   13,
+   9,
    59,
    [
-    13.4,
-    34.1
+    8.2,
+    26.5
    ]
   ],
   "improcedentes": [
-   0,
-   51,
+   2,
+   48,
    [
-    0.0,
-    7.0
+    1.2,
+    14.0
    ]
   ],
   "alucinatorias": [
-   0,
+   1,
    70,
    [
-    0.0,
-    5.2
+    0.3,
+    7.7
    ]
   ],
   "coerencia_pedido": [
@@ -88,15 +89,15 @@
  "fisher_corrigido_ask_vs_review": {
   "tabela": [
    [
-    15,
-    11
+    11,
+    10
    ],
    [
-    11,
-    6
+    7,
+    8
    ]
   ],
-  "p": 0.755
+  "p": 1.0
  },
  "spearman": {
   "interacoes_x_classes_ref": {

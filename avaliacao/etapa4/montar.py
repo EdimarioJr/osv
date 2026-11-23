@@ -3,7 +3,15 @@ import sys, json, re, datetime as dt
 sys.path.insert(0, '.')
 exec(open('load.py').read())
 D = dt.date(2026, 11, 16)
-sim = users.email.str.endswith('@sim.osv.test'); import os; autor = users.email.str.lower().isin([e.strip().lower() for e in os.environ.get('EXCLUIR_EMAILS', '').split(',') if e.strip()])
+# Contas da equipe a excluir: EXCLUIR_EMAILS (separados por vírgula) ou dados/excluir_emails.txt (um por linha;
+# fica fora do git). Os e-mails nunca são impressos; só a quantidade de contas encontradas.
+import os
+_lista = os.environ.get('EXCLUIR_EMAILS', '').split(',')
+if os.path.exists(os.path.join(A, 'excluir_emails.txt')):
+    _lista += open(os.path.join(A, 'excluir_emails.txt'), encoding='utf-8').read().replace(',', ' ').split()
+_excluir = {e.strip().lower() for e in _lista if e.strip()}
+sim = users.email.str.endswith('@sim.osv.test'); autor = users.email.str.lower().isin(_excluir)
+print('e-mails a excluir: %d | contas da equipe encontradas: %d' % (len(_excluir), int(autor.sum())))
 part_ids = set(users[~sim & ~autor].id)
 v = ver[ver.createdAt.dt.date.eq(D) & ver.user_id.isin(part_ids)].sort_values('createdAt')
 t = ti[ti.createdAt.dt.date.eq(D) & ti.user_id.isin(part_ids)].sort_values('createdAt')
@@ -31,7 +39,7 @@ for i, (_, r) in enumerate(t.iterrows()):
                       modelo_final=final if len(depois) else None,
                       pedido=r.requestedHelpType or None, oferecido=r.feedbackType or None, assunto=r.topic or None,
                       categoria_pergunta=r.questionCategory or None, origem=r.structureSource or None,
-                      nao_salva=None if r.unsavedChanges == '' else r.unsavedChanges == 'true'))
+                      nao_salva=None if str(r.unsavedChanges) == '' else str(r.unsavedChanges).lower() == 'true'))
 part = []
 for u in ordem:
     vu, tu = v[v.user_id == u], t[t.user_id == u]
@@ -41,7 +49,7 @@ for u in ordem:
                      inicio=e.min().strftime('%H:%M'), fim=e.max().strftime('%H:%M'),
                      duracao_min=round((e.max() - e.min()).total_seconds() / 60, 1),
                      ask=int((tu.modo == 'ASK').sum()), review=int((tu.modo == 'REVIEW').sum()),
-                     convite_bot_ativo=bool(users.set_index('id').botTips[u] == 'true'),
+                     convite_bot_ativo=str(users.set_index('id').botTips[u]).lower() == 'true',
                      modelo_final=json.loads(vt.structure.iloc[-1])))
 json.dump(dict(interacoes=inter, participantes=part), open('sessao.json', 'w'), ensure_ascii=False, indent=1)
 print(len(part), len(inter), sum(x['pii_na_pergunta'] for x in inter), [p['P'] + ':' + str(p['ask']) + '/' + str(p['review']) for p in part])

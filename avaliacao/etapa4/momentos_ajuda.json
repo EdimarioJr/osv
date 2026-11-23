@@ -1,0 +1,413 @@
+{
+ "todas": {
+  "interacoes": 70,
+  "por_modo": {
+   "ask": 59,
+   "review": 11
+  },
+  "por_faixa_5min": {
+   "0": {
+    "ask": 8,
+    "review": 4
+   },
+   "5": {
+    "ask": 6
+   },
+   "10": {
+    "ask": 10
+   },
+   "15": {
+    "ask": 6
+   },
+   "20": {
+    "ask": 8
+   },
+   "25": {
+    "ask": 9,
+    "review": 1
+   },
+   "30": {
+    "ask": 10,
+    "review": 2
+   },
+   "35": {
+    "review": 3,
+    "ask": 1
+   },
+   "40": {
+    "review": 1
+   },
+   "45": {
+    "ask": 1
+   }
+  },
+  "por_terco": {
+   "fim": {
+    "ask": 22,
+    "review": 7
+   },
+   "início": {
+    "ask": 17,
+    "review": 4
+   },
+   "meio": {
+    "ask": 20
+   }
+  },
+  "intervalo_entre_interacoes_min": {
+   "n": 60,
+   "mediana": 2.1,
+   "q1": 1.0,
+   "q3": 6.2,
+   "min": 0.7,
+   "max": 23.4
+  },
+  "rajadas": {
+   "total": 8,
+   "participantes": [
+    "P01",
+    "P03",
+    "P06",
+    "P07",
+    "P09",
+    "P10"
+   ],
+   "interacoes_em_rajada": 41
+  },
+  "ociosidade_antes_min": {
+   "n": 70,
+   "mediana": 1.1,
+   "q1": 0.6,
+   "q3": 2.0,
+   "min": 0.1,
+   "max": 4.0
+  },
+  "sem_versao_anterior_no_projeto": 0,
+  "compativeis_convite": {
+   "total": 8,
+   "convite_ativo": 8,
+   "convite_desligado": 0,
+   "interacoes_com_convite_ativo": 59,
+   "participantes_com_convite_ativo": [
+    "P01",
+    "P02",
+    "P03",
+    "P04",
+    "P05",
+    "P06",
+    "P08",
+    "P09",
+    "P10"
+   ]
+  },
+  "assunto_x_parte": {
+   "0": {
+    "(sem assunto)": 4,
+    "abstracao": 3,
+    "encapsulamento": 0,
+    "heranca": 1,
+    "outro": 9,
+    "polimorfismo": 0
+   },
+   "1": {
+    "(sem assunto)": 0,
+    "abstracao": 0,
+    "encapsulamento": 0,
+    "heranca": 0,
+    "outro": 2,
+    "polimorfismo": 0
+   },
+   "2": {
+    "(sem assunto)": 1,
+    "abstracao": 3,
+    "encapsulamento": 1,
+    "heranca": 1,
+    "outro": 3,
+    "polimorfismo": 6
+   },
+   "3": {
+    "(sem assunto)": 1,
+    "abstracao": 3,
+    "encapsulamento": 0,
+    "heranca": 1,
+    "outro": 3,
+    "polimorfismo": 7
+   },
+   "4": {
+    "(sem assunto)": 5,
+    "abstracao": 4,
+    "encapsulamento": 1,
+    "heranca": 1,
+    "outro": 8,
+    "polimorfismo": 2
+   }
+  },
+  "fora_do_escopo": 25,
+  "review_primeiro_minuto": {
+   "P01": 4.3,
+   "P02": 36.6,
+   "P03": 0.6,
+   "P04": 1.6,
+   "P05": 31.6,
+   "P06": 1.7,
+   "P08": 37.4,
+   "P09": 26.8
+  },
+  "review_por_terco": {
+   "fim": 7,
+   "início": 4
+  },
+  "review_participantes": 8,
+  "seguimento_alterou_classe_citada": {
+   "geral": {
+    "sim": 35,
+    "n": 54
+   },
+   "por_modo": {
+    "ask": {
+     "sim": 29,
+     "n": 47
+    },
+    "review": {
+     "sim": 6,
+     "n": 7
+    }
+   },
+   "por_oferecido": {
+    "(nenhum)": {
+     "sim": 6,
+     "n": 7
+    },
+    "corretivo": {
+     "sim": 1,
+     "n": 5
+    },
+    "explicacao_conceitual": {
+     "sim": 10,
+     "n": 15
+    },
+    "sugestao_arquitetural": {
+     "sim": 18,
+     "n": 27
+    }
+   }
+  },
+  "sem_versao_seguinte": 5,
+  "min_ate_proxima_versao": {
+   "n": 65,
+   "mediana": 1.0,
+   "q1": 0.6,
+   "q3": 2.2,
+   "min": 0.1,
+   "max": 11.7
+  },
+  "repetidas_5min": 26,
+  "ask_ate_5min_apos_review": 5
+ },
+ "so_tarefa": {
+  "interacoes": 65,
+  "por_modo": {
+   "ask": 56,
+   "review": 9
+  },
+  "por_faixa_5min": {
+   "0": {
+    "ask": 8,
+    "review": 2
+   },
+   "5": {
+    "ask": 6
+   },
+   "10": {
+    "ask": 7
+   },
+   "15": {
+    "ask": 6
+   },
+   "20": {
+    "ask": 8
+   },
+   "25": {
+    "ask": 9,
+    "review": 1
+   },
+   "30": {
+    "ask": 10,
+    "review": 2
+   },
+   "35": {
+    "review": 3,
+    "ask": 1
+   },
+   "40": {
+    "review": 1
+   },
+   "45": {
+    "ask": 1
+   }
+  },
+  "por_terco": {
+   "fim": {
+    "ask": 22,
+    "review": 7
+   },
+   "início": {
+    "ask": 14,
+    "review": 2
+   },
+   "meio": {
+    "ask": 20
+   }
+  },
+  "intervalo_entre_interacoes_min": {
+   "n": 57,
+   "mediana": 2.1,
+   "q1": 1.1,
+   "q3": 6.0,
+   "min": 0.7,
+   "max": 23.4
+  },
+  "rajadas": {
+   "total": 7,
+   "participantes": [
+    "P01",
+    "P03",
+    "P06",
+    "P07",
+    "P09",
+    "P10"
+   ],
+   "interacoes_em_rajada": 38
+  },
+  "ociosidade_antes_min": {
+   "n": 65,
+   "mediana": 1.0,
+   "q1": 0.6,
+   "q3": 1.9,
+   "min": 0.1,
+   "max": 4.0
+  },
+  "sem_versao_anterior_no_projeto": 0,
+  "compativeis_convite": {
+   "total": 7,
+   "convite_ativo": 7,
+   "convite_desligado": 0,
+   "interacoes_com_convite_ativo": 54,
+   "participantes_com_convite_ativo": [
+    "P01",
+    "P02",
+    "P03",
+    "P04",
+    "P05",
+    "P06",
+    "P08",
+    "P09",
+    "P10"
+   ]
+  },
+  "assunto_x_parte": {
+   "0": {
+    "(sem assunto)": 2,
+    "abstracao": 3,
+    "encapsulamento": 0,
+    "heranca": 1,
+    "outro": 6,
+    "polimorfismo": 0
+   },
+   "1": {
+    "(sem assunto)": 0,
+    "abstracao": 0,
+    "encapsulamento": 0,
+    "heranca": 0,
+    "outro": 2,
+    "polimorfismo": 0
+   },
+   "2": {
+    "(sem assunto)": 1,
+    "abstracao": 3,
+    "encapsulamento": 1,
+    "heranca": 1,
+    "outro": 3,
+    "polimorfismo": 6
+   },
+   "3": {
+    "(sem assunto)": 1,
+    "abstracao": 3,
+    "encapsulamento": 0,
+    "heranca": 1,
+    "outro": 3,
+    "polimorfismo": 7
+   },
+   "4": {
+    "(sem assunto)": 5,
+    "abstracao": 4,
+    "encapsulamento": 1,
+    "heranca": 1,
+    "outro": 8,
+    "polimorfismo": 2
+   }
+  },
+  "fora_do_escopo": 22,
+  "review_primeiro_minuto": {
+   "P01": 44.3,
+   "P02": 36.6,
+   "P03": 0.6,
+   "P05": 31.6,
+   "P06": 1.7,
+   "P08": 37.4,
+   "P09": 26.8
+  },
+  "review_por_terco": {
+   "fim": 7,
+   "início": 2
+  },
+  "review_participantes": 7,
+  "seguimento_alterou_classe_citada": {
+   "geral": {
+    "sim": 34,
+    "n": 53
+   },
+   "por_modo": {
+    "ask": {
+     "sim": 29,
+     "n": 47
+    },
+    "review": {
+     "sim": 5,
+     "n": 6
+    }
+   },
+   "por_oferecido": {
+    "(nenhum)": {
+     "sim": 5,
+     "n": 6
+    },
+    "corretivo": {
+     "sim": 1,
+     "n": 5
+    },
+    "explicacao_conceitual": {
+     "sim": 10,
+     "n": 15
+    },
+    "sugestao_arquitetural": {
+     "sim": 18,
+     "n": 27
+    }
+   }
+  },
+  "sem_versao_seguinte": 4,
+  "min_ate_proxima_versao": {
+   "n": 61,
+   "mediana": 0.9,
+   "q1": 0.6,
+   "q3": 2.2,
+   "min": 0.1,
+   "max": 11.7
+  },
+  "repetidas_5min": 24,
+  "ask_ate_5min_apos_review": 5
+ },
+ "aceite_do_convite_registrado": false,
+ "nota": "Aceite do convite não é registrado (TutorBot.tsx só abre o painel). \"Compatível com o convite\" = >= 3 min desde a última versão salva do mesmo projeto; o convite real usa o tempo sem mexer, no navegador."
+}

@@ -1,0 +1,1837 @@
+{
+ "execucao": "api_run2",
+ "modelo_pedido": "claude-sonnet-5-5",
+ "max_tokens": 4000,
+ "temperatura": "padrão",
+ "thinking": {
+  "type": "between_tools"
+ },
+ "sufixo_usuario": "Responda SOMENTE com o JSON pedido acima.",
+ "prompt_sistema_sha256": [
+  "fcc40693b8f5a4cc0ab7f8e8fb35fc81846691922c9d7a9b04d563564a1ff773"
+ ],
+ "chamadas": {
+  "I001": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK81TLiUrdoYWDmNHw3o",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5247,
+     "output_tokens": 250,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "7d092c750b5540235563983f0d1d2347d799264632202b07322c8daa7598317f",
+    "data": "2026-11-23T00:06:58-03:00"
+   }
+  ],
+  "I002": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK81fpK7s1wiKMFDUxNC",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5246,
+     "output_tokens": 261,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "e9b71b89f47c5f9a4ad0ce43706d2b45370e90dbdd87f9fb4e41e0b6dafaf548",
+    "data": "2026-11-23T00:07:01-03:00"
+   }
+  ],
+  "I003": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK81qp5i5ntYHMUHP72w",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 3711,
+     "output_tokens": 256,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "2f1b8a04e8737451eb3e8a11a30d7c87785cdacc3f0879f82f7f49946616e87e",
+    "data": "2026-11-23T00:07:04-03:00"
+   }
+  ],
+  "I004": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK823cEgMmAneMAHmDm6",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 3480,
+     "output_tokens": 259,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "878eb5411017c89d256a962fe6018a14e995613bf08d4a6e8cd07c45ffc798c0",
+    "data": "2026-11-23T00:07:06-03:00"
+   }
+  ],
+  "I005": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK82Ey7LsGQNN1xu9aRT",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5122,
+     "output_tokens": 272,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "5a982dda5459caa686da17cb52cab27d705d9f6b4edbb2ba756d8559b8cfd908",
+    "data": "2026-11-23T00:07:09-03:00"
+   }
+  ],
+  "I006": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK82SLyVG3GRe9ioB4KP",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5340,
+     "output_tokens": 406,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "e78dd5426f1d39995a8bb97d05e80238128fd51483871f4366b36b2a0d4d15c3",
+    "data": "2026-11-23T00:07:12-03:00"
+   }
+  ],
+  "I007": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK82gcxFKHog1VSKXwAy",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5159,
+     "output_tokens": 279,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "10467d8b120e9297295afd797a7ef093c85e61e094cc3e2932d413419b4849b0",
+    "data": "2026-11-23T00:07:15-03:00"
+   }
+  ],
+  "I008": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK82sDwfJMEr5UYAAP6w",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4739,
+     "output_tokens": 222,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "53443b1d2f4906f0f030aa19fafcf4f6e61b6c89c0abafb13713a8671a66ced0",
+    "data": "2026-11-23T00:07:17-03:00"
+   }
+  ],
+  "I009": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK834FDQdF9C14rQCUpf",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5438,
+     "output_tokens": 254,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "8479b152bcd70d8a928abc96f8d188ec179810d290fcf489720d62eaea13bd18",
+    "data": "2026-11-23T00:07:20-03:00"
+   }
+  ],
+  "I010": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK83G6MtwfudvAf4sMx9",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4967,
+     "output_tokens": 224,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "ff3fb6f002e4e221199d1078b9507426a4b0465e9071f3d65b711052a122e23c",
+    "data": "2026-11-23T00:07:22-03:00"
+   }
+  ],
+  "I011": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK83PhWDSuQETTx1TBsf",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 3970,
+     "output_tokens": 228,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "ed730a0cebc9033f339b259b90baf57410f4bf1e737e666c1cacd5c60a4302dc",
+    "data": "2026-11-23T00:07:24-03:00"
+   }
+  ],
+  "I012": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK83YAFG7MikzC9Dwbxw",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 3995,
+     "output_tokens": 229,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "34a986af65ceeb139e82f60113da2928b3ddf87c1f1cbc8a74e15f6104358fcc",
+    "data": "2026-11-23T00:07:26-03:00"
+   }
+  ],
+  "I013": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK83j7orgfqJ7DnhZuhc",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4004,
+     "output_tokens": 227,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "17d572bb5c330556e2df68ec1023d40471d09f257e5e4466d963b9509d412201",
+    "data": "2026-11-23T00:07:30-03:00"
+   }
+  ],
+  "I014": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK83yefjww2UpcVHvW7Q",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5415,
+     "output_tokens": 322,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "b00283c1999189828b81a9b7b190f9148166cd0602a14f55bc6a30b77bb40e12",
+    "data": "2026-11-23T00:07:33-03:00"
+   }
+  ],
+  "I015": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK84CEhxEU5Sfz44EVPt",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5259,
+     "output_tokens": 243,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "2bf585a3d7b00a2a271af61f28c276e83f11ff15801c9fc2031256b3761cdc99",
+    "data": "2026-11-23T00:07:35-03:00"
+   }
+  ],
+  "I016": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK84PD22VxgPREjujmif",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4947,
+     "output_tokens": 258,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "1a077b01d76bfcf9ab37c766477e7cac9ddd06bdd2145fd1e3019fb1ad9b385d",
+    "data": "2026-11-23T00:07:38-03:00"
+   }
+  ],
+  "I017": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK84a6bzK5TzX1Vcr4PG",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5175,
+     "output_tokens": 247,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "f54fd45db5595ded5c581404098fedfad4b54ef9bb910aeb8a6784014b23f8c2",
+    "data": "2026-11-23T00:07:40-03:00"
+   }
+  ],
+  "I018": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK84kTCAi6yHUTDgkrLx",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5483,
+     "output_tokens": 257,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "042145bdad117d86a7258981eb1d002d4f09260b4e3865e2bb07a381632882a6",
+    "data": "2026-11-23T00:07:42-03:00"
+   }
+  ],
+  "I019": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK84uXeSjB2MNFSaoh7F",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4569,
+     "output_tokens": 279,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "23d177a6f5dbe63c28293d4c5a52b60557ebefbee3f7c215edb04a1220495fbf",
+    "data": "2026-11-23T00:07:45-03:00"
+   }
+  ],
+  "I020": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK857GM3Tq4UFw2GHTsf",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 3978,
+     "output_tokens": 274,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "5a5e3b5b676664863f821d601c27fa6244d41d8b31ffb67227c27a3305a05929",
+    "data": "2026-11-23T00:07:48-03:00"
+   }
+  ],
+  "I021": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK85JivKsb9VMfwr1Bky",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4697,
+     "output_tokens": 289,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "7994174c5db8bfa065eb26d2d41794ddd7f2ea9cc89e0a3c3ec0db2a6bc06b42",
+    "data": "2026-11-23T00:07:50-03:00"
+   }
+  ],
+  "I022": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK85Wd2fGTEp7Rrd4NzM",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5408,
+     "output_tokens": 247,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "1bbb1abb698b947bbf7af183e998d6ae296481c3fd153f3e01823f3e7ddcd5f4",
+    "data": "2026-11-23T00:07:53-03:00"
+   }
+  ],
+  "I023": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK85iRhCycc31Sf1bZA9",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 6598,
+     "output_tokens": 301,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "4989b73b96883657b5576009c7adb4837fed5fd8561213c5634af37ea785a752",
+    "data": "2026-11-23T00:07:57-03:00"
+   }
+  ],
+  "I024": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK85xfT7vpSSdUNGqKVn",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4094,
+     "output_tokens": 247,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "b2cb6be43c55340174a49f2530bdc3ddcb094befc0f53665556d8fd85e75954b",
+    "data": "2026-11-23T00:07:59-03:00"
+   }
+  ],
+  "I025": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK868XmPT1fCxLuuyr7W",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5187,
+     "output_tokens": 286,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "a3c734445574c5fc8c5148210f408cde4b39a298bc57fefb90683293628826d6",
+    "data": "2026-11-23T00:08:01-03:00"
+   }
+  ],
+  "I026": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK86JQqpnaZuqU5e9bD4",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5315,
+     "output_tokens": 234,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "2d948c6eff8b29371b756b80a5f22c0ab233ba18b1dee918c91dcd4cd421cafc",
+    "data": "2026-11-23T00:08:04-03:00"
+   }
+  ],
+  "I027": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK86VU6jMXBsEVELHx6T",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5236,
+     "output_tokens": 262,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "d2bde6545a0f152cff0b7f9d8c33ebd3fe2d1bad9dab3ed9ac7c71445abff408",
+    "data": "2026-11-23T00:08:07-03:00"
+   }
+  ],
+  "I028": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK86i7N9vi1iSHCpUiKK",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4165,
+     "output_tokens": 257,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "69536bb843e061d16ccc7814c153afe00d3e1aac28f8dacc668010c43d07103d",
+    "data": "2026-11-23T00:08:10-03:00"
+   }
+  ],
+  "I029": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK86ujc1wGjawN3M7jKU",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5071,
+     "output_tokens": 244,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "037314403951002cd70aed5be5b8eced4aae4190f1ca3273a708a13584dbdeba",
+    "data": "2026-11-23T00:08:12-03:00"
+   }
+  ],
+  "I030": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK876QZBXM4sonysseNs",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4195,
+     "output_tokens": 230,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "0715a725c9785ffca5a604ea193f923428a845d62540b1d503578641f07c94f6",
+    "data": "2026-11-23T00:08:15-03:00"
+   }
+  ],
+  "I031": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK87HKNzDJYBK4875uUt",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5017,
+     "output_tokens": 317,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "a0f4c5c2cbf6fd48beed9d3dae68a0599e737c5383e7aa3d12f2faa4dabcb2b9",
+    "data": "2026-11-23T00:08:18-03:00"
+   }
+  ],
+  "I032": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK87W4bh113Vc3tGyd4b",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4251,
+     "output_tokens": 224,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "0237cf36fb4712a442ac2bf995fc43f95732c5c2f78f25f641545d71f908f855",
+    "data": "2026-11-23T00:08:20-03:00"
+   }
+  ],
+  "I033": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK87gqjizbjVc8zHvjmp",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5703,
+     "output_tokens": 259,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "baf3787720cfb436f3482b28d410428df42090967612346bba0b15b51e01704f",
+    "data": "2026-11-23T00:08:23-03:00"
+   }
+  ],
+  "I034": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK87tRWi7cfxvJT1cCex",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5079,
+     "output_tokens": 246,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "0bf918ef86a53280ffad217aaaa607b4aecea15161ad4dd74565473b483e977e",
+    "data": "2026-11-23T00:08:25-03:00"
+   }
+  ],
+  "I035": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8852jZtDMgu5fcutwd",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4932,
+     "output_tokens": 270,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "de559819540bc3656ada8963e131889b25c079b66f82acc61189620320ba8749",
+    "data": "2026-11-23T00:08:28-03:00"
+   }
+  ],
+  "I036": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK88GfisZc1kS2a9AxMe",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4658,
+     "output_tokens": 244,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "b24d9e4f80edb21ee4c8e332c62b9df2f3ad353baee156300b73ca4038011524",
+    "data": "2026-11-23T00:08:30-03:00"
+   }
+  ],
+  "I037": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK88TDDwGjh33p3ChpiX",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5828,
+     "output_tokens": 272,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "271f237c5a22bd692a0566d540960056ab47ec09c3e3ae6a3c28de384bc6fc45",
+    "data": "2026-11-23T00:08:33-03:00"
+   }
+  ],
+  "I038": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK88f76ZmZTBKWBzdDmj",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4389,
+     "output_tokens": 268,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "87caf922ec94185fb04501c2cf89799500908318302845d076cb94929c89f5c7",
+    "data": "2026-11-23T00:08:36-03:00"
+   }
+  ],
+  "I039": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK88sy17MVvkjqb9VoPK",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5181,
+     "output_tokens": 315,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "4849fccf6cd32f64c549e02d52a80288d7ac02bb55fd846fecd6ef4bc19a273e",
+    "data": "2026-11-23T00:08:39-03:00"
+   }
+  ],
+  "I040": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK897ZpGauGgofXu6YLr",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4367,
+     "output_tokens": 267,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "5427f9327ac7b568f07511121c9274f9ced86d41cd5dbf3f3d7e2fc022e0c939",
+    "data": "2026-11-23T00:08:42-03:00"
+   }
+  ],
+  "I041": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK89JuwWGCmkB2BBNqe8",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5771,
+     "output_tokens": 231,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "d3a0bd9f66ae7fe873ac3afcb993d993acbb35695e7eabe60c9e52d4bb7271aa",
+    "data": "2026-11-23T00:08:45-03:00"
+   }
+  ],
+  "I042": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK89Vpmgk3H6Sv7dxae5",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5131,
+     "output_tokens": 228,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "ca0fbab6dabfa57a91b1c6615729d16559a41615073a8f126711d6f048df8d17",
+    "data": "2026-11-23T00:08:47-03:00"
+   }
+  ],
+  "I043": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK89duSWtFdeEUAN7LgE",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5254,
+     "output_tokens": 281,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "1a3e84120f7f99f18543f43cb567b4e2bae5e3a53f96eb2327e3e8b9a5d9144e",
+    "data": "2026-11-23T00:08:50-03:00"
+   }
+  ],
+  "I044": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK89riNajYVT1Boy4dDS",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4406,
+     "output_tokens": 259,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "29a6fdbf5b36fed765515e1f336f9d5d3fcad36f3f7cc2a5873440fcefd9b3b0",
+    "data": "2026-11-23T00:08:52-03:00"
+   }
+  ],
+  "I045": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8A3KMhndTFxdV5GiBN",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 6024,
+     "output_tokens": 211,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "714f220c8422fb71bf33887a225458c27f73c56d42e63f6865bd675611633701",
+    "data": "2026-11-23T00:08:55-03:00"
+   }
+  ],
+  "I046": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8AEXY6Pk3vyexwYUo9",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5213,
+     "output_tokens": 265,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "511d6f048b57548ab1993a4e0d77f8a821d7f823cfc922e5c2167bf53a859421",
+    "data": "2026-11-23T00:08:57-03:00"
+   }
+  ],
+  "I047": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8ARN9sCKzDUMvJ7zuo",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5968,
+     "output_tokens": 243,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "9681ab3ce620a828aa42b14c51d4a71918f747198b14a9a74f4256d49d0c5d6e",
+    "data": "2026-11-23T00:09:00-03:00"
+   }
+  ],
+  "I048": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8Ac8Z4kZFC2vd6obZz",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5120,
+     "output_tokens": 222,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "e65d29f6add24c2fb534ff77e09608b88a7e10c96ec4c5e50d91fe9b98346f68",
+    "data": "2026-11-23T00:09:01-03:00"
+   }
+  ],
+  "I049": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8AjdWLWDSYTpFWR92E",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 6834,
+     "output_tokens": 275,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "772db5cd381574af3516445703bac7e854fbbb045f40b6218619241a0a1b9c17",
+    "data": "2026-11-23T00:09:04-03:00"
+   }
+  ],
+  "I050": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8AvizmcCmr8zhpmYL5",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 6738,
+     "output_tokens": 235,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "48276aa92edbd95712ddec7ab1ee568307e1b50dbc7c5862ed380c5e4a8499fa",
+    "data": "2026-11-23T00:09:07-03:00"
+   }
+  ],
+  "I051": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8B7cbpbH4orBEEcMky",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4401,
+     "output_tokens": 299,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "351090a29421fa945570b123b171e8c3f7fade3aaecd5550d91e791eca595ec4",
+    "data": "2026-11-23T00:09:09-03:00"
+   }
+  ],
+  "I052": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8BJMG8BNmwaf8Yv9gz",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5282,
+     "output_tokens": 274,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "d6cb22636fad430c4e6923635682e547faa19982a71bbea16235b6430f3dc8ea",
+    "data": "2026-11-23T00:09:11-03:00"
+   }
+  ],
+  "I053": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8BTrkgaC6hZk6M6EVP",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 6673,
+     "output_tokens": 206,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "7ae0ff92bb56d161e4e2df8cdde550f6bc35b86eb4a9908f74cd9ed46ae0406c",
+    "data": "2026-11-23T00:09:14-03:00"
+   }
+  ],
+  "I054": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8BeC7Qv7363LDqNwEZ",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4344,
+     "output_tokens": 224,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "d27bd11334c08bff32458712599ede2a797fcae33eff075daa5c0bd5e58f8bee",
+    "data": "2026-11-23T00:09:16-03:00"
+   }
+  ],
+  "I055": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8BnALn7xgWYnEJmXrM",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5266,
+     "output_tokens": 273,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "9641382f5e1a72abcecc7d9e6f10c1fa0c7baa3ff0e11dec66852ab4f479ce66",
+    "data": "2026-11-23T00:09:18-03:00"
+   }
+  ],
+  "I056": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8BwhZzc2NTSEyNeHpt",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5314,
+     "output_tokens": 235,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "c89fa009340533fed2cf157ea612db260ba9c5f2d94fcc3d5cae7c3d656dd45b",
+    "data": "2026-11-23T00:09:20-03:00"
+   }
+  ],
+  "I057": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8C8p4ZwBFrZNRwqfZC",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5727,
+     "output_tokens": 406,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "08c225359f4a596926e2721a761fdf2256e3e5e683c0201c6359494717992a25",
+    "data": "2026-11-23T00:09:24-03:00"
+   }
+  ],
+  "I058": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8CQeoYrpREnPTbt2Eh",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5136,
+     "output_tokens": 266,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "d318182ab75b6b1c10bdbe9717d790a0b8a988602e8cb2930728b7f00798495e",
+    "data": "2026-11-23T00:09:26-03:00"
+   }
+  ],
+  "I059": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8Ca3MAxvUV9GM9Q4X7",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 6549,
+     "output_tokens": 247,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "76bcbca1400aef680b5d3af9b896e1d5eb2441b9a4cb660fa3efd1aab30ee960",
+    "data": "2026-11-23T00:09:29-03:00"
+   }
+  ],
+  "I060": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8CmcP5NUkQQ1YL4VeE",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5164,
+     "output_tokens": 266,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "33a4a0af5a2ec6b58b31c62de25414e86046ed85bcfa6899939e20a3e56742f1",
+    "data": "2026-11-23T00:09:32-03:00"
+   }
+  ],
+  "I061": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8CysKpoVy4wrv5vH6N",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5233,
+     "output_tokens": 269,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "e983d03ac6fe164ea800a6a7a78ad76f6b80e0778d8ff332aec0ec05812ce9ad",
+    "data": "2026-11-23T00:09:35-03:00"
+   }
+  ],
+  "I062": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8DB7ysLtnx6TXSqNGY",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 7123,
+     "output_tokens": 243,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "b455f9f05fb317bb6f74c96ffbe5686be6a6ad3657f11f08256cf6948b820a8f",
+    "data": "2026-11-23T00:09:37-03:00"
+   }
+  ],
+  "I063": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8DNYLPCEzHQwqsjrou",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 6823,
+     "output_tokens": 307,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "47d5a4bda5b80de3b60d48b2e253d43f0e1ad88be8d1d543650eba232762273d",
+    "data": "2026-11-23T00:09:40-03:00"
+   }
+  ],
+  "I064": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8DaLzBjv8kCaNME4r1",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5548,
+     "output_tokens": 304,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "e507eb9512c0daa54b1b8ff3fae9a7adc535e82d15d443f9612c89ca2f86a4c1",
+    "data": "2026-11-23T00:09:43-03:00"
+   }
+  ],
+  "I065": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8Dmw1AQT3x6ohrpPrh",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5212,
+     "output_tokens": 303,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "4b414e68ef761cd51dd619a730a4f287a4d67e7a16f7c71a693654ec774e3968",
+    "data": "2026-11-23T00:09:45-03:00"
+   }
+  ],
+  "I066": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8DxG6swbC96D6NJb8A",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5196,
+     "output_tokens": 277,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "88e0adb0a71628ebb7e46e9f72d9ca8cd439ebac305e9445761f790ab4aef9cf",
+    "data": "2026-11-23T00:09:48-03:00"
+   }
+  ],
+  "I067": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8E8saRogTtaHw1wKvH",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 6986,
+     "output_tokens": 304,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "00d8ff86852a091f910790d20361f8d598c7fb7d9f3fe8894075ba52c9b7c775",
+    "data": "2026-11-23T00:09:50-03:00"
+   }
+  ],
+  "I068": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8EJvKzW2GgFStJVu3c",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 5854,
+     "output_tokens": 375,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "729f1b526f68b7793ad83d6dc1593325ebb871731c828cba9a4b1f1f7e9b8a75",
+    "data": "2026-11-23T00:09:53-03:00"
+   }
+  ],
+  "I069": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8EY27seoSemjjA4xBq",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 6238,
+     "output_tokens": 400,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "b42ea97d8e38441c4e4180ad8743bc92267a5df03f3a67bacc3467bbc671ddab",
+    "data": "2026-11-23T00:09:56-03:00"
+   }
+  ],
+  "I070": [
+   {
+    "tentativa": 1,
+    "modelo_resposta": "claude-sonnet-5-5",
+    "id_resposta": "msg_011ChK8Ekn5M2Gor3cxnzKXK",
+    "stop_reason": "end_turn",
+    "uso": {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "inference_geo": "global",
+     "input_tokens": 4187,
+     "output_tokens": 241,
+     "output_tokens_details": {
+      "thinking_tokens": 0
+     },
+     "service_tier": "standard",
+     "speed": "standard"
+    },
+    "entrada_sha256": "a6e93765fde67fe34f86d3d95964d7fe960f0d4fbb31c8fa31629043189fa814",
+    "data": "2026-11-23T00:09:58-03:00"
+   }
+  ]
+ },
+ "validas": 70,
+ "invalidas_restantes": []
+}

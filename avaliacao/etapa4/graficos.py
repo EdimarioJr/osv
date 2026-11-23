@@ -9,6 +9,8 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
 from matplotlib.lines import Line2D
 
+# Execução do juiz usada nas figuras: python graficos.py [execucao] (padrão api_run1; run1 = antiga, por subagentes).
+RUN = sys.argv[1] if len(sys.argv) > 1 else 'api_run1'
 os.makedirs('fig', exist_ok=True)
 # paleta de referência (dataviz): azul, laranja, água; tinta e neutros
 AZ, LA, AG, VM = '#2a78d6', '#eb6834', '#1baf7a', '#e34948'
@@ -22,9 +24,9 @@ W = 6.1  # largura útil em polegadas (~15,5 cm)
 s = json.load(open('sessao.json'))
 X = {x['id']: x for x in s['interacoes']}
 P = [p['P'] for p in s['participantes']]
-A = pd.read_csv('juiz_run1_apontamentos.csv'); R = pd.read_csv('juiz_run1_respostas.csv')
+A = pd.read_csv('juiz_%s_apontamentos.csv' % RUN); R = pd.read_csv('juiz_%s_respostas.csv' % RUN)
 rub = pd.DataFrame(json.load(open('rubrica.json')))
-E = {}
+E = {'execucao_juiz': RUN}
 
 def wilson(k, n, z=1.96):
     if n == 0: return (np.nan, np.nan)
@@ -36,7 +38,7 @@ def salvar(fig, nome):
 
 # ---------- versões por participante (da exportação) ----------
 exec(open('load.py').read())
-A = pd.read_csv('juiz_run1_apontamentos.csv')
+A = pd.read_csv('juiz_%s_apontamentos.csv' % RUN)
 D = dt.date(2026, 11, 16)
 codigo = {}
 v16 = ver[ver.createdAt.dt.date.eq(D)]
@@ -116,11 +118,13 @@ A['catg'] = A.cat.str.replace('duvida_', '', regex=False).replace({'validacao_es
             'abstracao': 'abstração', 'associacao': 'associação', 'agregacao': 'agregação', 'instanciacao': 'instanciação'})
 def destino(r):
     if r.proc == 'nao_se_aplica': return 'sem afirmação de erro'
+    if r.proc == 'improcedente': return 'improcedente'  # aparece em api_run1/api_run2, não em run1/run2
     return {'sim': 'procedente, corrigido', 'nao': 'procedente, não corrigido', 'sem_versao_posterior': 'procedente, sem versão posterior'}[r.corrig]
 A['dest'] = A.apply(destino, axis=1)
 cats = A.groupby('catg').size().sort_values().index.tolist()
-ords = ['procedente, corrigido', 'procedente, não corrigido', 'procedente, sem versão posterior', 'sem afirmação de erro']
-cores = [AG, LA, '#f6c58f', NEU]
+ords = ['procedente, corrigido', 'procedente, não corrigido', 'procedente, sem versão posterior', 'improcedente', 'sem afirmação de erro']
+cores = [AG, LA, '#f6c58f', VM, NEU]
+ords, cores = map(list, zip(*[(o, c) for o, c in zip(ords, cores) if (A.dest == o).any()]))  # só categorias presentes
 fig, ax = plt.subplots(figsize=(W, 2.8))
 left = np.zeros(len(cats))
 for o, c in zip(ords, cores):
@@ -216,15 +220,17 @@ salvar(fig, 'likert_tutor')
 pr = A[A.proc == 'procedente']
 k_corr, n_corr = int((pr.corrig == 'sim').sum()), len(pr)
 com_v = pr[pr.corrig != 'sem_versao_posterior']
+k_imp, n_afirm = int((A.proc == 'improcedente').sum()), int((A.proc != 'nao_se_aplica').sum())
+k_aluc, k_coer = int((R.alucinatoria == 'sim').sum()), int((a.pedido == a.oferecido).sum())
 E['proporcoes'] = {
     'procedentes_corrigidos': [k_corr, n_corr, wilson(k_corr, n_corr)],
     'corrigidos_entre_com_versao': [int((com_v.corrig == 'sim').sum()), len(com_v), wilson(int((com_v.corrig == 'sim').sum()), len(com_v))],
     'entrega_solucao': [int((R.entrega_solucao == 'sim').sum()), len(R), wilson(int((R.entrega_solucao == 'sim').sum()), len(R))],
     'entrega_solucao_ask': [int(((R.entrega_solucao == 'sim') & (R.modo == 'ask')).sum()), int((R.modo == 'ask').sum()),
                             wilson(int(((R.entrega_solucao == 'sim') & (R.modo == 'ask')).sum()), int((R.modo == 'ask').sum()))],
-    'improcedentes': [0, len(A[A.proc != 'nao_se_aplica']), wilson(0, len(A[A.proc != 'nao_se_aplica']))],
-    'alucinatorias': [0, len(R), wilson(0, len(R))],
-    'coerencia_pedido': [45, 59, wilson(45, 59)],
+    'improcedentes': [k_imp, n_afirm, wilson(k_imp, n_afirm)],
+    'alucinatorias': [k_aluc, len(R), wilson(k_aluc, len(R))],
+    'coerencia_pedido': [k_coer, len(a), wilson(k_coer, len(a))],  # pedido == oferecido nas pontuais (do tutor, não do juiz)
 }
 ca = com_v[com_v.modo == 'ask']; cr = com_v[com_v.modo == 'review']
 tab = [[int((ca.corrig == 'sim').sum()), int((ca.corrig == 'nao').sum())], [int((cr.corrig == 'sim').sum()), int((cr.corrig == 'nao').sum())]]
