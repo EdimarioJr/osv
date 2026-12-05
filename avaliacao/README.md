@@ -77,8 +77,7 @@ A ordem para refazer está em [`etapa4/LEIA.md`](etapa4/LEIA.md). O juiz pela AP
 
 - `etapa3_v1/`: primeira execução da Etapa 3, com outro enunciado (sem `Locadora` no modelo de referência)
   e a base de conhecimento anterior (12.393 caracteres), julgada por subagentes do Claude Code.
-  Os arquivos `*_v2*` na raiz (`respostas_v2.json`, `resultados_juiz_v2.md`, `vereditos_v2_*.jsonl` etc.)
-  são cópias idênticas dos desta pasta; `juiz_v2_a/`, `juiz_v2_b/` e `juiz_subagentes.py` são desse julgamento.
+  `juiz_v2_a/`, `juiz_v2_b/` e `juiz_subagentes.py` são desse julgamento.
 - `gerar_planilha.py` e `planilha/`: classificação humana às cegas prevista numa versão anterior do método,
   substituída pelo juiz.
 - `arquivo_v38/`: pipeline anterior (verificador, classificador, 20 casos).
